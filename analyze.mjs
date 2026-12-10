@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {importPGNs} from './lib/game.mjs';
 import {UciEngine, PROFILES} from './lib/uci.mjs';
-import {analyzeMove, practiceSet} from './lib/pipeline.mjs';
+import {analyzeMove, practiceSet, compareCandidates} from './lib/pipeline.mjs';
 import {createRepertoire} from './lib/repertoire.mjs';
 import {summary, isUsableResult, formatScore, expected} from './lib/scoring.mjs';
 import {classifyMove, setBook} from './lib/classification.mjs';
@@ -133,5 +133,24 @@ else if (command === 'report') {
     console.log(`R ${i + 1}\t${m.before.split(' ')[5]}${m.color === 'w' ? '.' : '...'}${m.san}\t${g.label}\tloss ${r.loss.toFixed(1)}\tafter ${formatScore(r.played.score, sign)}\tbest ${san(i, r.best.pv[0])} ${formatScore(r.best.score, sign)}\twin ${expected(r.played.score).toFixed(1)}/${expected(r.best.score).toFixed(1)}${r.practice ? '\tgood ' + r.practice.accepted.map(a => a.san).join(',') : ''}\t${rows[i]?.label || ''}`);
   });
   for (const c of ['w', 'b']) console.log(`S ${c} accuracy ${s.stats[c].accuracy?.toFixed(1)} acpl ${s.stats[c].acpl?.toFixed(0)} ${JSON.stringify(s.stats[c].counts)}`);
+}
+else if (command === 'probe') {
+  // Depth study: re-evaluate chosen moves of a stored record with growing node budgets.
+  const record = JSON.parse(fs.readFileSync(args.record || 'record.json', 'utf8'));
+  const plies = String(args.plies).split(',').map(Number), budgets = String(args.nodes || '600000,5000000,30000000,100000000').split(',').map(Number);
+  const sf = engine();
+  sf.hash = Number(args.hash || 1024);
+  try {
+    for (const p of plies) {
+      const i = p - 1, m = record.moves[i], sign = m.color === 'w' ? 1 : -1;
+      for (const nodes of budgets) {
+        sf.rootKey = null;
+        const t = Date.now(), c = await compareCandidates(sf, record, i, [m.uci], nodes), played = c.scores.get(m.uci), d = c.compared.lines[0];
+        const sanBest = new Chess(m.before).move({from: c.best.pv[0].slice(0, 2), to: c.best.pv[0].slice(2, 4), promotion: c.best.pv[0][4]}).san;
+        const lossV = expected(c.best.score) - expected(played.score);
+        console.log(`P ${p}\t${m.san}\t${(nodes / 1e6).toFixed(1)}M\tdepth ${d.depth}\tbest ${sanBest} ${formatScore(c.best.score, sign)}\tplayed ${formatScore(played.score, sign)}\tloss ${lossV.toFixed(1)}\t${((Date.now() - t) / 1000).toFixed(0)}s`);
+      }
+    }
+  } finally { sf.fail(new DOMException('done', 'AbortError')); }
 }
 
