@@ -151,7 +151,7 @@ else if (command === 'probe') {
         console.log(`P ${p}\t${m.san}\t${(nodes / 1e6).toFixed(1)}M\tdepth ${d.depth}\tbest ${sanBest} ${formatScore(c.best.score, sign)}\tplayed ${formatScore(played.score, sign)}\tloss ${lossV.toFixed(1)}\t${((Date.now() - t) / 1000).toFixed(0)}s`);
       }
     }
-  } finally { sf.fail(new DOMException('done', 'AbortError')); }
+  } finally { console.log('engine', sf.identity); sf.fail(new DOMException('done', 'AbortError')); }
 }
 
 else if (command === 'chessdb') {

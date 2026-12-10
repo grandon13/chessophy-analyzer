@@ -21,6 +21,12 @@ on:
       plies:
         description: report mode only - comma-separated plies for a depth study
         required: false
+      engine:
+        description: report mode depth study - stockfish or triumviratus
+        default: stockfish
+      nodes:
+        description: report mode depth study - comma-separated node budgets
+        required: false
       since:
         description: First date for mode=pending (YYYY-MM-DD)
         default: "2026-12-01"
@@ -114,13 +120,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NAME: ${{ inputs.request_id }}
           PLIES: ${{ inputs.plies }}
+          ENGINE: ${{ inputs.engine }}
+          NODES: ${{ inputs.nodes }}
         run: |
           id=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=$NAME&per_page=1" --jq '.artifacts[0].id')
           gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > a.zip && unzip -o a.zip
           if [ -n "$PLIES" ]; then
-            mkdir -p engine && (curl -fsSL "$SF_URL" -o sf.tar || curl -fsSL "$SF_FALLBACK" -o sf.tar) && tar -xf sf.tar -C engine
-            export STOCKFISH="$(find "$PWD/engine" -type f -name 'stockfish*' -perm -u+x | head -1)" THREADS=$(nproc)
-            node analyze.mjs probe --record record.json --plies "$PLIES"
+            mkdir -p engine
+            if [ "$ENGINE" = triumviratus ]; then
+              gh api repos/Tors3/Triumviratus/releases/tags/v8.1 --jq '.assets[]|"\(.name) \(.browser_download_url)"' | tee assets.txt
+              grep -i linux assets.txt | grep -i avx2 | grep -viE 'pext|vnni' | head -1 | while read -r n u; do curl -fsSL "$u" -o "engine/$n"; done
+              (cd engine && for f in *; do case "$f" in *.tar*|*.tgz) tar -xf "$f";; *.zip) unzip -oq "$f";; *.7z) 7z x -y "$f" >/dev/null;; esac; done)
+              chmod +x engine/* engine/*/* 2>/dev/null || true; ls -laR engine | head -30
+              export STOCKFISH="$(find "$PWD/engine" -type f -iname 'triumviratus*' ! -name '*.zip' ! -name '*.tar*' ! -name '*.7z' ! -name '*.nnue' | head -1)"
+            else
+              (curl -fsSL "$SF_URL" -o sf.tar || curl -fsSL "$SF_FALLBACK" -o sf.tar) && tar -xf sf.tar -C engine
+              export STOCKFISH="$(find "$PWD/engine" -type f -name 'stockfish*' -perm -u+x | head -1)"
+            fi
+            export THREADS=$(nproc)
+            echo "engine $STOCKFISH"; nproc
+            node analyze.mjs probe --record record.json --plies "$PLIES" ${NODES:+--nodes "$NODES"}
           else
             node analyze.mjs report --record record.json
           fi
