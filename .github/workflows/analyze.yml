@@ -1,0 +1,123 @@
+name: Analyze game
+run-name: ${{ inputs.request_id || inputs.mode || 'backfill' }}
+
+# Runs only on request: the Review button (one game), or a backfill started by
+# changing backfill.json.
+on:
+  push:
+    branches: [main]
+    paths: [backfill.json]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "game = analyze one PGN; pending = queue every owner game since a date without a cloud record"
+        default: game
+      pgn_b64:
+        description: Base64 PGN (mode=game)
+        required: false
+      request_id:
+        description: Identifier the app uses to follow this run
+        required: false
+      since:
+        description: First date for mode=pending (YYYY-MM-DD)
+        default: "2026-12-01"
+
+permissions:
+  contents: read
+  actions: write
+
+env:
+  SF_URL: https://github.com/official-stockfish/Stockfish/releases/download/sf_17.1/stockfish-ubuntu-x86-64-avx2.tar
+  SF_FALLBACK: https://github.com/official-stockfish/Stockfish/releases/latest/download/stockfish-ubuntu-x86-64-avx2.tar
+
+jobs:
+  shard:
+    if: inputs.mode == 'game'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        shard: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: engine
+          key: stockfish-17.1-avx2
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p engine
+          curl -fsSL "$SF_URL" -o sf.tar || curl -fsSL "$SF_FALLBACK" -o sf.tar
+          tar -xf sf.tar -C engine
+      - name: Analyze part ${{ matrix.shard }}
+        env:
+          PGN_B64: ${{ inputs.pgn_b64 }}
+        run: |
+          export STOCKFISH="$(find "$PWD/engine" -type f -name 'stockfish*' -perm -u+x | head -1)"
+          export THREADS="$(nproc)"
+          node analyze.mjs game --shard ${{ matrix.shard }} --shards 3 --out part-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.shard }}
+          path: part-${{ matrix.shard }}.json
+          retention-days: 1
+
+  save:
+    needs: shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+      - id: merge
+        name: Combine parts
+        env:
+          PGN_B64: ${{ inputs.pgn_b64 }}
+        run: node analyze.mjs merge --dir parts --out record.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-${{ steps.merge.outputs.game_id }}
+          path: record.json
+          retention-days: 90
+          overwrite: true
+
+  pending:
+    if: github.event_name == 'push' || inputs.mode == 'pending'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: List owner games since the start date
+        env:
+          SINCE: ${{ inputs.since }}
+        run: node analyze.mjs pending --since "${SINCE:-$(node -p "require('./backfill.json').since")}" --out pending.txt
+      - name: Start one analysis per game
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=0
+          while read -r id pgn; do
+            [ -z "$pgn" ] && continue
+            if [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=game-$id" --jq '.total_count')" != "0" ]; then continue; fi
+            n=$((n+1))
+            gh workflow run analyze.yml --ref "$GITHUB_REF_NAME" -f mode=game -f pgn_b64="$pgn" -f request_id="game-$id"
+            sleep 2
+          done < pending.txt
+          echo "Started $n analyses"

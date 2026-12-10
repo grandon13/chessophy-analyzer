@@ -1,0 +1,8 @@
+{
+  "name": "chessophy-analyzer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "On-demand cloud Stockfish analysis for Chessophy Review.",
+  "dependencies": { "chess.js": "1.4.0" }
+}
