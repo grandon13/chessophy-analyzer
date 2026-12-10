@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record"
+        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; chessdb = ChessDB coverage of stored records"
         default: game
       pgn_b64:
         description: Base64 PGN (mode=game)
@@ -124,6 +124,26 @@ jobs:
           else
             node analyze.mjs report --record record.json
           fi
+
+  chessdb:
+    if: inputs.mode == 'chessdb'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: ChessDB coverage of every stored record
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" --jq '[.artifacts[]|select(.name|startswith("game-"))|select(.expired|not)]|group_by(.name)|map(max_by(.created_at))|.[]|"\(.id) \(.name)"' |
+          while read -r id name; do
+            mkdir -p "r/$name" && gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > "r/$name/a.zip" && (cd "r/$name" && unzip -oq a.zip)
+            node analyze.mjs chessdb --record "r/$name/record.json" || true
+          done
 
   pending:
     if: github.event_name == 'push' || inputs.mode == 'pending'

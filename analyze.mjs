@@ -154,3 +154,21 @@ else if (command === 'probe') {
   } finally { sf.fail(new DOMException('done', 'AbortError')); }
 }
 
+else if (command === 'chessdb') {
+  // Coverage study: which positions of a stored record ChessDB knows, and how its scores compare.
+  const {queryAll, lookup} = await import('./lib/chessdb.mjs');
+  const record = JSON.parse(fs.readFileSync(args.record || 'record.json', 'utf8')), h = record.headers;
+  console.log(`G ${h.White} - ${h.Black} ${h.Date}`);
+  let known = 0, both = 0, changed = 0;
+  for (let i = 0; i < record.moves.length; i++) {
+    const m = record.moves[i], r = record.results[i], entry = await queryAll(m.before), hit = lookup(entry, m.uci);
+    if (entry.known) known++;
+    if (!hit?.played) { console.log(`C ${i + 1}\t${m.san}\t${entry.known ? 'known, played move missing' : 'unknown ' + (entry.status || '')}`); continue; }
+    both++;
+    const sign = m.color === 'w' ? 1 : -1, dbLoss = Math.max(0, expected(hit.best.score) - expected(hit.played.score));
+    const ours = isUsableResult(r) ? r.loss : null, grade = v => v === null ? '-' : v < 2 ? 'Exc' : v < 5 ? 'Good' : v < 10 ? 'Inacc' : v < 20 ? 'Mist' : 'Blun';
+    if (ours !== null && grade(ours) !== grade(dbLoss)) changed++;
+    console.log(`C ${i + 1}\t${m.san}\tdb best ${hit.best.san} ${formatScore(hit.best.score, sign)} played ${formatScore(hit.played.score, sign)} loss ${dbLoss.toFixed(1)} ${grade(dbLoss)}\tours best ${r?.best ? formatScore(r.best.score, sign) : '-'} played ${r?.played ? formatScore(r.played.score, sign) : '-'} loss ${ours?.toFixed(1)} ${grade(ours)}`);
+  }
+  console.log(`CS ${h.White} - ${h.Black}: ${record.moves.length} plies, known ${known}, played move scored ${both}, grade band changes ${changed}`);
+}
