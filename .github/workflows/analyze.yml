@@ -40,13 +40,40 @@ env:
   SF_FALLBACK: https://github.com/official-stockfish/Stockfish/releases/latest/download/stockfish-ubuntu-x86-64-avx2.tar
 
 jobs:
-  shard:
+  cdb:
+    # ChessDB first: every position is queued and read back; Stockfish only gets what ChessDB cannot score in time.
     if: inputs.mode == 'game'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      missing: ${{ steps.cdb.outputs.missing }}
+      shards: ${{ steps.cdb.outputs.shards }}
+      shard_count: ${{ steps.cdb.outputs.shard_count }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - id: cdb
+        name: ChessDB
+        env:
+          PGN_B64: ${{ inputs.pgn_b64 }}
+        run: node analyze.mjs cdb --wait-minutes 10 --out part-cdb.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-cdb
+          path: part-cdb.json
+          retention-days: 1
+
+  shard:
+    needs: cdb
+    if: needs.cdb.outputs.shard_count != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       matrix:
-        shard: [0, 1, 2]
+        shard: ${{ fromJSON(needs.cdb.outputs.shards) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -69,7 +96,7 @@ jobs:
         run: |
           export STOCKFISH="$(find "$PWD/engine" -type f -name 'stockfish*' -perm -u+x | head -1)"
           export THREADS="$(nproc)"
-          node analyze.mjs game --shard ${{ matrix.shard }} --shards 3 --out part-${{ matrix.shard }}.json
+          node analyze.mjs game --shard ${{ matrix.shard }} --shards ${{ needs.cdb.outputs.shard_count }} --only "${{ needs.cdb.outputs.missing }}" --out part-${{ matrix.shard }}.json
       - uses: actions/upload-artifact@v4
         with:
           name: part-${{ matrix.shard }}
@@ -77,7 +104,8 @@ jobs:
           retention-days: 1
 
   save:
-    needs: shard
+    needs: [cdb, shard]
+    if: always() && needs.cdb.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

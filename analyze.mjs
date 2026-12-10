@@ -12,13 +12,11 @@ import {classifyMove, setBook} from './lib/classification.mjs';
 import {compareOpening} from './lib/repertoire.mjs';
 import {Chess} from 'chess.js';
 import {NativeWorker} from './lib/native-worker.mjs';
-import {refineRecord} from './lib/chessdb.mjs';
-import {legalPV} from './lib/game.mjs';
-import {grade, loss, mateTransition, acceptDecision} from './lib/scoring.mjs';
+import {refineRecord, analyzeWithChessDB} from './lib/chessdb.mjs';
 
 // ChessDB scores replace engine scores wherever ChessDB knows the position.
 export async function withChessDB(record) {
-  try { return await refineRecord(record, {legalPV, grade, loss, acceptDecision, mateTransition, log: console.log}); }
+  try { return await refineRecord(record, {repertoire: loadRepertoire(), log: console.log}); }
   catch (error) { console.log('ChessDB skipped: ' + error.message); return record; }
 }
 
@@ -47,11 +45,12 @@ export function engine() {
   return e;
 }
 
-export async function analyzeGame(pgn, {shard = 0, shards = 1, log = console.log} = {}) {
+export async function analyzeGame(pgn, {shard = 0, shards = 1, only = null, log = console.log} = {}) {
   const game = await parseOwnerGame(pgn), repertoire = loadRepertoire(), sf = engine(), profile = PROFILES.cloud;
   const results = Array(game.moves.length).fill(null), started = Date.now();
   try {
-    for (let i = shard; i < game.moves.length; i += shards) {
+    const plies = (only || game.moves.map((_, i) => i)).filter((_, k) => k % shards === shard);
+    for (const i of plies) {
       let result;
       for (let attempt = 0; ; attempt++) {
         try { result = await analyzeMove(sf, game, i, repertoire, profile, game.playerColor); break; }
@@ -77,7 +76,7 @@ export function mergeShards(game, parts) {
   const record = {...game, results, backupUpdatedAt: ''};
   const s = summary(record);
   record.analysisStatus = s.complete ? 'Analyzed' : 'Analysis error';
-  record.cloudAnalysis = {complete: s.complete, engine: parts[0]?.engine, profile: PROFILES.cloud.id, shards: parts.length,
+  record.cloudAnalysis = {complete: s.complete, engine: [...new Set(parts.map(p => p.engine).filter(Boolean))].join(' + '), profile: 'chessdb-first + ' + PROFILES.cloud.id, shards: parts.length,
     seconds: Math.max(...parts.map(p => p.seconds)), runId: process.env.GITHUB_RUN_ID || null, finishedAt: new Date().toISOString()};
   if (!s.complete) record.cloudAnalysis.missing = results.map((r, i) => isUsableResult(r) ? null : i).filter(i => i !== null);
   return record;
@@ -107,9 +106,19 @@ export async function ownerGamesSince(since) {
 const command = process.argv[2];
 if (command === 'game') {
   const pgn = args['pgn-file'] ? fs.readFileSync(args['pgn-file'], 'utf8') : Buffer.from(process.env.PGN_B64 || '', 'base64').toString('utf8');
-  const part = await analyzeGame(pgn, {shard: Number(args.shard || 0), shards: Number(args.shards || 1)});
+  const only = args.only === undefined ? null : String(args.only).split(',').filter(Boolean).map(Number);
+  const part = await analyzeGame(pgn, {shard: Number(args.shard || 0), shards: Number(args.shards || 1), only});
   fs.writeFileSync(args.out || 'part.json', JSON.stringify(part));
   console.log(`shard ${part.shard + 1}/${part.shards} done in ${part.seconds}s`);
+} else if (command === 'cdb') {
+  // ChessDB first: queue every position, wait for ChessDB, list what Stockfish still has to do.
+  const pgn = args['pgn-file'] ? fs.readFileSync(args['pgn-file'], 'utf8') : Buffer.from(process.env.PGN_B64 || '', 'base64').toString('utf8');
+  const game = await parseOwnerGame(pgn);
+  const {results, missing, seconds} = await analyzeWithChessDB(game, {repertoire: loadRepertoire(), waitMs: Number(args['wait-minutes'] || 10) * 60000, log: console.log});
+  fs.writeFileSync(args.out || 'part-cdb.json', JSON.stringify({id: game.id, shard: 'chessdb', shards: 1, engine: 'ChessDB', seconds, results}));
+  const shards = Math.min(3, missing.length);
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `missing=${missing.join(',')}\nshards=${JSON.stringify([...Array(shards).keys()])}\nshard_count=${shards}\n`);
+  console.log(`ChessDB ${results.length - missing.length}/${results.length} in ${seconds}s; Stockfish: ${missing.length ? missing.map(i => i + 1).join(',') : 'none'}`);
 } else if (command === 'merge') {
   const pgn = args['pgn-file'] ? fs.readFileSync(args['pgn-file'], 'utf8') : Buffer.from(process.env.PGN_B64 || '', 'base64').toString('utf8');
   const game = await parseOwnerGame(pgn);
