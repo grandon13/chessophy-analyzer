@@ -183,7 +183,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "records=$(gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" --jq '[.artifacts[]|select(.name|startswith("game-"))|select(.expired|not)]|group_by(.name)|map(max_by(.created_at)|{id,name})|tojson')" >> "$GITHUB_OUTPUT"
+          echo "records=$(gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" --jq '[.artifacts[]|select(.name|startswith("game-"))|select(.expired|not)]|group_by(.name)|map({id:(max_by(.created_at).id),first:(min_by(.created_at).id),name:.[0].name})|tojson')" >> "$GITHUB_OUTPUT"
 
   chessdb:
     needs: chessdb-list
@@ -203,8 +203,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          mkdir -p first && gh api "repos/${{ github.repository }}/actions/artifacts/${{ matrix.record.first }}/zip" > first/a.zip && (cd first && unzip -oq a.zip)
           gh api "repos/${{ github.repository }}/actions/artifacts/${{ matrix.record.id }}/zip" > a.zip && unzip -oq a.zip
-          node analyze.mjs refine --record record.json --out record.json
+          node analyze.mjs refine --record record.json --engine first/record.json --out record.json
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.record.name }}

@@ -174,6 +174,11 @@ else if (command === 'probe') {
 
 else if (command === 'refine') {
   const record = await withChessDB(JSON.parse(fs.readFileSync(args.record || 'record.json', 'utf8')));
+  if (args.engine && fs.existsSync(args.engine)) {
+    // The first saved record holds the original Stockfish scores.
+    const engine = JSON.parse(fs.readFileSync(args.engine, 'utf8'));
+    engine.results.forEach((r, i) => { if (r?.best && r.evalSource !== 'chessdb' && record.results[i]?.evalSource === 'chessdb') record.results[i].engineScores = {best: r.best.score, played: r.played?.score, loss: r.loss, bestMove: r.best.pv?.[0]}; });
+  }
   fs.writeFileSync(args.out || 'record.json', JSON.stringify(record));
   console.log(`${record.headers.White} - ${record.headers.Black}: ${record.chessdb?.replaced ?? 0} positions from ChessDB`);
 }
