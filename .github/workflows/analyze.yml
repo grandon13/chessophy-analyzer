@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; chessdb = replace engine scores of every stored record with ChessDB scores where known"
+        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known"
         default: game
       pgn_b64:
         description: Base64 PGN (mode=game)
@@ -210,6 +210,30 @@ jobs:
           name: ${{ matrix.record.name }}
           path: record.json
           retention-days: 90
+
+  calibrate:
+    # Level calibration: Lichess rated 5+0 games with server analysis, plus ChessDB vs Stockfish accuracy on stored records.
+    if: inputs.mode == 'calibrate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Stored records
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" --jq '[.artifacts[]|select(.name|startswith("game-"))|select(.expired|not)]|group_by(.name)|map(max_by(.created_at))|.[]|"\(.id) \(.name)"' |
+          while read -r id name; do mkdir -p "r/$name" && gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > "r/$name/a.zip" && (cd "r/$name" && unzip -oq a.zip); done
+      - name: Calibrate
+        run: |
+          url=$(curl -fsSL https://database.lichess.org/standard/list.txt | head -1)
+          echo "source $url"
+          set +o pipefail
+          curl -fsSL "$url" | zstd -dc | node calibrate.mjs --games 15000 --records r
 
   pending:
     if: github.event_name == 'push' || inputs.mode == 'pending'
