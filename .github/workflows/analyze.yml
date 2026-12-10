@@ -88,6 +88,8 @@ jobs:
           PGN_B64: ${{ inputs.pgn_b64 }}
         run: node analyze.mjs merge --dir parts --out record.json
       - uses: actions/upload-artifact@v4
+        # A partial record is still saved; the phone finishes the missing positions.
+        if: always() && steps.merge.outputs.game_id != ''
         with:
           name: game-${{ steps.merge.outputs.game_id }}
           path: record.json
