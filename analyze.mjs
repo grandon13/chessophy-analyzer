@@ -40,7 +40,16 @@ export async function analyzeGame(pgn, {shard = 0, shards = 1, log = console.log
   const results = Array(game.moves.length).fill(null), started = Date.now();
   try {
     for (let i = shard; i < game.moves.length; i += shards) {
-      const result = await analyzeMove(sf, game, i, repertoire, profile, game.playerColor);
+      let result;
+      for (let attempt = 0; ; attempt++) {
+        try { result = await analyzeMove(sf, game, i, repertoire, profile, game.playerColor); break; }
+        catch (error) {
+          log(`ply ${i + 1}: ${error.message} ${JSON.stringify(error.detail || {})} fen ${game.moves[i].before}`);
+          sf.rootKey = null; // retry from a clean hash
+          if (attempt >= 2) break;
+        }
+      }
+      if (!result) continue;
       result.source = 'cloud';
       if (game.moves[i].color === game.playerColor && result.loss >= PRACTICE_THRESHOLD) result.practice = await practiceSet(sf, game, i, profile);
       results[i] = result;
