@@ -12,6 +12,15 @@ import {classifyMove, setBook} from './lib/classification.mjs';
 import {compareOpening} from './lib/repertoire.mjs';
 import {Chess} from 'chess.js';
 import {NativeWorker} from './lib/native-worker.mjs';
+import {refineRecord} from './lib/chessdb.mjs';
+import {legalPV} from './lib/game.mjs';
+import {grade, loss, mateTransition, acceptDecision} from './lib/scoring.mjs';
+
+// ChessDB scores replace engine scores wherever ChessDB knows the position.
+export async function withChessDB(record) {
+  try { return await refineRecord(record, {legalPV, grade, loss, acceptDecision, mateTransition, log: console.log}); }
+  catch (error) { console.log('ChessDB skipped: ' + error.message); return record; }
+}
 
 export const OWNER = 'grandon13';
 export const PRACTICE_THRESHOLD = 5; // Inaccuracy or worse by the owner.
@@ -106,7 +115,7 @@ if (command === 'game') {
   const game = await parseOwnerGame(pgn);
   const parts = fs.readdirSync(args.dir).filter(f => f.endsWith('.json')).map(f => JSON.parse(fs.readFileSync(args.dir + '/' + f, 'utf8')));
   if (parts.some(p => p.id !== game.id)) throw Error('Shard does not belong to this game.');
-  const record = mergeShards(game, parts);
+  const record = await withChessDB(mergeShards(game, parts));
   fs.writeFileSync(args.out || 'record.json', JSON.stringify(record));
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `game_id=${game.id}\n`);
   console.log(`game ${game.id.slice(0, 12)} ${record.analysisStatus} · ${record.cloudAnalysis.seconds}s`);
@@ -154,6 +163,11 @@ else if (command === 'probe') {
   } finally { console.log('engine', sf.identity); sf.fail(new DOMException('done', 'AbortError')); }
 }
 
+else if (command === 'refine') {
+  const record = await withChessDB(JSON.parse(fs.readFileSync(args.record || 'record.json', 'utf8')));
+  fs.writeFileSync(args.out || 'record.json', JSON.stringify(record));
+  console.log(`${record.headers.White} - ${record.headers.Black}: ${record.chessdb?.replaced ?? 0} positions from ChessDB`);
+}
 else if (command === 'chessdb') {
   // Coverage study: which positions of a stored record ChessDB knows, and how its scores compare.
   const {queryAll, lookup} = await import('./lib/chessdb.mjs');
