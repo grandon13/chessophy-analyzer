@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "game = analyze one PGN; pending = queue every owner game since a date without a cloud record"
+        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record"
         default: game
       pgn_b64:
         description: Base64 PGN (mode=game)
@@ -95,6 +95,25 @@ jobs:
           path: record.json
           retention-days: 90
           overwrite: true
+
+  report:
+    if: inputs.mode == 'report'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Print a stored record
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ inputs.request_id }}
+        run: |
+          id=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=$NAME&per_page=1" --jq '.artifacts[0].id')
+          gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > a.zip && unzip -o a.zip
+          node analyze.mjs report --record record.json
 
   pending:
     if: github.event_name == 'push' || inputs.mode == 'pending'

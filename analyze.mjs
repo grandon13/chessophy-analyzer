@@ -7,7 +7,10 @@ import {importPGNs} from './lib/game.mjs';
 import {UciEngine, PROFILES} from './lib/uci.mjs';
 import {analyzeMove, practiceSet} from './lib/pipeline.mjs';
 import {createRepertoire} from './lib/repertoire.mjs';
-import {summary, isUsableResult} from './lib/scoring.mjs';
+import {summary, isUsableResult, formatScore, expected} from './lib/scoring.mjs';
+import {classifyMove, setBook} from './lib/classification.mjs';
+import {compareOpening} from './lib/repertoire.mjs';
+import {Chess} from 'chess.js';
 import {NativeWorker} from './lib/native-worker.mjs';
 
 export const OWNER = 'grandon13';
@@ -115,3 +118,20 @@ if (command === 'game') {
   fs.writeFileSync(args.out || 'pending.txt', lines.join('\n') + (lines.length ? '\n' : ''));
   console.log(`${pgns.length} games since ${args.since || '2026-12-01'}`);
 }
+else if (command === 'report') {
+  // Human-readable dump of one record (classification, evaluations, best moves, accuracy).
+  const record = JSON.parse(fs.readFileSync(args.record || 'record.json', 'utf8'));
+  const rows = compareOpening(record, loadRepertoire(), record.playerColor).rows, book = new Set();
+  for (const r of rows) { if (!r.matched) break; book.add(r.ply); }
+  setBook(record.id, book);
+  const s = summary(record), h = record.headers;
+  console.log(`${h.White} (${h.WhiteElo}) - ${h.Black} (${h.BlackElo}) ${h.Result} ${h.Date} ${h.TimeControl} ${h.Link || ''}`);
+  const san = (i, code) => { try { return new Chess(record.moves[i].before).move({from: code.slice(0, 2), to: code.slice(2, 4), promotion: code[4]}).san; } catch { return code; } };
+  record.moves.forEach((m, i) => {
+    const r = record.results[i]; if (!isUsableResult(r)) return console.log(`${i + 1} ${m.san} -- not analyzed`);
+    const sign = m.color === 'w' ? 1 : -1, g = classifyMove(record, i, r);
+    console.log(`R ${i + 1}\t${m.before.split(' ')[5]}${m.color === 'w' ? '.' : '...'}${m.san}\t${g.label}\tloss ${r.loss.toFixed(1)}\tafter ${formatScore(r.played.score, sign)}\tbest ${san(i, r.best.pv[0])} ${formatScore(r.best.score, sign)}\twin ${expected(r.played.score).toFixed(1)}/${expected(r.best.score).toFixed(1)}${r.practice ? '\tgood ' + r.practice.accepted.map(a => a.san).join(',') : ''}\t${rows[i]?.label || ''}`);
+  });
+  for (const c of ['w', 'b']) console.log(`S ${c} accuracy ${s.stats[c].accuracy?.toFixed(1)} acpl ${s.stats[c].acpl?.toFixed(0)} ${JSON.stringify(s.stats[c].counts)}`);
+}
+
