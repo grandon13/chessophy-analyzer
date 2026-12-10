@@ -35,6 +35,11 @@ permissions:
   contents: read
   actions: write
 
+# One run per game at a time: a repeated request for the same game waits instead of running twice.
+concurrency:
+  group: analyze-${{ inputs.request_id || github.run_id }}
+  cancel-in-progress: false
+
 env:
   SF_URL: https://github.com/official-stockfish/Stockfish/releases/download/sf_17.1/stockfish-ubuntu-x86-64-avx2.tar
   SF_FALLBACK: https://github.com/official-stockfish/Stockfish/releases/latest/download/stockfish-ubuntu-x86-64-avx2.tar
