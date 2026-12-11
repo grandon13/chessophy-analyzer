@@ -136,6 +136,19 @@ if (command === 'game') {
   fs.writeFileSync(args.out || 'pending.txt', lines.join('\n') + (lines.length ? '\n' : ''));
   console.log(`${pgns.length} games since ${args.since || '2026-12-01'}`);
 }
+else if (command === 'count') {
+  // Counts owner games per month and time class since a date; starts nothing.
+  const from = Date.parse((args.since || '2024-12-01') + 'T00:00:00Z'), tally = {};
+  const index = await getJSON(`https://api.chess.com/pub/player/${OWNER}/games/archives`);
+  for (const archive of index.archives) {
+    const [y, m] = archive.split('/').slice(-2).map(Number);
+    if (Date.UTC(y, m, 1) <= from) continue;
+    for (const g of (await getJSON(archive)).games) { if (g.rules !== 'chess' || g.end_time * 1000 < from) continue; const k = `${y}-${String(m).padStart(2, '0')} chess.com ${g.time_class}`; tally[k] = (tally[k] || 0) + 1; }
+  }
+  const lichess = await getJSON(`https://lichess.org/api/games/user/${OWNER}?since=${from}&moves=false&ongoing=false`, 'application/x-ndjson');
+  for (const g of lichess) { const d = new Date(g.createdAt), k = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')} lichess ${g.speed}`; tally[k] = (tally[k] || 0) + 1; }
+  for (const k of Object.keys(tally).sort()) console.log('COUNT', k, tally[k]);
+}
 else if (command === 'report') {
   // Human-readable dump of one record (classification, evaluations, best moves, accuracy).
   const record = JSON.parse(fs.readFileSync(args.record || 'record.json', 'utf8'));
