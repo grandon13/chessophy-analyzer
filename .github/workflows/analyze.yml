@@ -332,7 +332,8 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node analyze.mjs pack --window all.txt --records records --out pack/training-pack.json
+          WINDOW: ${{ inputs.window || '500' }}
+        run: node analyze.mjs pack --window "$WINDOW" --records records --out pack/training-pack.json
       - name: Save the training pack
         if: always()
         uses: actions/github-script@v7
@@ -358,10 +359,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           WINDOW: ${{ inputs.window || '500' }}
-        run: |
-          node analyze.mjs pending --since 2020-01-01 --out listed.txt
-          head -n "$WINDOW" listed.txt > all.txt
-          node analyze.mjs pack --window all.txt --records none --out pack/training-pack.json
+        run: node analyze.mjs pack --window "$WINDOW" --records none --out pack/training-pack.json
       - name: Save the training pack
         uses: actions/github-script@v7
         with:

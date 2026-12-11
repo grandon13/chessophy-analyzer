@@ -176,9 +176,10 @@ else if (command === 'batch') {
   console.log(`BATCH ${done} saved, ${failed} failed`);
 }
 else if (command === 'pack') {
-  // The training pack for Review: one entry per analyzed game of the window (headers, summary and the
-  // self-contained Mistakes and Blunders, lib/library.mjs). Entries of the previous pack are reused while
-  // their game-<id> artifact is unchanged; only new or newer results are downloaded.
+  // The training pack for Review: one entry per analyzed game (headers, summary and the self-contained
+  // Mistakes and Blunders, lib/library.mjs), for the newest `window` analyzed blitz, rapid and classical
+  // games. Built from the saved game-<id> results only (no chess.com or Lichess call). Entries of the
+  // previous pack are reused while their artifact is unchanged; only new or newer results are downloaded.
   const api = (path, opts = {}) => fetch('https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY + path, {...opts, headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json', ...(opts.headers || {})}});
   const unzip = buffer => { // first file of a zip archive
     let at = buffer.length - 22; while (at >= 0 && buffer.readUInt32LE(at) !== 0x06054b50) at--;
@@ -187,9 +188,8 @@ else if (command === 'pack') {
     return (method === 8 ? inflateRawSync(data) : data).toString('utf8');
   };
   const download = async id => { const r = await api('/actions/artifacts/' + id + '/zip'); if (!r.ok) throw Error('artifact ' + id + ': ' + r.status); return JSON.parse(unzip(Buffer.from(await r.arrayBuffer()))); };
-  const ids = fs.readFileSync(args.window || 'all.txt', 'utf8').split('\n').map(l => l.split(' ')[0]).filter(Boolean);
-  // Newest non-expired artifact per name.
-  const artifacts = new Map();
+  const window = Number(args.window || 500);
+  const artifacts = new Map(); // newest non-expired artifact per name
   for (let page = 1; ; page++) {
     const list = (await (await api(`/actions/artifacts?per_page=100&page=${page}`)).json()).artifacts || [];
     for (const a of list) if (!a.expired && (!artifacts.has(a.name) || a.created_at > artifacts.get(a.name).created_at)) artifacts.set(a.name, a);
@@ -198,24 +198,34 @@ else if (command === 'pack') {
   let previous = {games: [], sources: {}};
   const last = artifacts.get('training-pack');
   if (last) { try { previous = await download(last.id); } catch (e) { console.log('previous pack not read: ' + e.message); } }
-  const kept = new Map(previous.games.map(g => [g.id, g]));
+  const kept = new Map(previous.games.map(g => [g.id, g])), skipped = previous.skipped || {};
   const recordAt = id => [`${args.records || 'records'}/${id}.json`, `${args.records || 'records'}/${id}/record.json`].find(f => fs.existsSync(f));
-  const repertoire = loadRepertoire(), games = new Map(), sources = {};
+  const seconds = tc => { const [b, i = 0] = String(tc).split('+').map(Number); return b + 40 * i; };
+  const played = g => Date.parse(((g.headers.UTCDate || g.headers.Date || '') .replace(/\./g, '-')) + 'T' + (g.headers.UTCTime || g.headers.StartTime || '00:00:00') + 'Z') || 0;
+  const repertoire = loadRepertoire(), entries = new Map(), sources = {}, notKept = {};
   let reused = 0, downloaded = 0, fresh = 0, next = 0, failed = 0;
+  const ids = [...artifacts.keys()].filter(n => n.startsWith('game-')).map(n => n.slice(5));
+  for (const f of fs.existsSync(args.records || 'records') ? fs.readdirSync(args.records || 'records') : []) { const id = f.replace(/\.json$/, ''); if (!ids.includes(id)) ids.push(id); }
   const one = async id => {
-    const file = recordAt(id), artifact = artifacts.get('game-' + id);
-    if (file) { games.set(id, packEntry(JSON.parse(fs.readFileSync(file, 'utf8')), repertoire)); sources[id] = 'this run'; fresh++; return; }
-    if (!artifact) return;
-    if (kept.has(id) && previous.sources?.[id] === artifact.created_at) { games.set(id, kept.get(id)); sources[id] = artifact.created_at; reused++; return; }
-    games.set(id, packEntry(await download(artifact.id), repertoire)); sources[id] = artifact.created_at; downloaded++;
+    const file = recordAt(id), artifact = artifacts.get('game-' + id), at = artifact?.created_at || 'this run';
+    if (!file && skipped[id] === at) { notKept[id] = at; return; } // bullet or unreadable before: not again
+    let entry;
+    if (file) { entry = packEntry(JSON.parse(fs.readFileSync(file, 'utf8')), repertoire); fresh++; }
+    else if (kept.has(id) && previous.sources?.[id] === at) { entry = kept.get(id); reused++; }
+    else { entry = packEntry(await download(artifact.id), repertoire); downloaded++; }
+    if (!entry.playerColor || !(seconds(entry.timeControl) >= 180)) { notKept[id] = at; return; } // bullet is left out
+    entries.set(id, entry); sources[id] = at;
   };
   await Promise.all(Array.from({length: 8}, async () => { while (next < ids.length) { const id = ids[next++]; try { await one(id); } catch (e) { failed++; console.log(`game ${id.slice(0, 12)}: ${e.message}`); } } }));
-  const list = ids.filter(id => games.has(id)).map(id => games.get(id));
-  const pack = {format: PACK_FORMAT, version: 1, builtAt: new Date().toISOString(), window: ids.length, sources, games: list};
+  const list = [...entries.values()].sort((a, b) => played(b) - played(a)).slice(0, window);
+  const keptSources = Object.fromEntries(list.map(g => [g.id, sources[g.id]]));
+  // Analyzed games beyond the window stay out but are remembered, so they are not downloaded again.
+  for (const g of [...entries.values()].slice(0)) if (!keptSources[g.id]) notKept[g.id] = sources[g.id];
+  const pack = {format: PACK_FORMAT, version: 1, builtAt: new Date().toISOString(), window, sources: keptSources, skipped: notKept, games: list};
   fs.mkdirSync(args.out ? args.out.replace(/\/[^/]*$/, '') || '.' : '.', {recursive: true});
   fs.writeFileSync(args.out || 'training-pack.json', JSON.stringify(pack));
-  const mistakes = list.reduce((n, g) => n + g.digest.mistakes.length, 0);
-  console.log(`PACK ${list.length} analyzed games of ${ids.length} · ${mistakes} positions · reused ${reused}, downloaded ${downloaded}, this run ${fresh}, failed ${failed} · ${(JSON.stringify(pack).length / 1024).toFixed(0)} KB`);
+  const mistakes = list.reduce((n, g) => n + g.digest.mistakes.length, 0), oldest = list.at(-1)?.headers;
+  console.log(`PACK ${list.length} analyzed games (newest ${window}, back to ${oldest?.UTCDate || oldest?.Date || '-'}) · ${mistakes} positions · reused ${reused}, downloaded ${downloaded}, this run ${fresh}, left out ${Object.keys(notKept).length}, failed ${failed} · ${(JSON.stringify(pack).length / 1024).toFixed(0)} KB`);
 }
 else if (command === 'count') {
   // Counts owner games per month and time class since a date; starts nothing.
