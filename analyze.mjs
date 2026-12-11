@@ -85,8 +85,14 @@ export function mergeShards(game, parts) {
 }
 
 // ---- Providers: only the owner's completed public games since a date.
+// chess.com sometimes answers 404 or 5xx for a moment (seen on the current month): up to 4 tries.
 async function getJSON(url, accept = 'application/json') {
-  const r = await fetch(url, {headers: {Accept: accept, 'User-Agent': 'chessophy-review-analyzer'}});
+  let r;
+  for (const wait of [0, 5000, 15000, 30000]) {
+    if (wait) await new Promise(done => setTimeout(done, wait));
+    try { r = await fetch(url, {headers: {Accept: accept, 'User-Agent': 'chessophy-review-analyzer'}}); } catch (e) { r = {ok: false, status: e.message}; }
+    if (r.ok || r.status === 400 || r.status === 401 || r.status === 403) break;
+  }
   if (!r.ok) throw Error(url + ' → ' + r.status);
   return accept.includes('ndjson') ? (await r.text()).trim().split('\n').filter(Boolean).map(l => JSON.parse(l)) : r.json();
 }
