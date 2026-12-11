@@ -8,7 +8,7 @@ import {UciEngine, PROFILES} from './lib/uci.mjs';
 import {analyzeMove, practiceSet, compareCandidates} from './lib/pipeline.mjs';
 import {createRepertoire} from './lib/repertoire.mjs';
 import {summary, isUsableResult, formatScore, expected} from './lib/scoring.mjs';
-import {classifyMove, setBook} from './lib/classification.mjs';
+import {classifyMove, setBook, CLASSIFICATION_VERSION} from './lib/classification.mjs';
 import {compareOpening} from './lib/repertoire.mjs';
 import {Chess} from 'chess.js';
 import {NativeWorker} from './lib/native-worker.mjs';
@@ -211,7 +211,7 @@ else if (command === 'pack') {
     if (!file && skipped[id] === at) { notKept[id] = at; return; } // bullet or unreadable before: not again
     let entry;
     if (file) { entry = packEntry(JSON.parse(fs.readFileSync(file, 'utf8')), repertoire); fresh++; }
-    else if (kept.has(id) && previous.sources?.[id] === at) { entry = kept.get(id); reused++; }
+    else if (kept.has(id) && previous.sources?.[id] === at && previous.classification === CLASSIFICATION_VERSION) { entry = kept.get(id); reused++; }
     else { entry = packEntry(await download(artifact.id), repertoire); downloaded++; }
     if (!entry.playerColor || !(seconds(entry.timeControl) >= 180)) { notKept[id] = at; return; } // bullet is left out
     entries.set(id, entry); sources[id] = at;
@@ -221,7 +221,7 @@ else if (command === 'pack') {
   const keptSources = Object.fromEntries(list.map(g => [g.id, sources[g.id]]));
   // Analyzed games beyond the window stay out but are remembered, so they are not downloaded again.
   for (const g of [...entries.values()].slice(0)) if (!keptSources[g.id]) notKept[g.id] = sources[g.id];
-  const pack = {format: PACK_FORMAT, version: 1, builtAt: new Date().toISOString(), window, sources: keptSources, skipped: notKept, games: list};
+  const pack = {format: PACK_FORMAT, version: 1, builtAt: new Date().toISOString(), classification: CLASSIFICATION_VERSION, window, sources: keptSources, skipped: notKept, games: list};
   fs.mkdirSync(args.out ? args.out.replace(/\/[^/]*$/, '') || '.' : '.', {recursive: true});
   fs.writeFileSync(args.out || 'training-pack.json', JSON.stringify(pack));
   const mistakes = list.reduce((n, g) => n + g.digest.mistakes.length, 0), oldest = list.at(-1)?.headers;
