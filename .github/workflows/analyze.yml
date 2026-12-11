@@ -32,14 +32,14 @@ on:
         description: report mode depth study - comma-separated node budgets
         required: false
       since:
-        description: First date for mode=pending (YYYY-MM-DD)
-        default: "2026-12-01"
+        description: First date for mode=pending and mode=batch (YYYY-MM-DD); empty = 2026-12-01 for pending, 2024-12-01 for batch
+        required: false
       until:
         description: mode=pending - first date not included (YYYY-MM-DD); empty = today
         required: false
       limit:
-        description: mode=pending - start at most this many analyses (0 = no limit)
-        default: "0"
+        description: mode=pending - start at most this many analyses (empty = no limit); mode=batch - games in this run (empty = 400)
+        required: false
 
 permissions:
   contents: read
