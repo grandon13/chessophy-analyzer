@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known"
+        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis)"
         default: game
       pgn_b64:
         description: Base64 PGN (mode=game)
@@ -340,6 +340,32 @@ jobs:
           script: |
             const fs = require('fs');
             if (!fs.existsSync('pack/training-pack.json')) return core.info('No pack built');
+            const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
+            await new DefaultArtifactClient().uploadArtifact('training-pack', ['pack/training-pack.json'], 'pack', {retentionDays: 90});
+
+  pack:
+    # Rebuilds only the training pack from the results already saved (the batch job also builds it).
+    if: inputs.mode == 'pack'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund && npm install --no-save --no-audit --no-fund @actions/artifact@2
+      - name: Build the training pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WINDOW: ${{ inputs.window || '500' }}
+        run: |
+          node analyze.mjs pending --since 2020-01-01 --out listed.txt
+          head -n "$WINDOW" listed.txt > all.txt
+          node analyze.mjs pack --window all.txt --records none --out pack/training-pack.json
+      - name: Save the training pack
+        uses: actions/github-script@v7
+        with:
+          script: |
             const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
             await new DefaultArtifactClient().uploadArtifact('training-pack', ['pack/training-pack.json'], 'pack', {retentionDays: 90});
 
