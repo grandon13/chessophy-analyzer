@@ -88,17 +88,20 @@ async function getJSON(url, accept = 'application/json') {
   if (!r.ok) throw Error(url + ' → ' + r.status);
   return accept.includes('ndjson') ? (await r.text()).trim().split('\n').filter(Boolean).map(l => JSON.parse(l)) : r.json();
 }
-export async function ownerGamesSince(since) {
-  const from = Date.parse(since + 'T00:00:00Z'), pgns = [];
+// Time classes kept by default: bullet (and chess.com daily, Lichess correspondence) are left out.
+export const KEEP_SPEEDS = ['blitz', 'rapid', 'classical'];
+export async function ownerGamesSince(since, {until = null, speeds = KEEP_SPEEDS} = {}) {
+  const from = Date.parse(since + 'T00:00:00Z'), to = until ? Date.parse(until + 'T00:00:00Z') : Infinity, pgns = [];
   const index = await getJSON(`https://api.chess.com/pub/player/${OWNER}/games/archives`);
   for (const archive of index.archives) {
     const [y, m] = archive.split('/').slice(-2).map(Number);
-    if (Date.UTC(y, m, 1) <= from) continue; // month ends before the start date
+    if (Date.UTC(y, m, 1) <= from || Date.UTC(y, m - 1, 1) >= to) continue; // month outside the range
     const data = await getJSON(archive);
-    pgns.push(...data.games.filter(g => g.rules === 'chess' && g.end_time * 1000 >= from && g.pgn).map(g => g.pgn));
+    pgns.push(...data.games.filter(g => g.rules === 'chess' && speeds.includes(g.time_class) && g.end_time * 1000 >= from && g.end_time * 1000 < to && g.pgn).map(g => g.pgn));
   }
-  const lichess = await getJSON(`https://lichess.org/api/games/user/${OWNER}?since=${from}&pgnInJson=true&clocks=true&evals=false&opening=true&ongoing=false`, 'application/x-ndjson');
-  pgns.push(...lichess.filter(g => !['created', 'started'].includes(g.status) && g.pgn).map(g => g.pgn));
+  const range = `since=${from}` + (until ? `&until=${to}` : '');
+  const lichess = await getJSON(`https://lichess.org/api/games/user/${OWNER}?${range}&perfType=${speeds.join(',')}&pgnInJson=true&clocks=true&evals=false&opening=true&ongoing=false`, 'application/x-ndjson');
+  pgns.push(...lichess.filter(g => !['created', 'started'].includes(g.status) && speeds.includes(g.speed) && g.pgn).map(g => g.pgn));
   return pgns;
 }
 
@@ -131,10 +134,10 @@ if (command === 'game') {
   if (!record.cloudAnalysis.complete) process.exitCode = 1;
 } else if (command === 'pending') {
   // Owner games since a date, one line each: <game id> <base64 PGN>. The workflow skips ids that already have a result.
-  const pgns = await ownerGamesSince(args.since || '2026-12-01'), lines = [];
+  const pgns = await ownerGamesSince(args.since || '2026-12-01', {until: args.until || null}), lines = [];
   for (const pgn of pgns) { try { const g = await parseOwnerGame(pgn); lines.push(g.id + ' ' + Buffer.from(pgn).toString('base64')); } catch (e) { console.error(e.message); } }
   fs.writeFileSync(args.out || 'pending.txt', lines.join('\n') + (lines.length ? '\n' : ''));
-  console.log(`${pgns.length} games since ${args.since || '2026-12-01'}`);
+  console.log(`${pgns.length} games since ${args.since || '2026-12-01'}${args.until ? ' until ' + args.until : ''} (blitz, rapid, classical)`);
 }
 else if (command === 'count') {
   // Counts owner games per month and time class since a date; starts nothing.

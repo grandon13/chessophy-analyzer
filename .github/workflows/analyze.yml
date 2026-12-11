@@ -30,6 +30,12 @@ on:
       since:
         description: First date for mode=pending (YYYY-MM-DD)
         default: "2026-12-01"
+      until:
+        description: mode=pending - first date not included (YYYY-MM-DD); empty = today
+        required: false
+      limit:
+        description: mode=pending - start at most this many analyses (0 = no limit)
+        default: "0"
 
 permissions:
   contents: read
@@ -266,14 +272,17 @@ jobs:
       - name: List owner games since the start date
         env:
           SINCE: ${{ inputs.since }}
-        run: node analyze.mjs pending --since "${SINCE:-$(node -p "require('./backfill.json').since")}" --out pending.txt
+          UNTIL: ${{ inputs.until }}
+        run: node analyze.mjs pending --since "${SINCE:-$(node -p "require('./backfill.json').since")}" ${UNTIL:+--until "$UNTIL"} --out pending.txt
       - name: Start one analysis per game
         env:
           GH_TOKEN: ${{ github.token }}
+          LIMIT: ${{ inputs.limit || '0' }}
         run: |
           n=0
           while read -r id pgn; do
             [ -z "$pgn" ] && continue
+            if [ "$LIMIT" != "0" ] && [ "$n" -ge "$LIMIT" ]; then break; fi
             if [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=game-$id" --jq '.total_count')" != "0" ]; then continue; fi
             n=$((n+1))
             gh workflow run analyze.yml --ref "$GITHUB_REF_NAME" -f mode=game -f pgn_b64="$pgn" -f request_id="game-$id"
