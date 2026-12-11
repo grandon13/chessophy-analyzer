@@ -7,8 +7,8 @@ on:
   push:
     branches: [main]
     paths: [backfill.json]
-  # Backfill of blitz, rapid and classical games since Dec 2024: one batch a day (newest games first)
-  # until every game has a result; afterwards the daily run only lists games (about 1 minute).
+  # Backfill: keeps your last `window` blitz, rapid and classical games analyzed (default 500, newest first).
+  # Once they all have a result, the daily run only analyzes new games (about 1 minute when there are none).
   schedule:
     - cron: "17 6 * * *"
   workflow_dispatch:
@@ -39,6 +39,9 @@ on:
         required: false
       limit:
         description: mode=pending - start at most this many analyses (empty = no limit); mode=batch - games in this run (empty = 400)
+        required: false
+      window:
+        description: mode=batch - analyze only your last N blitz/rapid/classical games (empty = 500)
         required: false
 
 permissions:
@@ -288,11 +291,13 @@ jobs:
       - name: List games without a result
         env:
           GH_TOKEN: ${{ github.token }}
-          SINCE: ${{ inputs.since || '2024-12-01' }}
+          SINCE: ${{ inputs.since || '2020-01-01' }}
+          WINDOW: ${{ inputs.window || '500' }}
           UNTIL: ${{ inputs.until }}
           LIMIT: ${{ inputs.limit || '400' }}
         run: |
-          node analyze.mjs pending --since "$SINCE" ${UNTIL:+--until "$UNTIL"} --out all.txt
+          node analyze.mjs pending --since "$SINCE" ${UNTIL:+--until "$UNTIL"} --out listed.txt
+          head -n "$WINDOW" listed.txt > all.txt   # listed newest first
           gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[]|select(.expired|not)|.name' | sort -u > have.txt
           : > pending.txt
           while read -r id pgn; do
@@ -301,7 +306,7 @@ jobs:
             if [ "$LIMIT" != "0" ] && [ "$(wc -l < pending.txt)" -ge "$LIMIT" ]; then break; fi
             echo "$id $pgn" >> pending.txt
           done < all.txt
-          echo "$(wc -l < all.txt) games in range, $(wc -l < pending.txt) to analyze"
+          echo "$(wc -l < listed.txt) games listed, last $(wc -l < all.txt) kept, $(wc -l < pending.txt) to analyze"
       - name: Analyze
         run: |
           export STOCKFISH="$(find "$PWD/engine" -type f -name 'stockfish*' -perm -u+x | head -1)"
