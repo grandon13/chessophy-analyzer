@@ -134,7 +134,10 @@ if (command === 'game') {
   if (!record.cloudAnalysis.complete) process.exitCode = 1;
 } else if (command === 'pending') {
   // Owner games since a date, one line each: <game id> <base64 PGN>. The workflow skips ids that already have a result.
-  const pgns = await ownerGamesSince(args.since || '2026-12-01', {until: args.until || null}), lines = [];
+  const day = pgn => (pgn.match(/\[UTCDate "([0-9.]+)"\]/) || pgn.match(/\[Date "([0-9.]+)"\]/) || [])[1] || '';
+  const time = pgn => (pgn.match(/\[UTCTime "([0-9:]+)"\]/) || [])[1] || '';
+  // Newest games first, so a partial backfill covers the most recent play.
+  const pgns = (await ownerGamesSince(args.since || '2026-12-01', {until: args.until || null})).sort((a, b) => (day(b) + time(b)).localeCompare(day(a) + time(a))), lines = [];
   for (const pgn of pgns) { try { const g = await parseOwnerGame(pgn); lines.push(g.id + ' ' + Buffer.from(pgn).toString('base64')); } catch (e) { console.error(e.message); } }
   fs.writeFileSync(args.out || 'pending.txt', lines.join('\n') + (lines.length ? '\n' : ''));
   console.log(`${pgns.length} games since ${args.since || '2026-12-01'}${args.until ? ' until ' + args.until : ''} (blitz, rapid, classical)`);

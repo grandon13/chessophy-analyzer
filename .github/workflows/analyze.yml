@@ -7,6 +7,10 @@ on:
   push:
     branches: [main]
     paths: [backfill.json]
+  # Backfill of blitz, rapid and classical games since Dec 2024: one batch a day (newest games first)
+  # until every game has a result; afterwards the daily run only lists games (about 1 minute).
+  schedule:
+    - cron: "17 6 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -43,7 +47,7 @@ permissions:
 
 # One run per game at a time: a repeated request for the same game waits instead of running twice.
 concurrency:
-  group: analyze-${{ inputs.request_id || github.run_id }}
+  group: analyze-${{ inputs.request_id || (github.event_name == 'schedule' && 'backfill') || github.run_id }}
   cancel-in-progress: false
 
 env:
@@ -262,7 +266,7 @@ jobs:
   batch:
     # Backfill in bulk: lists games without a result, analyzes up to `limit` of them in this one job and
     # saves each as its own game-<id> artifact, exactly as the single-game path does.
-    if: inputs.mode == 'batch'
+    if: inputs.mode == 'batch' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
@@ -284,9 +288,9 @@ jobs:
       - name: List games without a result
         env:
           GH_TOKEN: ${{ github.token }}
-          SINCE: ${{ inputs.since }}
+          SINCE: ${{ inputs.since || '2024-12-01' }}
           UNTIL: ${{ inputs.until }}
-          LIMIT: ${{ inputs.limit || '0' }}
+          LIMIT: ${{ inputs.limit || '400' }}
         run: |
           node analyze.mjs pending --since "$SINCE" ${UNTIL:+--until "$UNTIL"} --out all.txt
           gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[]|select(.expired|not)|.name' | sort -u > have.txt
