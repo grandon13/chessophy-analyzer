@@ -259,6 +259,66 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: node analyze.mjs count --since "${{ inputs.since }}"
 
+  batch:
+    # Backfill in bulk: lists games without a result, analyzes up to `limit` of them in this one job and
+    # saves each as its own game-<id> artifact, exactly as the single-game path does.
+    if: inputs.mode == 'batch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund && npm install --no-save --no-audit --no-fund @actions/artifact@2
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: engine
+          key: stockfish-17.1-avx2
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p engine
+          curl -fsSL "$SF_URL" -o sf.tar || curl -fsSL "$SF_FALLBACK" -o sf.tar
+          tar -xf sf.tar -C engine
+      - name: List games without a result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SINCE: ${{ inputs.since }}
+          UNTIL: ${{ inputs.until }}
+          LIMIT: ${{ inputs.limit || '0' }}
+        run: |
+          node analyze.mjs pending --since "$SINCE" ${UNTIL:+--until "$UNTIL"} --out all.txt
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[]|select(.expired|not)|.name' | sort -u > have.txt
+          : > pending.txt
+          while read -r id pgn; do
+            [ -z "$pgn" ] && continue
+            grep -qx "game-$id" have.txt && continue
+            if [ "$LIMIT" != "0" ] && [ "$(wc -l < pending.txt)" -ge "$LIMIT" ]; then break; fi
+            echo "$id $pgn" >> pending.txt
+          done < all.txt
+          echo "$(wc -l < all.txt) games in range, $(wc -l < pending.txt) to analyze"
+      - name: Analyze
+        run: |
+          export STOCKFISH="$(find "$PWD/engine" -type f -name 'stockfish*' -perm -u+x | head -1)"
+          export THREADS="$(nproc)"
+          node analyze.mjs batch --list pending.txt --out records --parallel 8
+      - name: Save one artifact per game
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
+            const client = new DefaultArtifactClient();
+            const files = fs.existsSync('records') ? fs.readdirSync('records').filter(f => f.endsWith('.json')) : [];
+            for (const f of files) {
+              const dir = 'records/' + f.slice(0, -5);
+              fs.mkdirSync(dir, {recursive: true}); fs.renameSync('records/' + f, dir + '/record.json');
+              await client.uploadArtifact('game-' + f.slice(0, -5), [dir + '/record.json'], dir, {retentionDays: 90});
+            }
+            core.info(`Saved ${files.length} records`);
+
   pending:
     if: github.event_name == 'push' || inputs.mode == 'pending'
     runs-on: ubuntu-latest

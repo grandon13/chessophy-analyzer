@@ -139,6 +139,31 @@ if (command === 'game') {
   fs.writeFileSync(args.out || 'pending.txt', lines.join('\n') + (lines.length ? '\n' : ''));
   console.log(`${pgns.length} games since ${args.since || '2026-12-01'}${args.until ? ' until ' + args.until : ''} (blitz, rapid, classical)`);
 }
+else if (command === 'batch') {
+  // Several games in one job: ChessDB for every game at once (most of the time is waiting for ChessDB),
+  // Stockfish one game at a time for what ChessDB could not score. Writes <out>/<id>.json per game.
+  const lines = fs.readFileSync(args.list || 'pending.txt', 'utf8').split('\n').filter(Boolean), out = args.out || 'records';
+  const width = Number(args.parallel || 8), waitMs = Number(args['wait-minutes'] || 10) * 60000, repertoire = loadRepertoire();
+  fs.mkdirSync(out, {recursive: true});
+  let next = 0, done = 0, failed = 0, stockfish = Promise.resolve();
+  const one = async line => {
+    const pgn = Buffer.from(line.slice(line.indexOf(' ') + 1), 'base64').toString('utf8'), game = await parseOwnerGame(pgn);
+    const cdb = await analyzeWithChessDB(game, {repertoire, waitMs});
+    const parts = [{id: game.id, shard: 'chessdb', shards: 1, engine: 'ChessDB', seconds: cdb.seconds, results: cdb.results}];
+    if (cdb.missing.length) { // one Stockfish at a time: the runner has few cores
+      const turn = stockfish.then(() => analyzeGame(pgn, {only: cdb.missing, log: () => {}}));
+      stockfish = turn.catch(() => {}); parts.push(await turn);
+    }
+    const record = await withChessDB(mergeShards(game, parts));
+    if (!record.cloudAnalysis.complete) throw Error('incomplete');
+    fs.writeFileSync(`${out}/${game.id}.json`, JSON.stringify(record));
+    console.log(`game ${game.id.slice(0, 12)} ChessDB ${cdb.results.length - cdb.missing.length}/${cdb.results.length} · Stockfish ${cdb.missing.length} · ${++done}/${lines.length}`);
+  };
+  await Promise.all(Array.from({length: Math.min(width, lines.length)}, async () => {
+    while (next < lines.length) { const line = lines[next++]; try { await one(line); } catch (e) { failed++; console.log(`game ${line.slice(0, 12)} failed: ${e.message}`); } }
+  }));
+  console.log(`BATCH ${done} saved, ${failed} failed`);
+}
 else if (command === 'count') {
   // Counts owner games per month and time class since a date; starts nothing.
   const from = Date.parse((args.since || '2024-12-01') + 'T00:00:00Z'), tally = {};
