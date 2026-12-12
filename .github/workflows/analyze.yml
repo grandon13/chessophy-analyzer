@@ -150,6 +150,13 @@ jobs:
           path: record.json
           retention-days: 90
           overwrite: true
+      - name: Refresh the training pack
+        # A new device shows the pack while Google Drive loads, so it includes each game as soon as it is analyzed.
+        # One pack run at a time; a newer request replaces one still waiting.
+        if: always() && steps.merge.outputs.game_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run analyze.yml --ref "$GITHUB_REF_NAME" -f mode=pack -f request_id=training-pack || echo "pack not requested"
 
   report:
     if: inputs.mode == 'report'
