@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis)"
+        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis); tablebase = rescore with Stockfish the tablebase plies (±10.00) of every stored record"
         default: game
       pgn_b64:
         description: Base64 PGN (mode=game)
@@ -336,6 +336,73 @@ jobs:
             core.info(`Saved ${files.length} records`);
       - name: Build the training pack
         # Review's "Mistakes to train" and list summaries for the last `window` games, in one small file.
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WINDOW: ${{ inputs.window || '500' }}
+        run: node analyze.mjs pack --window "$WINDOW" --records records --out pack/training-pack.json
+      - name: Save the training pack
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            if (!fs.existsSync('pack/training-pack.json')) return core.info('No pack built');
+            const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
+            await new DefaultArtifactClient().uploadArtifact('training-pack', ['pack/training-pack.json'], 'pack', {retentionDays: 90});
+
+  tablebase:
+    # ChessDB tablebase wins and losses were all stored as ±10.00 (mates too): Stockfish rescores those plies.
+    if: inputs.mode == 'tablebase'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund && npm install --no-save --no-audit --no-fund @actions/artifact@2
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: engine
+          key: stockfish-17.1-avx2
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p engine
+          curl -fsSL "$SF_URL" -o sf.tar || curl -fsSL "$SF_FALLBACK" -o sf.tar
+          tar -xf sf.tar -C engine
+      - name: Download the stored records
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p stored
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[]|select(.expired|not)|select(.name|startswith("game-"))|"\(.created_at) \(.id) \(.name)"' | sort -r | awk '!seen[$3]++ {print $2, $3}' > latest.txt
+          echo "$(wc -l < latest.txt) stored records"
+          while read -r id name; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > a.zip && unzip -o -q a.zip -d x && mv x/record.json "stored/${name#game-}.json"; rm -rf x a.zip
+          done < latest.txt
+      - name: Rescore
+        run: |
+          export STOCKFISH="$(find "$PWD/engine" -type f -name 'stockfish*' -perm -u+x | head -1)"
+          export THREADS="$(nproc)"
+          node analyze.mjs tablebase --records stored --out records
+      - name: Save one artifact per game
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
+            const client = new DefaultArtifactClient();
+            const files = fs.existsSync('records') ? fs.readdirSync('records').filter(f => f.endsWith('.json')) : [];
+            for (const f of files) {
+              const dir = 'records/' + f.slice(0, -5);
+              fs.mkdirSync(dir, {recursive: true}); fs.renameSync('records/' + f, dir + '/record.json');
+              await client.uploadArtifact('game-' + f.slice(0, -5), [dir + '/record.json'], dir, {retentionDays: 90});
+            }
+            core.info(`Saved ${files.length} records`);
+      - name: Build the training pack
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}

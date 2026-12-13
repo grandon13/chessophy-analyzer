@@ -175,6 +175,27 @@ else if (command === 'batch') {
   }));
   console.log(`BATCH ${done} saved, ${failed} failed`);
 }
+else if (command === 'tablebase') {
+  // Stored records whose ChessDB plies were tablebase wins or losses (all read ±10.00, mates too):
+  // those plies are analyzed again with Stockfish. Writes <out>/<id>.json for each record changed.
+  const dir = args.records || 'stored', out = args.out || 'records', isTB = s => s?.type === 'cp' && Math.abs(s.value) === 1000;
+  fs.mkdirSync(out, {recursive: true});
+  let changed = 0;
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json'))) {
+    const record = JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8'));
+    const plies = record.results.map((r, i) => r?.evalSource === 'chessdb' && (isTB(r.best?.score) || isTB(r.played?.score)) ? i : -1).filter(i => i >= 0);
+    if (!plies.length || !record.originalPGN) continue;
+    const part = await analyzeGame(record.originalPGN, {only: plies, log: () => {}});
+    let done = 0;
+    plies.forEach(i => { if (isUsableResult(part.results[i])) { record.results[i] = part.results[i]; done++; } });
+    record.cloudAnalysis = {...(record.cloudAnalysis || {}), finishedAt: new Date().toISOString(), tablebase: {plies: plies.length, rescored: done}};
+    record.analysisStatus = summary(record).complete ? 'Analyzed' : 'Analysis error';
+    fs.writeFileSync(`${out}/${record.id}.json`, JSON.stringify(record));
+    console.log(`T ${record.headers.White} - ${record.headers.Black} ${record.headers.Date}: ${done}/${plies.length} plies rescored`);
+    changed++;
+  }
+  console.log(`TABLEBASE ${changed} records changed`);
+}
 else if (command === 'pack') {
   // The training pack for Review: one entry per analyzed game (headers, summary and the self-contained
   // Mistakes and Blunders, lib/library.mjs), for the newest `window` analyzed blitz, rapid and classical
