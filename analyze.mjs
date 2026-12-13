@@ -12,14 +12,42 @@ import {classifyMove, setBook, CLASSIFICATION_VERSION} from './lib/classificatio
 import {compareOpening} from './lib/repertoire.mjs';
 import {Chess} from 'chess.js';
 import {NativeWorker} from './lib/native-worker.mjs';
-import {refineRecord, analyzeWithChessDB, attachTablebase} from './lib/chessdb.mjs';
+import {refineRecord, analyzeWithChessDB, attachTablebase, chessdbResult, pieceCount} from './lib/chessdb.mjs';
+import {exactMate} from './lib/lichess-tb.mjs';
 import {packEntry, PACK_FORMAT} from './lib/library.mjs';
 import {inflateRawSync} from 'node:zlib';
 
 // ChessDB scores replace engine scores wherever ChessDB knows the position.
 export async function withChessDB(record) {
-  try { const refined = await refineRecord(record, {repertoire: loadRepertoire(), log: console.log}); await attachTablebase(refined, {log: console.log}); return refined; }
+  try { const refined = await refineRecord(record, {repertoire: loadRepertoire(), log: console.log}); await attachTablebase(refined, {log: console.log}); await exactMates(refined, {log: console.log}); return refined; }
   catch (error) { console.log('ChessDB skipped: ' + error.message); return record; }
+}
+
+// Engine mate counts are not exact (a short search finds a mate, not the shortest one). Every engine
+// result with a mate gets the exact count: ChessDB above 7 pieces, the Lichess tablebase at 7 or fewer.
+export async function exactMates(record, {repertoire = loadRepertoire(), log = () => {}} = {}) {
+  let chessdb = 0, tablebase = 0;
+  for (let i = 0; i < record.moves.length; i++) {
+    const r = record.results[i], m = record.moves[i];
+    if (!isUsableResult(r) || r.evalSource === 'chessdb' || r.mateSource) continue;
+    if (pieceCount(m.before) <= 7) {
+      if (!r.tablebase || r.tablebase.best === 'draw' && r.tablebase.played === 'draw') continue;
+      const x = await exactMate(m.before, m.uci, {log});
+      if (!x) continue;
+      // A move that mates as fast as the best one is the best move.
+      const tie = x.played.score.value === x.best.score.value, top = tie ? m.uci : x.best.uci;
+      r.best = {...r.best, score: x.best.score, pv: top === r.best.pv[0] ? r.best.pv : top === m.uci ? r.played.pv : [top]};
+      r.played = {...r.played, score: x.played.score};
+      r.mateSource = 'lichess-tablebase'; tablebase++;
+    } else if (r.best.score.type === 'mate' || r.played.score.type === 'mate') {
+      const next = await chessdbResult(record, i, {repertoire, previous: r});
+      if (!next) continue;
+      next.engineScores = r.engineScores || {best: r.best.score, played: r.played.score, loss: r.loss, bestMove: r.best.pv?.[0]};
+      record.results[i] = next; chessdb++;
+    }
+  }
+  if (chessdb || tablebase) log(`exact mates: ${chessdb} from ChessDB, ${tablebase} from the tablebase`);
+  return chessdb + tablebase;
 }
 
 export const OWNER = 'grandon13';
@@ -198,6 +226,23 @@ else if (command === 'tablebase') {
     changed++;
   }
   console.log(`TABLEBASE ${changed} records changed`);
+}
+else if (command === 'mates') {
+  // Stored records: every engine mate count replaced by the exact one (see exactMates).
+  const dir = args.records || 'stored', out = args.out || 'records', repertoire = loadRepertoire();
+  fs.mkdirSync(out, {recursive: true});
+  let changed = 0;
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json'))) {
+    const record = JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8'));
+    const n = await exactMates(record, {repertoire, log: console.log});
+    if (!n) continue;
+    record.cloudAnalysis = {...(record.cloudAnalysis || {}), finishedAt: new Date().toISOString(), exactMates: n};
+    record.analysisStatus = summary(record).complete ? 'Analyzed' : 'Analysis error';
+    fs.writeFileSync(`${out}/${record.id}.json`, JSON.stringify(record));
+    console.log(`M ${record.headers.White} - ${record.headers.Black} ${record.headers.Date}: ${n} plies`);
+    changed++;
+  }
+  console.log(`MATES ${changed} records changed`);
 }
 else if (command === 'pack') {
   // The training pack for Review: one entry per analyzed game (headers, summary and the self-contained
