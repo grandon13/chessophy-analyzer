@@ -239,27 +239,33 @@ else if (command === 'refresh') {
   // Every stored record analyzed again from ChessDB (policy chessdb-first-v4): exact mates, tablebase
   // verdicts, no engine scores where ChessDB knows the position. Unknown positions are queued, and asked
   // again after the first pass; what ChessDB still does not know keeps its old result, marked provisional.
-  const dir = args.records || 'stored', out = args.out || 'records', repertoire = loadRepertoire();
+  // --only provisional (the daily re-check): only the provisional plies, and only records that have some.
+  const dir = args.records || 'stored', out = args.out || 'records', repertoire = loadRepertoire(), onlyProvisional = args.only === 'provisional';
   fs.mkdirSync(out, {recursive: true});
-  const files = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort(), records = files.map(f => JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8')));
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort();
+  const records = files.map(f => JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8'))).filter(r => !onlyProvisional || r.results.some(x => x?.provisional));
+  const wanted = (record, i) => !onlyProvisional || record.results[i]?.provisional, changed = new Set();
   const before = new Map(records.map(r => [r.id, summary(r).stats[r.playerColor]?.accuracy]));
   const started = Date.now(), missing = [];
   const one = async (record, i) => {
     const r = record.results[i], next = await chessdbResult(record, i, {repertoire, previous: r?.evalSource === 'chessdb' ? r : null});
     if (!next) return false;
+    changed.add(record.id);
     if (r?.engineScores) next.engineScores = r.engineScores;
     else if (r?.best && r.evalSource !== 'chessdb') next.engineScores = {best: r.best.score, played: r.played?.score, loss: r.loss, bestMove: r.best.pv?.[0]};
     record.results[i] = next; return true;
   };
   for (const record of records) {
     let known = 0;
-    for (let i = 0; i < record.moves.length; i++) { if (await one(record, i)) known++; else { missing.push([record, i]); await queueChessDB(record.moves[i].before); } }
-    console.log(`P ${record.headers.White} - ${record.headers.Black} ${record.headers.Date}: ChessDB ${known}/${record.moves.length}`);
+    let asked = 0;
+    for (let i = 0; i < record.moves.length; i++) { if (!wanted(record, i)) continue; asked++; if (await one(record, i)) known++; else { missing.push([record, i]); await queueChessDB(record.moves[i].before); } }
+    console.log(`P ${record.headers.White} - ${record.headers.Black} ${record.headers.Date}: ChessDB ${known}/${asked}`);
   }
-  const wait = 10 * 60000 - (Date.now() - started); if (missing.length && wait > 0) await new Promise(r => setTimeout(r, wait));
+  const wait = (onlyProvisional ? 5 : 10) * 60000 - (Date.now() - started); if (missing.length && wait > 0) await new Promise(r => setTimeout(r, wait));
   let late = 0;
   for (const [record, i] of missing) if (await one(record, i)) late++;
   for (const record of records) {
+    if (onlyProvisional && !changed.has(record.id)) continue;
     markProvisional(record);
     record.cloudAnalysis = {...(record.cloudAnalysis || {}), finishedAt: new Date().toISOString(), refreshed: new Date().toISOString(), policy: 'chessdb-first-v4', provisional: record.provisional};
     record.analysisStatus = summary(record).complete ? 'Analyzed' : 'Analysis error';
@@ -267,7 +273,7 @@ else if (command === 'refresh') {
     const s = summary(record).stats, me = record.playerColor;
     console.log(`R ${record.headers.White} - ${record.headers.Black} ${record.headers.Date}: provisional ${record.provisional}/${record.moves.length}, accuracy ${before.get(record.id)?.toFixed(1)} -> ${s[me].accuracy?.toFixed(1)}`);
   }
-  console.log(`REFRESH ${records.length} records, ${missing.length} plies unknown at first, ${late} scored after waiting`);
+  console.log(`REFRESH ${onlyProvisional ? changed.size + ' changed of ' : ''}${records.length} records, ${missing.length} plies unknown at first, ${late} scored after waiting`);
 }
 else if (command === 'mates') {
   // Stored records: every engine mate count replaced by the exact one (see exactMates).

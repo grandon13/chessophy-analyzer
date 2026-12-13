@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis); tablebase = rescore with Stockfish the tablebase plies (±10.00) of every stored record; mates = exact mate counts (ChessDB, Lichess tablebase) for every stored engine mate; refresh = analyze every stored record again from ChessDB"
+        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis); tablebase = rescore with Stockfish the tablebase plies (±10.00) of every stored record; mates = exact mate counts (ChessDB, Lichess tablebase) for every stored engine mate; refresh = analyze every stored record again from ChessDB; recheck = score provisional moves from ChessDB (also daily)"
         default: game
       pgn_b64:
         description: Base64 PGN (mode=game)
@@ -420,7 +420,8 @@ jobs:
 
   refresh:
     # Every stored record analyzed again from ChessDB, in 8 parts at once (each part its own runner).
-    if: inputs.mode == 'refresh'
+    # recheck (and the daily run): only provisional moves, scored from ChessDB once it knows them.
+    if: inputs.mode == 'refresh' || inputs.mode == 'recheck' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
@@ -445,7 +446,7 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > a.zip && unzip -o -q a.zip -d x && mv x/record.json "stored/${name#game-}.json"; rm -rf x a.zip
           done < mine.txt
       - name: Analyze again from ChessDB
-        run: node analyze.mjs refresh --records stored --out records
+        run: node analyze.mjs refresh --records stored --out records ${{ inputs.mode != 'refresh' && '--only provisional' || '' }}
       - name: Save one artifact per game
         if: always()
         uses: actions/github-script@v7
@@ -464,7 +465,7 @@ jobs:
 
   refresh-pack:
     needs: refresh
-    if: always() && inputs.mode == 'refresh'
+    if: always() && (inputs.mode == 'refresh' || inputs.mode == 'recheck' || github.event_name == 'schedule')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
