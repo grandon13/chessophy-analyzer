@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis); tablebase = rescore with Stockfish the tablebase plies (±10.00) of every stored record; mates = exact mate counts (ChessDB, Lichess tablebase) for every stored engine mate"
+        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis); tablebase = rescore with Stockfish the tablebase plies (±10.00) of every stored record; mates = exact mate counts (ChessDB, Lichess tablebase) for every stored engine mate; refresh = analyze every stored record again from ChessDB"
         default: game
       pgn_b64:
         description: Base64 PGN (mode=game)
@@ -415,6 +415,72 @@ jobs:
           script: |
             const fs = require('fs');
             if (!fs.existsSync('pack/training-pack.json')) return core.info('No pack built');
+            const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
+            await new DefaultArtifactClient().uploadArtifact('training-pack', ['pack/training-pack.json'], 'pack', {retentionDays: 90});
+
+  refresh:
+    # Every stored record analyzed again from ChessDB, in 8 parts at once (each part its own runner).
+    if: inputs.mode == 'refresh'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund && npm install --no-save --no-audit --no-fund @actions/artifact@2
+      - name: Download this part of the stored records
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PART: ${{ matrix.part }}
+        run: |
+          mkdir -p stored
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[]|select(.expired|not)|select(.name|startswith("game-"))|"\(.created_at) \(.id) \(.name)"' | sort -r | awk '!seen[$3]++ {print $2, $3}' | sort -k2 | awk -v p="$PART" '(NR-1)%8==p' > mine.txt
+          echo "$(wc -l < mine.txt) records in part $PART"
+          while read -r id name; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > a.zip && unzip -o -q a.zip -d x && mv x/record.json "stored/${name#game-}.json"; rm -rf x a.zip
+          done < mine.txt
+      - name: Analyze again from ChessDB
+        run: node analyze.mjs refresh --records stored --out records
+      - name: Save one artifact per game
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
+            const client = new DefaultArtifactClient();
+            const files = fs.existsSync('records') ? fs.readdirSync('records').filter(f => f.endsWith('.json')) : [];
+            for (const f of files) {
+              const dir = 'records/' + f.slice(0, -5);
+              fs.mkdirSync(dir, {recursive: true}); fs.renameSync('records/' + f, dir + '/record.json');
+              await client.uploadArtifact('game-' + f.slice(0, -5), [dir + '/record.json'], dir, {retentionDays: 90});
+            }
+            core.info(`Saved ${files.length} records`);
+
+  refresh-pack:
+    needs: refresh
+    if: always() && inputs.mode == 'refresh'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund && npm install --no-save --no-audit --no-fund @actions/artifact@2
+      - name: Build the training pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node analyze.mjs pack --window 500 --records none --out pack/training-pack.json
+      - name: Save the training pack
+        uses: actions/github-script@v7
+        with:
+          script: |
             const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
             await new DefaultArtifactClient().uploadArtifact('training-pack', ['pack/training-pack.json'], 'pack', {retentionDays: 90});
 

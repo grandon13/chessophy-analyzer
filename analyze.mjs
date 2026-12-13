@@ -12,14 +12,14 @@ import {classifyMove, setBook, CLASSIFICATION_VERSION} from './lib/classificatio
 import {compareOpening} from './lib/repertoire.mjs';
 import {Chess} from 'chess.js';
 import {NativeWorker} from './lib/native-worker.mjs';
-import {refineRecord, analyzeWithChessDB, attachTablebase, chessdbResult, pieceCount} from './lib/chessdb.mjs';
+import {refineRecord, analyzeWithChessDB, attachTablebase, chessdbResult, pieceCount, queue as queueChessDB} from './lib/chessdb.mjs';
 import {exactMate} from './lib/lichess-tb.mjs';
 import {packEntry, PACK_FORMAT} from './lib/library.mjs';
 import {inflateRawSync} from 'node:zlib';
 
 // ChessDB scores replace engine scores wherever ChessDB knows the position.
 export async function withChessDB(record) {
-  try { const refined = await refineRecord(record, {repertoire: loadRepertoire(), log: console.log}); await attachTablebase(refined, {log: console.log}); await exactMates(refined, {log: console.log}); return refined; }
+  try { const refined = await refineRecord(record, {repertoire: loadRepertoire(), log: console.log}); await attachTablebase(refined, {log: console.log}); markProvisional(refined); return refined; }
   catch (error) { console.log('ChessDB skipped: ' + error.message); return record; }
 }
 
@@ -48,6 +48,14 @@ export async function exactMates(record, {repertoire = loadRepertoire(), log = (
   }
   if (chessdb || tablebase) log(`exact mates: ${chessdb} from ChessDB, ${tablebase} from the tablebase`);
   return chessdb + tablebase;
+}
+
+// A result that is not ChessDB's is an engine estimate: kept so the game is complete, marked provisional,
+// and replaced by ChessDB when it knows the position (refresh mode).
+export function markProvisional(record) {
+  for (const r of record.results) if (r && r.evalSource !== 'chessdb') r.provisional = true;
+  record.provisional = record.results.filter(r => r?.provisional).length;
+  return record;
 }
 
 export const OWNER = 'grandon13';
@@ -226,6 +234,40 @@ else if (command === 'tablebase') {
     changed++;
   }
   console.log(`TABLEBASE ${changed} records changed`);
+}
+else if (command === 'refresh') {
+  // Every stored record analyzed again from ChessDB (policy chessdb-first-v4): exact mates, tablebase
+  // verdicts, no engine scores where ChessDB knows the position. Unknown positions are queued, and asked
+  // again after the first pass; what ChessDB still does not know keeps its old result, marked provisional.
+  const dir = args.records || 'stored', out = args.out || 'records', repertoire = loadRepertoire();
+  fs.mkdirSync(out, {recursive: true});
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort(), records = files.map(f => JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8')));
+  const before = new Map(records.map(r => [r.id, summary(r).stats[r.playerColor]?.accuracy]));
+  const started = Date.now(), missing = [];
+  const one = async (record, i) => {
+    const r = record.results[i], next = await chessdbResult(record, i, {repertoire, previous: r?.evalSource === 'chessdb' ? r : null});
+    if (!next) return false;
+    if (r?.engineScores) next.engineScores = r.engineScores;
+    else if (r?.best && r.evalSource !== 'chessdb') next.engineScores = {best: r.best.score, played: r.played?.score, loss: r.loss, bestMove: r.best.pv?.[0]};
+    record.results[i] = next; return true;
+  };
+  for (const record of records) {
+    let known = 0;
+    for (let i = 0; i < record.moves.length; i++) { if (await one(record, i)) known++; else { missing.push([record, i]); await queueChessDB(record.moves[i].before); } }
+    console.log(`P ${record.headers.White} - ${record.headers.Black} ${record.headers.Date}: ChessDB ${known}/${record.moves.length}`);
+  }
+  const wait = 10 * 60000 - (Date.now() - started); if (missing.length && wait > 0) await new Promise(r => setTimeout(r, wait));
+  let late = 0;
+  for (const [record, i] of missing) if (await one(record, i)) late++;
+  for (const record of records) {
+    markProvisional(record);
+    record.cloudAnalysis = {...(record.cloudAnalysis || {}), finishedAt: new Date().toISOString(), refreshed: new Date().toISOString(), policy: 'chessdb-first-v4', provisional: record.provisional};
+    record.analysisStatus = summary(record).complete ? 'Analyzed' : 'Analysis error';
+    fs.writeFileSync(`${out}/${record.id}.json`, JSON.stringify(record));
+    const s = summary(record).stats, me = record.playerColor;
+    console.log(`R ${record.headers.White} - ${record.headers.Black} ${record.headers.Date}: provisional ${record.provisional}/${record.moves.length}, accuracy ${before.get(record.id)?.toFixed(1)} -> ${s[me].accuracy?.toFixed(1)}`);
+  }
+  console.log(`REFRESH ${records.length} records, ${missing.length} plies unknown at first, ${late} scored after waiting`);
 }
 else if (command === 'mates') {
   // Stored records: every engine mate count replaced by the exact one (see exactMates).
