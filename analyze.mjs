@@ -12,13 +12,13 @@ import {classifyMove, setBook, CLASSIFICATION_VERSION} from './lib/classificatio
 import {compareOpening} from './lib/repertoire.mjs';
 import {Chess} from 'chess.js';
 import {NativeWorker} from './lib/native-worker.mjs';
-import {refineRecord, analyzeWithChessDB} from './lib/chessdb.mjs';
+import {refineRecord, analyzeWithChessDB, attachTablebase} from './lib/chessdb.mjs';
 import {packEntry, PACK_FORMAT} from './lib/library.mjs';
 import {inflateRawSync} from 'node:zlib';
 
 // ChessDB scores replace engine scores wherever ChessDB knows the position.
 export async function withChessDB(record) {
-  try { return await refineRecord(record, {repertoire: loadRepertoire(), log: console.log}); }
+  try { const refined = await refineRecord(record, {repertoire: loadRepertoire(), log: console.log}); await attachTablebase(refined, {log: console.log}); return refined; }
   catch (error) { console.log('ChessDB skipped: ' + error.message); return record; }
 }
 
@@ -184,14 +184,17 @@ else if (command === 'tablebase') {
   for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json'))) {
     const record = JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8'));
     const plies = record.results.map((r, i) => r?.evalSource === 'chessdb' && (isTB(r.best?.score) || isTB(r.played?.score)) ? i : -1).filter(i => i >= 0);
-    if (!plies.length || !record.originalPGN) continue;
-    const part = await analyzeGame(record.originalPGN, {only: plies, log: () => {}});
     let done = 0;
-    plies.forEach(i => { if (isUsableResult(part.results[i])) { record.results[i] = part.results[i]; done++; } });
-    record.cloudAnalysis = {...(record.cloudAnalysis || {}), finishedAt: new Date().toISOString(), tablebase: {plies: plies.length, rescored: done}};
+    if (plies.length && record.originalPGN) {
+      const part = await analyzeGame(record.originalPGN, {only: plies, log: () => {}});
+      plies.forEach(i => { if (isUsableResult(part.results[i])) { record.results[i] = part.results[i]; done++; } });
+    }
+    const verdicts = await attachTablebase(record);
+    if (!done && !verdicts) continue;
+    record.cloudAnalysis = {...(record.cloudAnalysis || {}), finishedAt: new Date().toISOString(), tablebase: {plies: plies.length, rescored: done, verdicts}};
     record.analysisStatus = summary(record).complete ? 'Analyzed' : 'Analysis error';
     fs.writeFileSync(`${out}/${record.id}.json`, JSON.stringify(record));
-    console.log(`T ${record.headers.White} - ${record.headers.Black} ${record.headers.Date}: ${done}/${plies.length} plies rescored`);
+    console.log(`T ${record.headers.White} - ${record.headers.Black} ${record.headers.Date}: ${done}/${plies.length} plies rescored, ${verdicts} tablebase verdicts`);
     changed++;
   }
   console.log(`TABLEBASE ${changed} records changed`);
