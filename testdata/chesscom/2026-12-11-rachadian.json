@@ -51,7 +51,7 @@
   }
  },
  "source": "chess.com Game Review (screen recording transcribed by hand); evals in pawns from White perspective; M = mate",
- "coverage": "complete; 10...Nxb4 label inferred from summary counts",
+ "coverage": "complete: all 37 plies with label and eval",
  "notes": "Final move 19.Nxg5 is a Miss: White missed mate in 1.",
  "moves": [
   {
@@ -172,8 +172,7 @@
    "ply": 20,
    "move": "Nxb4",
    "label": "Best",
-   "eval": null,
-   "inferred": "label not visible in video; deduced from summary counts (Black Best 5)"
+   "eval": "+3.84"
   },
   {
    "ply": 21,

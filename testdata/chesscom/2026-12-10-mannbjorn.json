@@ -5,7 +5,8 @@
   "result": "1/2-1/2",
   "date": "2026-12-10",
   "url": null,
-  "recordId": null
+  "recordId": null,
+  "chessComUrl": "https://www.chess.com/game/live/27497d2b-f4a3-11f1-b4e6-9376db01000f"
  },
  "summary": {
   "accuracy": {
@@ -44,18 +45,28 @@
   },
   "phases": {
    "white": {
+    "Opening": "Blunder",
+    "Tactics": "Excellent",
+    "Strategy": "Good",
     "Endgame": "Excellent"
    }
-  }
+  },
+  "skills": "-"
  },
  "source": "chess.com Game Review (screen recording transcribed by hand); evals in pawns from White perspective; M = mate",
- "coverage": "partial: key moments and retry attempts only",
+ "coverage": "complete: all 109 plies with label and eval; summary complete",
  "moves": [
   {
    "ply": 1,
    "move": "d4",
    "label": "Book",
    "eval": "+0.21"
+  },
+  {
+   "ply": 2,
+   "move": "d6",
+   "label": "Book",
+   "eval": "+0.72"
   },
   {
    "ply": 3,
@@ -68,6 +79,54 @@
    "move": "g6",
    "label": "Book",
    "eval": "+0.75"
+  },
+  {
+   "ply": 5,
+   "move": "h4",
+   "label": "Good",
+   "eval": "+0.48"
+  },
+  {
+   "ply": 6,
+   "move": "Nf6",
+   "label": "Best",
+   "eval": "+0.48"
+  },
+  {
+   "ply": 7,
+   "move": "Nc3",
+   "label": "Excellent",
+   "eval": "+0.42"
+  },
+  {
+   "ply": 8,
+   "move": "Nc6",
+   "label": "Good",
+   "eval": "+0.78"
+  },
+  {
+   "ply": 9,
+   "move": "Bg5",
+   "label": "Good",
+   "eval": "+0.52"
+  },
+  {
+   "ply": 10,
+   "move": "Bg7",
+   "label": "Excellent",
+   "eval": "+0.64"
+  },
+  {
+   "ply": 11,
+   "move": "Nf3",
+   "label": "Good",
+   "eval": "+0.23"
+  },
+  {
+   "ply": 12,
+   "move": "Bg4",
+   "label": "Inaccuracy",
+   "eval": "+0.73"
   },
   {
    "ply": 13,
@@ -88,9 +147,57 @@
    "eval": "-3.75"
   },
   {
-   "ply": 24,
+   "ply": 16,
+   "move": "dxe5",
+   "label": "Great",
+   "eval": "-3.75"
+  },
+  {
+   "ply": 17,
+   "move": "dxe5",
+   "label": "Inaccuracy",
+   "eval": "-5.09"
+  },
+  {
+   "ply": 18,
+   "move": "Qxd1+",
+   "label": "Inaccuracy",
+   "eval": "-3.26"
+  },
+  {
+   "ply": 19,
+   "move": "Rxd1",
+   "label": "Inaccuracy",
+   "eval": "-5.16"
+  },
+  {
+   "ply": 20,
+   "move": "Nxe5",
+   "label": "Best",
+   "eval": "-5.16"
+  },
+  {
+   "ply": 21,
+   "move": "Be2",
+   "label": "Best",
+   "eval": "-5.16"
+  },
+  {
+   "ply": 22,
+   "move": "Nxf3+",
+   "label": "Best",
+   "eval": "-5.16"
+  },
+  {
+   "ply": 23,
    "move": "Bxf3",
    "label": "Excellent",
+   "eval": "-5.60"
+  },
+  {
+   "ply": 24,
+   "move": "Bxf3",
+   "label": "Best",
    "eval": "-5.60"
   },
   {
@@ -100,10 +207,142 @@
    "eval": "-5.60"
   },
   {
+   "ply": 26,
+   "move": "Bxc3+",
+   "label": "Excellent",
+   "eval": "-5.22"
+  },
+  {
    "ply": 27,
    "move": "bxc3",
    "label": "Best",
    "eval": "-5.22"
+  },
+  {
+   "ply": 28,
+   "move": "c5",
+   "label": "Mistake",
+   "eval": "-2.64"
+  },
+  {
+   "ply": 29,
+   "move": "Ke2",
+   "label": "Best",
+   "eval": "-2.64"
+  },
+  {
+   "ply": 30,
+   "move": "b6",
+   "label": "Good",
+   "eval": "-2.30"
+  },
+  {
+   "ply": 31,
+   "move": "Rd3",
+   "label": "Best",
+   "eval": "-2.30"
+  },
+  {
+   "ply": 32,
+   "move": "O-O",
+   "label": "Mistake",
+   "eval": "-0.98"
+  },
+  {
+   "ply": 33,
+   "move": "Rhd1",
+   "label": "Good",
+   "eval": "-1.13"
+  },
+  {
+   "ply": 34,
+   "move": "e6",
+   "label": "Good",
+   "eval": "-0.99"
+  },
+  {
+   "ply": 35,
+   "move": "Rd7",
+   "label": "Best",
+   "eval": "-0.99"
+  },
+  {
+   "ply": 36,
+   "move": "a5",
+   "label": "Inaccuracy",
+   "eval": "-0.25"
+  },
+  {
+   "ply": 37,
+   "move": "c4",
+   "label": "Excellent",
+   "eval": "-0.44"
+  },
+  {
+   "ply": 38,
+   "move": "Rab8",
+   "label": "Excellent",
+   "eval": "-0.34"
+  },
+  {
+   "ply": 39,
+   "move": "a4",
+   "label": "Best",
+   "eval": "-0.34"
+  },
+  {
+   "ply": 40,
+   "move": "f5",
+   "label": "Good",
+   "eval": "0.00"
+  },
+  {
+   "ply": 41,
+   "move": "f4",
+   "label": "Excellent",
+   "eval": "-0.05"
+  },
+  {
+   "ply": 42,
+   "move": "Rf7",
+   "label": "Best",
+   "eval": "-0.05"
+  },
+  {
+   "ply": 43,
+   "move": "R7d6",
+   "label": "Best",
+   "eval": "-0.05"
+  },
+  {
+   "ply": 44,
+   "move": "Re7",
+   "label": "Best",
+   "eval": "-0.05"
+  },
+  {
+   "ply": 45,
+   "move": "Rc6",
+   "label": "Excellent",
+   "eval": "-0.13"
+  },
+  {
+   "ply": 46,
+   "move": "e5",
+   "label": "Excellent",
+   "eval": "0.00"
+  },
+  {
+   "ply": 47,
+   "move": "Rdd6",
+   "label": "Excellent",
+   "eval": "-0.16"
+  },
+  {
+   "ply": 48,
+   "move": "exf4+",
+   "label": "Excellent",
+   "eval": "-0.12"
   },
   {
    "ply": 49,
@@ -124,6 +363,42 @@
    "eval": "-4.38"
   },
   {
+   "ply": 52,
+   "move": "Rxb6",
+   "label": "Best",
+   "eval": "-4.38"
+  },
+  {
+   "ply": 53,
+   "move": "Rxb6",
+   "label": "Best",
+   "eval": "-4.38"
+  },
+  {
+   "ply": 54,
+   "move": "Rxc4",
+   "label": "Excellent",
+   "eval": "-4.06"
+  },
+  {
+   "ply": 55,
+   "move": "Rb5",
+   "label": "Best",
+   "eval": "-4.06"
+  },
+  {
+   "ply": 56,
+   "move": "Rxa4",
+   "label": "Mistake",
+   "eval": "-1.96"
+  },
+  {
+   "ply": 57,
+   "move": "Rxc5",
+   "label": "Best",
+   "eval": "-1.96"
+  },
+  {
    "ply": 58,
    "move": "Rb4",
    "label": "Blunder",
@@ -136,16 +411,298 @@
    "eval": "-0.03"
   },
   {
+   "ply": 60,
+   "move": "Rc4",
+   "label": "Best",
+   "eval": "-0.03"
+  },
+  {
+   "ply": 61,
+   "move": "Ra8+",
+   "label": "Good",
+   "eval": "-0.47"
+  },
+  {
+   "ply": 62,
+   "move": "Kg7",
+   "label": "Best",
+   "eval": "-0.47"
+  },
+  {
+   "ply": 63,
+   "move": "Ra7+",
+   "label": "Best",
+   "eval": "-0.47"
+  },
+  {
+   "ply": 64,
+   "move": "Kh6",
+   "label": "Best",
+   "eval": "-0.47"
+  },
+  {
+   "ply": 65,
+   "move": "Rb7",
+   "label": "Best",
+   "eval": "-0.47"
+  },
+  {
+   "ply": 66,
+   "move": "Rxc2",
+   "label": "Best",
+   "eval": "-0.47"
+  },
+  {
    "ply": 67,
    "move": "Kxf4",
    "label": "Mistake",
    "eval": "-8.43"
   },
   {
+   "ply": 68,
+   "move": "Rxf2+",
+   "label": "Best",
+   "eval": "-8.43"
+  },
+  {
+   "ply": 69,
+   "move": "Kg3",
+   "label": "Best",
+   "eval": "-8.43"
+  },
+  {
+   "ply": 70,
+   "move": "Re2",
+   "label": "Excellent",
+   "eval": "-8.41"
+  },
+  {
+   "ply": 71,
+   "move": "Kf4",
+   "label": "Excellent",
+   "eval": "-8.49"
+  },
+  {
+   "ply": 72,
+   "move": "Re4+",
+   "label": "Best",
+   "eval": "-8.49"
+  },
+  {
+   "ply": 73,
+   "move": "Kg3",
+   "label": "Best",
+   "eval": "-8.49"
+  },
+  {
+   "ply": 74,
+   "move": "Re3+",
+   "label": "Best",
+   "eval": "-8.49"
+  },
+  {
+   "ply": 75,
+   "move": "Kg2",
+   "label": "Best",
+   "eval": "-8.49"
+  },
+  {
+   "ply": 76,
+   "move": "f4",
+   "label": "Inaccuracy",
+   "eval": "-4.71"
+  },
+  {
+   "ply": 77,
+   "move": "Rb4",
+   "label": "Inaccuracy",
+   "eval": "-6.79"
+  },
+  {
+   "ply": 78,
+   "move": "g5",
+   "label": "Mistake",
+   "eval": "-0.06"
+  },
+  {
+   "ply": 79,
+   "move": "hxg5+",
+   "label": "Best",
+   "eval": "-0.06"
+  },
+  {
+   "ply": 80,
+   "move": "Kxg5",
+   "label": "Best",
+   "eval": "-0.06"
+  },
+  {
+   "ply": 81,
+   "move": "Rb5+",
+   "label": "Excellent",
+   "eval": "-0.25"
+  },
+  {
+   "ply": 82,
+   "move": "Kg4",
+   "label": "Best",
+   "eval": "-0.25"
+  },
+  {
    "ply": 83,
    "move": "Rb7",
    "label": "Great",
    "eval": "-0.25"
+  },
+  {
+   "ply": 84,
+   "move": "f3+",
+   "label": "Good",
+   "eval": "-0.04"
+  },
+  {
+   "ply": 85,
+   "move": "Kf2",
+   "label": "Excellent",
+   "eval": "-0.07"
+  },
+  {
+   "ply": 86,
+   "move": "Re2+",
+   "label": "Best",
+   "eval": "-0.07"
+  },
+  {
+   "ply": 87,
+   "move": "Kf1",
+   "label": "Best",
+   "eval": "-0.07"
+  },
+  {
+   "ply": 88,
+   "move": "h5",
+   "label": "Best",
+   "eval": "-0.07"
+  },
+  {
+   "ply": 89,
+   "move": "Rg7+",
+   "label": "Best",
+   "eval": "-0.07"
+  },
+  {
+   "ply": 90,
+   "move": "Kf4",
+   "label": "Best",
+   "eval": "-0.07"
+  },
+  {
+   "ply": 91,
+   "move": "Rf7+",
+   "label": "Best",
+   "eval": "-0.07"
+  },
+  {
+   "ply": 92,
+   "move": "Ke3",
+   "label": "Excellent",
+   "eval": "0.00"
+  },
+  {
+   "ply": 93,
+   "move": "Re7+",
+   "label": "Best",
+   "eval": "0.00"
+  },
+  {
+   "ply": 94,
+   "move": "Kd3",
+   "label": "Best",
+   "eval": "0.00"
+  },
+  {
+   "ply": 95,
+   "move": "Rd7+",
+   "label": "Best",
+   "eval": "0.00"
+  },
+  {
+   "ply": 96,
+   "move": "Ke3",
+   "label": "Best",
+   "eval": "0.00"
+  },
+  {
+   "ply": 97,
+   "move": "Re7+",
+   "label": "Best",
+   "eval": "0.00"
+  },
+  {
+   "ply": 98,
+   "move": "Kf4",
+   "label": "Best",
+   "eval": "0.00"
+  },
+  {
+   "ply": 99,
+   "move": "Rf7+",
+   "label": "Excellent",
+   "eval": "-0.07"
+  },
+  {
+   "ply": 100,
+   "move": "Kg3",
+   "label": "Best",
+   "eval": "-0.07"
+  },
+  {
+   "ply": 101,
+   "move": "Rg7+",
+   "label": "Best",
+   "eval": "-0.07"
+  },
+  {
+   "ply": 102,
+   "move": "Kh3",
+   "label": "Best",
+   "eval": "-0.07"
+  },
+  {
+   "ply": 103,
+   "move": "Rf7",
+   "label": "Best",
+   "eval": "-0.07"
+  },
+  {
+   "ply": 104,
+   "move": "Kg4",
+   "label": "Excellent",
+   "eval": "-0.03"
+  },
+  {
+   "ply": 105,
+   "move": "Rg7+",
+   "label": "Best",
+   "eval": "-0.03"
+  },
+  {
+   "ply": 106,
+   "move": "Kf5",
+   "label": "Excellent",
+   "eval": "0.00"
+  },
+  {
+   "ply": 107,
+   "move": "Rf7+",
+   "label": "Excellent",
+   "eval": "-0.05"
+  },
+  {
+   "ply": 108,
+   "move": "Kg4",
+   "label": "Best",
+   "eval": "-0.05"
   },
   {
    "ply": 109,

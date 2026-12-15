@@ -12,7 +12,7 @@ chess.com's Retry, not played in the game).
 | File | Coverage |
 |---|---|
 | 2026-12-15-BrillatSavarin | all 94 plies, labels and evals |
-| 2026-12-13-yayax8270 | 63 plies |
-| 2026-12-11-rachadian | all 38 plies (one label inferred from counts) |
-| 2026-12-10-mannbjorn | key moments + retries; full counts |
-| 2026-12-09-WPSANTOS | summary + 4 moves |
+| 2026-12-13-yayax8270 | all 63 plies, labels and evals |
+| 2026-12-11-rachadian | all 37 plies, labels and evals |
+| 2026-12-10-mannbjorn | all 109 plies, labels and evals, plus Retry alternatives |
+| 2026-12-09-WPSANTOS | summary + 4 moves (the other 41 plies still to transcribe) |
