@@ -1,0 +1,195 @@
+{
+ "game": {
+  "white": "grandon13",
+  "black": "mannbjorn",
+  "result": "1/2-1/2",
+  "date": "2026-12-10",
+  "url": null,
+  "recordId": null
+ },
+ "summary": {
+  "accuracy": {
+   "white": 84.1,
+   "black": 81.4
+  },
+  "gameRating": {
+   "white": 2050,
+   "black": 1950
+  },
+  "counts": {
+   "white": {
+    "Brilliant": 0,
+    "Great": 2,
+    "Best": 28,
+    "Excellent": 11,
+    "Good": 5,
+    "Book": 2,
+    "Inaccuracy": 3,
+    "Mistake": 3,
+    "Miss": 0,
+    "Blunder": 1
+   },
+   "black": {
+    "Brilliant": 0,
+    "Great": 1,
+    "Best": 26,
+    "Excellent": 10,
+    "Good": 6,
+    "Book": 2,
+    "Inaccuracy": 4,
+    "Mistake": 4,
+    "Miss": 0,
+    "Blunder": 1
+   }
+  },
+  "phases": {
+   "white": {
+    "Endgame": "Excellent"
+   }
+  }
+ },
+ "source": "chess.com Game Review (screen recording transcribed by hand); evals in pawns from White perspective; M = mate",
+ "coverage": "partial: key moments and retry attempts only",
+ "moves": [
+  {
+   "ply": 1,
+   "move": "d4",
+   "label": "Book",
+   "eval": "+0.21"
+  },
+  {
+   "ply": 3,
+   "move": "e4",
+   "label": "Book",
+   "eval": "+0.72"
+  },
+  {
+   "ply": 4,
+   "move": "g6",
+   "label": "Book",
+   "eval": "+0.75"
+  },
+  {
+   "ply": 13,
+   "move": "Bxf6",
+   "label": "Mistake",
+   "eval": "-0.46"
+  },
+  {
+   "ply": 14,
+   "move": "Bxf6",
+   "label": "Best",
+   "eval": "-0.46"
+  },
+  {
+   "ply": 15,
+   "move": "e5",
+   "label": "Blunder",
+   "eval": "-3.75"
+  },
+  {
+   "ply": 24,
+   "move": "Bxf3",
+   "label": "Excellent",
+   "eval": "-5.60"
+  },
+  {
+   "ply": 25,
+   "move": "gxf3",
+   "label": "Best",
+   "eval": "-5.60"
+  },
+  {
+   "ply": 27,
+   "move": "bxc3",
+   "label": "Best",
+   "eval": "-5.22"
+  },
+  {
+   "ply": 49,
+   "move": "Kf3",
+   "label": "Great",
+   "eval": "-0.12"
+  },
+  {
+   "ply": 50,
+   "move": "Re4",
+   "label": "Good",
+   "eval": "+0.34"
+  },
+  {
+   "ply": 51,
+   "move": "Rxb6",
+   "label": "Mistake",
+   "eval": "-4.38"
+  },
+  {
+   "ply": 58,
+   "move": "Rb4",
+   "label": "Blunder",
+   "eval": "-0.03"
+  },
+  {
+   "ply": 59,
+   "move": "Rxa5",
+   "label": "Best",
+   "eval": "-0.03"
+  },
+  {
+   "ply": 67,
+   "move": "Kxf4",
+   "label": "Mistake",
+   "eval": "-8.43"
+  },
+  {
+   "ply": 83,
+   "move": "Rb7",
+   "label": "Great",
+   "eval": "-0.25"
+  },
+  {
+   "ply": 109,
+   "move": "Rg7+",
+   "label": "Best",
+   "eval": "-0.05"
+  }
+ ],
+ "alternatives": [
+  {
+   "ply": 13,
+   "move": "Be2",
+   "label": "Good",
+   "eval": "+0.42"
+  },
+  {
+   "ply": 15,
+   "move": "Be2",
+   "label": "Blunder",
+   "eval": "-2.61"
+  },
+  {
+   "ply": 15,
+   "move": "Bb5",
+   "label": "Inaccuracy",
+   "eval": "-1.05"
+  },
+  {
+   "ply": 51,
+   "move": "Rc7",
+   "label": "Good",
+   "eval": "+0.24"
+  },
+  {
+   "ply": 51,
+   "move": "Rd7",
+   "label": "Best",
+   "eval": "+0.34"
+  },
+  {
+   "ply": 67,
+   "move": "Re7",
+   "label": "Best",
+   "eval": "-0.97"
+  }
+ ]
+}

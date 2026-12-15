@@ -1,0 +1,281 @@
+{
+ "game": {
+  "white": "grandon13",
+  "black": "rachadian",
+  "result": null,
+  "date": "2026-12-11",
+  "url": null,
+  "recordId": null
+ },
+ "summary": {
+  "accuracy": {
+   "white": 55,
+   "black": 54
+  },
+  "gameRating": {
+   "white": 900,
+   "black": 850
+  },
+  "counts": {
+   "white": {
+    "Brilliant": 0,
+    "Great": 4,
+    "Best": 4,
+    "Excellent": 1,
+    "Good": 0,
+    "Book": 3,
+    "Inaccuracy": 0,
+    "Mistake": 3,
+    "Miss": 3,
+    "Blunder": 1
+   },
+   "black": {
+    "Brilliant": 0,
+    "Great": 0,
+    "Best": 5,
+    "Excellent": 1,
+    "Good": 2,
+    "Book": 3,
+    "Inaccuracy": 2,
+    "Mistake": 2,
+    "Miss": 1,
+    "Blunder": 2
+   }
+  },
+  "phases": {
+   "white": {
+    "Opening": "Mistake",
+    "Tactics": "Good",
+    "Strategy": "Inaccuracy"
+   }
+  }
+ },
+ "source": "chess.com Game Review (screen recording transcribed by hand); evals in pawns from White perspective; M = mate",
+ "coverage": "complete; 10...Nxb4 label inferred from summary counts",
+ "notes": "Final move 19.Nxg5 is a Miss: White missed mate in 1.",
+ "moves": [
+  {
+   "ply": 1,
+   "move": "d4",
+   "label": "Book",
+   "eval": "+0.21"
+  },
+  {
+   "ply": 2,
+   "move": "e5",
+   "label": "Book",
+   "eval": "+1.68"
+  },
+  {
+   "ply": 3,
+   "move": "dxe5",
+   "label": "Book",
+   "eval": "+1.68"
+  },
+  {
+   "ply": 4,
+   "move": "Nc6",
+   "label": "Book",
+   "eval": "+1.68"
+  },
+  {
+   "ply": 5,
+   "move": "Nf3",
+   "label": "Book",
+   "eval": "+1.68"
+  },
+  {
+   "ply": 6,
+   "move": "Qe7",
+   "label": "Book",
+   "eval": "+1.98"
+  },
+  {
+   "ply": 7,
+   "move": "Bf4",
+   "label": "Best",
+   "eval": "+1.98"
+  },
+  {
+   "ply": 8,
+   "move": "Qb4+",
+   "label": "Good",
+   "eval": "+2.46"
+  },
+  {
+   "ply": 9,
+   "move": "Bd2",
+   "label": "Great",
+   "eval": "+2.46"
+  },
+  {
+   "ply": 10,
+   "move": "Qxb2",
+   "label": "Inaccuracy",
+   "eval": "+3.47"
+  },
+  {
+   "ply": 11,
+   "move": "Nc3",
+   "label": "Great",
+   "eval": "+3.47"
+  },
+  {
+   "ply": 12,
+   "move": "Bb4",
+   "label": "Best",
+   "eval": "+3.47"
+  },
+  {
+   "ply": 13,
+   "move": "Rb1",
+   "label": "Great",
+   "eval": "+3.47"
+  },
+  {
+   "ply": 14,
+   "move": "Qa3",
+   "label": "Best",
+   "eval": "+3.47"
+  },
+  {
+   "ply": 15,
+   "move": "Nb5",
+   "label": "Blunder",
+   "eval": "+1.27"
+  },
+  {
+   "ply": 16,
+   "move": "Qa5",
+   "label": "Mistake",
+   "eval": "+3.09"
+  },
+  {
+   "ply": 17,
+   "move": "e4",
+   "label": "Miss",
+   "eval": "+1.10"
+  },
+  {
+   "ply": 18,
+   "move": "Nge7",
+   "label": "Blunder",
+   "eval": "+8.55"
+  },
+  {
+   "ply": 19,
+   "move": "Bxb4",
+   "label": "Miss",
+   "eval": "+3.84"
+  },
+  {
+   "ply": 20,
+   "move": "Nxb4",
+   "label": "Best",
+   "eval": null,
+   "inferred": "label not visible in video; deduced from summary counts (Black Best 5)"
+  },
+  {
+   "ply": 21,
+   "move": "Qd2",
+   "label": "Mistake",
+   "eval": "+0.80"
+  },
+  {
+   "ply": 22,
+   "move": "c5",
+   "label": "Miss",
+   "eval": "+9.76"
+  },
+  {
+   "ply": 23,
+   "move": "Nd6+",
+   "label": "Excellent",
+   "eval": "+9.57"
+  },
+  {
+   "ply": 24,
+   "move": "Kf8",
+   "label": "Best",
+   "eval": "+9.57"
+  },
+  {
+   "ply": 25,
+   "move": "Nxc8",
+   "label": "Mistake",
+   "eval": "+3.21"
+  },
+  {
+   "ply": 26,
+   "move": "Nxc8",
+   "label": "Best",
+   "eval": "+3.21"
+  },
+  {
+   "ply": 27,
+   "move": "Qxd7",
+   "label": "Mistake",
+   "eval": "+1.54"
+  },
+  {
+   "ply": 28,
+   "move": "Nd3+",
+   "label": "Blunder",
+   "eval": "+6.75"
+  },
+  {
+   "ply": 29,
+   "move": "Ke2",
+   "label": "Best",
+   "eval": "+6.75"
+  },
+  {
+   "ply": 30,
+   "move": "Nf4+",
+   "label": "Excellent",
+   "eval": "+8.66"
+  },
+  {
+   "ply": 31,
+   "move": "Ke3",
+   "label": "Great",
+   "eval": "+8.66"
+  },
+  {
+   "ply": 32,
+   "move": "Ne6",
+   "label": "Mistake",
+   "eval": "+9.85"
+  },
+  {
+   "ply": 33,
+   "move": "Rxb7",
+   "label": "Best",
+   "eval": "+9.85"
+  },
+  {
+   "ply": 34,
+   "move": "Qa3+",
+   "label": "Good",
+   "eval": "M6"
+  },
+  {
+   "ply": 35,
+   "move": "Bd3",
+   "label": "Best",
+   "eval": "M5"
+  },
+  {
+   "ply": 36,
+   "move": "Ng5",
+   "label": "Inaccuracy",
+   "eval": "M1"
+  },
+  {
+   "ply": 37,
+   "move": "Nxg5",
+   "label": "Miss",
+   "eval": "M3"
+  }
+ ]
+}

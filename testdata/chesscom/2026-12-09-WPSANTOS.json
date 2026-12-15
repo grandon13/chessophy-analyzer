@@ -1,0 +1,89 @@
+{
+ "game": {
+  "white": "grandon13",
+  "black": "WPSANTOS",
+  "result": null,
+  "date": "2026-12-09",
+  "url": null,
+  "recordId": null
+ },
+ "summary": {
+  "accuracy": {
+   "white": 73.7,
+   "black": 59.6
+  },
+  "gameRating": {
+   "white": 1500,
+   "black": 850
+  },
+  "counts": {
+   "white": {
+    "Brilliant": 0,
+    "Great": 0,
+    "Best": 9,
+    "Excellent": 1,
+    "Good": 1,
+    "Book": 3,
+    "Inaccuracy": 4,
+    "Mistake": 1,
+    "Miss": 4,
+    "Blunder": 0
+   },
+   "black": {
+    "Brilliant": 0,
+    "Great": 0,
+    "Best": 6,
+    "Excellent": 2,
+    "Good": 3,
+    "Book": 2,
+    "Inaccuracy": 1,
+    "Mistake": 7,
+    "Miss": 1,
+    "Blunder": 0
+   }
+  },
+  "phases": {
+   "white": {
+    "Opening": "Mistake",
+    "Tactics": "Good",
+    "Strategy": "Good"
+   }
+  }
+ },
+ "source": "chess.com Game Review (screen recording transcribed by hand); evals in pawns from White perspective; M = mate",
+ "coverage": "summary only plus a few moves",
+ "moves": [
+  {
+   "ply": 1,
+   "move": "d4",
+   "label": "Book",
+   "eval": "+0.21"
+  },
+  {
+   "ply": 5,
+   "move": "Nc3",
+   "label": "Book",
+   "eval": "+0.63"
+  },
+  {
+   "ply": 15,
+   "move": "O-O",
+   "label": "Mistake",
+   "eval": "+0.26"
+  },
+  {
+   "ply": 45,
+   "move": "Qh6",
+   "label": "Best",
+   "eval": "+10.5"
+  }
+ ],
+ "alternatives": [
+  {
+   "ply": 15,
+   "move": "Qd2",
+   "label": "Best",
+   "eval": "+1.23"
+  }
+ ]
+}

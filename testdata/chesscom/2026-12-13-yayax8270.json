@@ -1,0 +1,422 @@
+{
+ "game": {
+  "white": "grandon13",
+  "black": "yayax8270",
+  "result": "1-0",
+  "date": "2026-12-13",
+  "url": "https://www.chess.com/game/live/eba64a62-f73f-11f1-b4e6-9376db01000f",
+  "recordId": "game-fb9acebcab0fbd0d00fb9ad5b15ed5f231e232a9b0b903335c646c99d3ccc82b"
+ },
+ "summary": {
+  "accuracy": {
+   "w": 67.5,
+   "b": 62.8
+  },
+  "counts": {
+   "w": {
+    "Brilliant": 0,
+    "Great": 0,
+    "Best": 17,
+    "Excellent": 1,
+    "Good": 4,
+    "Book": 3,
+    "Inaccuracy": 2,
+    "Mistake": 3,
+    "Miss": 2
+   },
+   "b": {
+    "Brilliant": 0,
+    "Great": 2,
+    "Best": 12,
+    "Excellent": 3,
+    "Good": 3,
+    "Book": 2,
+    "Inaccuracy": 2,
+    "Mistake": 4,
+    "Miss": 1
+   }
+  }
+ },
+ "source": "chess.com Game Review, two screen recordings + summary screenshots sent by the owner on 2026-12-13",
+ "notes": "eval = chess.com evaluation after the move, White's view; null where the video did not show it.",
+ "moves": [
+  {
+   "ply": 1,
+   "move": "1.d4",
+   "label": "Book",
+   "eval": null
+  },
+  {
+   "ply": 2,
+   "move": "1...d5",
+   "label": "Book",
+   "eval": null
+  },
+  {
+   "ply": 3,
+   "move": "2.c4",
+   "label": "Book",
+   "eval": null
+  },
+  {
+   "ply": 4,
+   "move": "2...dxc4",
+   "label": "Book",
+   "eval": null
+  },
+  {
+   "ply": 5,
+   "move": "3.Nf3",
+   "label": "Book",
+   "eval": null
+  },
+  {
+   "ply": 6,
+   "move": "3...Bf5",
+   "label": "Inaccuracy",
+   "eval": "+0.84"
+  },
+  {
+   "ply": 7,
+   "move": "4.Nc3",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 8,
+   "move": "4...e6",
+   "label": "Inaccuracy",
+   "eval": "+1.32"
+  },
+  {
+   "ply": 9,
+   "move": "5.e4",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 10,
+   "move": "5...Bg6",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 11,
+   "move": "6.Bxc4",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 12,
+   "move": "6...Bb4",
+   "label": "Blunder",
+   "eval": "+7.56"
+  },
+  {
+   "ply": 13,
+   "move": "7.O-O",
+   "label": "Mistake",
+   "eval": "+2.65"
+  },
+  {
+   "ply": 14,
+   "move": "7...Bxc3",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 15,
+   "move": "8.bxc3",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 16,
+   "move": "8...Bxe4",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 17,
+   "move": "9.Re1",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 18,
+   "move": "9...Bc6",
+   "label": "Mistake",
+   "eval": "+9.10"
+  },
+  {
+   "ply": 19,
+   "move": "10.d5",
+   "label": "Best",
+   "eval": "+9.10"
+  },
+  {
+   "ply": 20,
+   "move": "10...Bd7",
+   "label": "Excellent",
+   "eval": "+10.4"
+  },
+  {
+   "ply": 21,
+   "move": "11.dxe6",
+   "label": "Excellent",
+   "eval": "+9.96"
+  },
+  {
+   "ply": 22,
+   "move": "11...Bxe6",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 23,
+   "move": "12.Qxd8+",
+   "label": "Good",
+   "eval": "+6.24"
+  },
+  {
+   "ply": 24,
+   "move": "12...Kxd8",
+   "label": "Forced",
+   "eval": null
+  },
+  {
+   "ply": 25,
+   "move": "13.Bxe6",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 26,
+   "move": "13...fxe6",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 27,
+   "move": "14.Rxe6",
+   "label": "Miss",
+   "eval": "+2.09"
+  },
+  {
+   "ply": 28,
+   "move": "14...Nc6",
+   "label": "Excellent",
+   "eval": "+2.33"
+  },
+  {
+   "ply": 29,
+   "move": "15.Bg5+",
+   "label": "Mistake",
+   "eval": "+0.81"
+  },
+  {
+   "ply": 30,
+   "move": "15...Nf6",
+   "label": "Blunder",
+   "eval": "+6.10"
+  },
+  {
+   "ply": 31,
+   "move": "16.Rd1+",
+   "label": "Good",
+   "eval": null
+  },
+  {
+   "ply": 32,
+   "move": "16...Kc8",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 33,
+   "move": "17.Bxf6",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 34,
+   "move": "17...gxf6",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 35,
+   "move": "18.Rxf6",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 36,
+   "move": "18...b6",
+   "label": "Mistake",
+   "eval": "+9.60"
+  },
+  {
+   "ply": 37,
+   "move": "19.Nd4",
+   "label": "Miss",
+   "eval": "+3.65"
+  },
+  {
+   "ply": 38,
+   "move": "19...Nxd4",
+   "label": "Best",
+   "eval": "+3.65"
+  },
+  {
+   "ply": 39,
+   "move": "20.Rxd4",
+   "label": "Best",
+   "eval": "+3.65"
+  },
+  {
+   "ply": 40,
+   "move": "20...Kb7",
+   "label": "Good",
+   "eval": "+4.29"
+  },
+  {
+   "ply": 41,
+   "move": "21.Rf7",
+   "label": "Inaccuracy",
+   "eval": "+2.96"
+  },
+  {
+   "ply": 42,
+   "move": "21...h5",
+   "label": "Best",
+   "eval": "+2.96"
+  },
+  {
+   "ply": 43,
+   "move": "22.Rdd7",
+   "label": "Good",
+   "eval": "+2.45"
+  },
+  {
+   "ply": 44,
+   "move": "22...Rac8",
+   "label": "Best",
+   "eval": "+2.45"
+  },
+  {
+   "ply": 45,
+   "move": "23.a4",
+   "label": "Mistake",
+   "eval": "+0.43"
+  },
+  {
+   "ply": 46,
+   "move": "23...Rhe8",
+   "label": "Great",
+   "eval": "+0.43"
+  },
+  {
+   "ply": 47,
+   "move": "24.Kf1",
+   "label": "Good",
+   "eval": "0.00"
+  },
+  {
+   "ply": 48,
+   "move": "24...Re4",
+   "label": "Great",
+   "eval": "0.00"
+  },
+  {
+   "ply": 49,
+   "move": "25.Rd4",
+   "label": "Best",
+   "eval": "0.00"
+  },
+  {
+   "ply": 50,
+   "move": "25...Re5",
+   "label": "Mistake",
+   "eval": "+1.95"
+  },
+  {
+   "ply": 51,
+   "move": "26.f4",
+   "label": "Best",
+   "eval": "+1.95"
+  },
+  {
+   "ply": 52,
+   "move": "26...Rc5",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 53,
+   "move": "27.Rh7",
+   "label": "Inaccuracy",
+   "eval": "+1.24"
+  },
+  {
+   "ply": 54,
+   "move": "27...a5",
+   "label": "Miss",
+   "eval": "+2.84"
+  },
+  {
+   "ply": 55,
+   "move": "28.c4",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 56,
+   "move": "28...Ka6",
+   "label": "Mistake",
+   "eval": "+5.15"
+  },
+  {
+   "ply": 57,
+   "move": "29.h3",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 58,
+   "move": "29...Re8",
+   "label": "Good",
+   "eval": null
+  },
+  {
+   "ply": 59,
+   "move": "30.Kf2",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 60,
+   "move": "30...Re6",
+   "label": "Good",
+   "eval": "+7.84"
+  },
+  {
+   "ply": 61,
+   "move": "31.g4",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 62,
+   "move": "31...hxg4",
+   "label": "Excellent",
+   "eval": "+8.72"
+  },
+  {
+   "ply": 63,
+   "move": "32.hxg4",
+   "label": "Best",
+   "eval": null
+  }
+ ]
+}
