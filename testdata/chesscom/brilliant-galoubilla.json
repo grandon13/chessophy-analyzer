@@ -1,0 +1,755 @@
+{
+ "source": "chess.com Insights 'Brilliant Moves' (Rapid, 90 days) of a friend's Diamond account (GaloUbilla), 7 phone screenshots; positions transcribed from the thumbnails, verified by eye",
+ "provenance": "Only the position AFTER the brilliant move is shown. Before-position rebuilt by moving the piece back along the drawn arrow; a captured piece is inferred where noted. Castling rights inferred from king/rook squares; en passant unknown. chess.com evaluations not visible.",
+ "chessdbQueried": "2026-12-15",
+ "scoreNote": "cp from the mover's side; 29xxx = mate; movesListed=1 means ChessDB had just analysed the position and listed only its best move",
+ "positions": [
+  {
+   "opponent": "Blantaburi",
+   "screenshot": "30132",
+   "crop": "b1_36_1086",
+   "boardFlipped": true,
+   "mover": "black",
+   "move": "Qe7",
+   "uci": "d7e7",
+   "captured": null,
+   "fenBefore": "r7/pb1q2pk/1p3rNp/2p2p1P/2Pn4/3P2Q1/PP4P1/5RK1 b - - 0 1",
+   "fenAfter": "r7/pb2q1pk/1p3rNp/2p2p1P/2Pn4/3P2Q1/PP4P1/5RK1 w - - 0 1",
+   "chessdb": {
+    "bestMove": "d4e2",
+    "bestCp": 1455,
+    "playedCp": 791,
+    "playedRank": 1,
+    "movesListed": 2,
+    "expectedPointsLossPct": 2.7,
+    "opponentReply": "g6e7"
+   },
+   "check": false,
+   "enPriseAfter": [
+    "qe7*"
+   ]
+  },
+  {
+   "opponent": "AKNaqvi",
+   "screenshot": "30132",
+   "crop": "b1_612_1086",
+   "boardFlipped": true,
+   "mover": "black",
+   "move": "Ng4",
+   "uci": "f6g4",
+   "captured": null,
+   "fenBefore": "r1b1r1k1/1p3ppp/p1nq1n2/3p4/3N3P/P4P2/1PPQ4/R1BK1B1R b - - 0 1",
+   "fenAfter": "r1b1r1k1/1p3ppp/p1nq4/3p4/3N2nP/P4P2/1PPQ4/R1BK1B1R w - - 0 1",
+   "chessdb": {
+    "bestMove": "c6d4",
+    "bestCp": 783,
+    "playedCp": 694,
+    "playedRank": 1,
+    "movesListed": 2,
+    "expectedPointsLossPct": 1.9,
+    "opponentReply": "f3g4"
+   },
+   "check": false,
+   "enPriseAfter": [
+    "ng4"
+   ]
+  },
+  {
+   "opponent": "rraturi",
+   "screenshot": "30132",
+   "crop": "b1_36_1846",
+   "boardFlipped": true,
+   "mover": "black",
+   "move": "Be5+",
+   "uci": "c3e5",
+   "captured": null,
+   "fenBefore": "4r2k/1p4p1/8/p2Q1R2/P3P3/2b1q2P/3p2PK/3R4 b - - 0 1",
+   "fenAfter": "4r2k/1p4p1/8/p2QbR2/P3P3/4q2P/3p2PK/3R4 w - - 0 1",
+   "chessdb": {
+    "bestMove": "c3e5",
+    "bestCp": -4,
+    "playedCp": -4,
+    "playedRank": 0,
+    "movesListed": 1,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "f5e5"
+   },
+   "check": true,
+   "enPriseAfter": [
+    "pb7*",
+    "pa5*"
+   ]
+  },
+  {
+   "opponent": "jojonas18-a",
+   "screenshot": "30132",
+   "crop": "b1_612_1846",
+   "boardFlipped": true,
+   "mover": "black",
+   "move": "Rf7",
+   "uci": "f8f7",
+   "captured": null,
+   "fenBefore": "r1b2rk1/pp4q1/2n5/3B4/2Pb1p1Q/8/P2B2PP/5R1K b - - 0 1",
+   "fenAfter": "r1b3k1/pp3rq1/2n5/3B4/2Pb1p1Q/8/P2B2PP/5R1K w - - 0 1",
+   "chessdb": {
+    "bestMove": "f8f7",
+    "bestCp": -22,
+    "playedCp": -22,
+    "playedRank": 0,
+    "movesListed": 1,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "f1f4"
+   },
+   "check": false,
+   "enPriseAfter": [
+    "rf7"
+   ]
+  },
+  {
+   "opponent": "jojonas18-b",
+   "screenshot": "30133",
+   "crop": "b2_36_885",
+   "boardFlipped": true,
+   "mover": "black",
+   "move": "Ne5",
+   "uci": "c6e5",
+   "captured": null,
+   "fenBefore": "r1b3k1/pp3rq1/2n5/3B4/2Pb1R1Q/8/P2B2PP/7K b - - 0 1",
+   "fenAfter": "r1b3k1/pp3rq1/8/3Bn3/2Pb1R1Q/8/P2B2PP/7K w - - 0 1",
+   "chessdb": {
+    "bestMove": "c6e5",
+    "bestCp": -19,
+    "playedCp": -19,
+    "playedRank": 0,
+    "movesListed": 1,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "h4d8"
+   },
+   "check": false,
+   "enPriseAfter": [
+    "rf7",
+    "bd4*"
+   ]
+  },
+  {
+   "opponent": "1233456Tomblox",
+   "screenshot": "30133",
+   "crop": "b2_612_885",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "exd6",
+   "uci": "e5d6",
+   "captured": "b",
+   "note": "captured piece on d6 not visible: bishop or pawn (both given)",
+   "fenBefore": "1k1r2nr/pb1pqp1p/1p1b4/n3P1p1/5p2/5N2/P1QNB1PP/1RB2R1K w - - 0 1",
+   "fenAfter": "1k1r2nr/pb1pqp1p/1p1P4/n5p1/5p2/5N2/P1QNB1PP/1RB2R1K b - - 0 1",
+   "chessdb": {
+    "bestMove": "e5d6",
+    "bestCp": 596,
+    "playedCp": 596,
+    "playedRank": 0,
+    "movesListed": 1,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "e7d6"
+   },
+   "check": false,
+   "enPriseAfter": [
+    "pd6*",
+    "be2*"
+   ]
+  },
+  {
+   "opponent": "1233456Tomblox",
+   "screenshot": "30133",
+   "crop": "b2_612_885",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "exd6",
+   "uci": "e5d6",
+   "captured": "p",
+   "note": "captured piece on d6 not visible: bishop or pawn (both given)",
+   "fenBefore": "1k1r2nr/pb1pqp1p/1p1p4/n3P1p1/5p2/5N2/P1QNB1PP/1RB2R1K w - - 0 1",
+   "fenAfter": "1k1r2nr/pb1pqp1p/1p1P4/n5p1/5p2/5N2/P1QNB1PP/1RB2R1K b - - 0 1",
+   "chessdb": {
+    "bestMove": "c1a3",
+    "bestCp": 659,
+    "playedCp": 596,
+    "playedRank": 1,
+    "movesListed": 2,
+    "expectedPointsLossPct": 1.9,
+    "opponentReply": "e7d6"
+   },
+   "check": false,
+   "enPriseAfter": [
+    "pd6*",
+    "be2*"
+   ]
+  },
+  {
+   "opponent": "pradip-joshi",
+   "screenshot": "30133",
+   "crop": "b2_36_1645",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "Qh3",
+   "uci": "f3h3",
+   "captured": null,
+   "fenBefore": "r2q1rk1/p4p2/1p2pPpp/n2p2N1/3P4/2N2Q2/PP4PP/R4RK1 w - - 0 1",
+   "fenAfter": "r2q1rk1/p4p2/1p2pPpp/n2p2N1/3P4/2N4Q/PP4PP/R4RK1 b - - 0 1",
+   "chessdb": {
+    "bestMove": "f3h3",
+    "bestCp": 1043,
+    "playedCp": 1043,
+    "playedRank": 0,
+    "movesListed": 1,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "d8f6"
+   },
+   "check": false,
+   "enPriseAfter": [
+    "ng5*"
+   ]
+  },
+  {
+   "opponent": "MrMoukandjo",
+   "screenshot": "30133",
+   "crop": "b2_612_1645",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "Ra8+",
+   "uci": "f8a8",
+   "captured": null,
+   "fenBefore": "5R2/k3r3/1p6/1Qb1p3/p2qP2p/3P3P/2P3P1/5R1K w - - 0 1",
+   "fenAfter": "R7/k3r3/1p6/1Qb1p3/p2qP2p/3P3P/2P3P1/5R1K b - - 0 1",
+   "chessdb": {
+    "bestMove": "f8a8",
+    "bestCp": 1379,
+    "playedCp": 1379,
+    "playedRank": 0,
+    "movesListed": 2,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "a7b7"
+   },
+   "check": true,
+   "enPriseAfter": [
+    "ra8*"
+   ]
+  },
+  {
+   "opponent": "DesiBanks",
+   "screenshot": "30134",
+   "crop": "b3_36_872",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "Ng5",
+   "uci": "f3g5",
+   "captured": null,
+   "fenBefore": "2rr1bk1/pp3p2/4pPp1/3pP3/3P3Q/1q2BN2/1P4PP/R6K w - - 0 1",
+   "fenAfter": "2rr1bk1/pp3p2/4pPp1/3pP1N1/3P3Q/1q2B3/1P4PP/R6K b - - 0 1",
+   "chessdb": {
+    "bestMove": "f3g5",
+    "bestCp": 29989,
+    "playedCp": 29989,
+    "playedRank": 0,
+    "movesListed": 1,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "c8c1"
+   },
+   "check": false,
+   "enPriseAfter": [
+    "be3*",
+    "pb2*"
+   ]
+  },
+  {
+   "opponent": "Yassen_LVL",
+   "screenshot": "30134",
+   "crop": "b3_612_872",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "Ne6",
+   "uci": "g5e6",
+   "captured": null,
+   "fenBefore": "rn2q1k1/p3r1pp/1p6/2bpB1N1/8/8/PP1N2QP/4RR1K w - - 0 1",
+   "fenAfter": "rn2q1k1/p3r1pp/1p2N3/2bpB3/8/8/PP1N2QP/4RR1K b - - 0 1",
+   "chessdb": {
+    "bestMove": "g2d5",
+    "bestCp": 29979,
+    "playedCp": 889,
+    "playedRank": 1,
+    "movesListed": 2,
+    "expectedPointsLossPct": 3.6,
+    "opponentReply": "b8c6"
+   },
+   "check": false,
+   "enPriseAfter": [
+    "ne6*"
+   ]
+  },
+  {
+   "opponent": "zak_ch",
+   "screenshot": "30134",
+   "crop": "b3_36_1632",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "Ng5",
+   "uci": "f3g5",
+   "captured": null,
+   "fenBefore": "r1bqkbnr/ppp4p/2np1p2/8/2BPP3/5N2/PPP3PP/RNBQ1RK1 w kq - 0 1",
+   "fenAfter": "r1bqkbnr/ppp4p/2np1p2/6N1/2BPP3/8/PPP3PP/RNBQ1RK1 b kq - 0 1",
+   "chessdb": {
+    "bestMove": "f3g5",
+    "bestCp": 802,
+    "playedCp": 802,
+    "playedRank": 0,
+    "movesListed": 1,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "h7h5"
+   },
+   "check": false,
+   "enPriseAfter": [
+    "ng5"
+   ]
+  },
+  {
+   "opponent": "LazyMoron89",
+   "screenshot": "30134",
+   "crop": "b3_612_1632",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "Bxf7+",
+   "uci": "c4f7",
+   "captured": "p",
+   "note": "captured f7 pawn (inferred)",
+   "fenBefore": "r2qkb1r/ppp2ppp/2np4/8/2BPnBb1/5N2/PPP3PP/RN1Q1RK1 w kq - 0 1",
+   "fenAfter": "r2qkb1r/ppp2Bpp/2np4/8/3PnBb1/5N2/PPP3PP/RN1Q1RK1 b kq - 0 1",
+   "chessdb": {
+    "bestMove": "c4f7",
+    "bestCp": 323,
+    "playedCp": 323,
+    "playedRank": 0,
+    "movesListed": 29,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "e8f7"
+   },
+   "check": true,
+   "enPriseAfter": [
+    "bf7*"
+   ]
+  },
+  {
+   "opponent": "Srinithsam",
+   "screenshot": "30135",
+   "crop": "b4_36_743",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "Ng5",
+   "uci": "f3g5",
+   "captured": null,
+   "fenBefore": "r2q2nr/1p1nk1p1/p3p1Qp/3pP3/1b1P4/5N2/PP4PP/RNB2RK1 w - - 0 1",
+   "fenAfter": "r2q2nr/1p1nk1p1/p3p1Qp/3pP1N1/1b1P4/8/PP4PP/RNB2RK1 b - - 0 1",
+   "chessdb": {
+    "bestMove": "g6g7",
+    "bestCp": 1003,
+    "playedCp": 869,
+    "playedRank": 1,
+    "movesListed": 2,
+    "expectedPointsLossPct": 1.5,
+    "opponentReply": "d8e8"
+   },
+   "check": false,
+   "enPriseAfter": [
+    "ng5"
+   ]
+  },
+  {
+   "opponent": "5ale-a",
+   "screenshot": "30135",
+   "crop": "b4_612_743",
+   "boardFlipped": true,
+   "mover": "black",
+   "move": "Nf3",
+   "uci": "e5f3",
+   "captured": null,
+   "fenBefore": "5rk1/ppp3pp/2np4/4nr2/7q/2B4P/PPP1B1P1/R2Q2RK b - - 0 1",
+   "fenAfter": "5rk1/ppp3pp/2np4/5r2/7q/2B2n1P/PPP1B1P1/R2Q2RK w - - 0 1",
+   "chessdb": {
+    "bestMove": "f8f7",
+    "bestCp": 84,
+    "playedCp": 0,
+    "playedRank": 1,
+    "movesListed": 2,
+    "expectedPointsLossPct": 7.7,
+    "opponentReply": "e2f3"
+   },
+   "check": false,
+   "enPriseAfter": [
+    "nf3"
+   ]
+  },
+  {
+   "opponent": "24daniel6",
+   "screenshot": "30135",
+   "crop": "b4_612_1503",
+   "boardFlipped": true,
+   "mover": "black",
+   "move": "exd3",
+   "uci": "e4d3",
+   "captured": "P",
+   "note": "captured piece on d3 not visible: knight or pawn (both given)",
+   "fenBefore": "r5k1/p1qn2p1/b6p/2p2r2/1p2pnBB/1P1P4/P1P2PPP/R1Q2RK1 b - - 0 1",
+   "fenAfter": "r5k1/p1qn2p1/b6p/2p2r2/1p3nBB/1P1p4/P1P2PPP/R1Q2RK1 w - - 0 1",
+   "chessdb": {
+    "bestMove": "d7f6",
+    "bestCp": 683,
+    "playedCp": 670,
+    "playedRank": 1,
+    "movesListed": 2,
+    "expectedPointsLossPct": 0.3,
+    "opponentReply": "g1h1"
+   },
+   "check": false,
+   "enPriseAfter": [
+    "rf5*"
+   ]
+  },
+  {
+   "opponent": "24daniel6",
+   "screenshot": "30135",
+   "crop": "b4_612_1503",
+   "boardFlipped": true,
+   "mover": "black",
+   "move": "exd3",
+   "uci": "e4d3",
+   "captured": "N",
+   "note": "captured piece on d3 not visible: knight or pawn (both given)",
+   "fenBefore": "r5k1/p1qn2p1/b6p/2p2r2/1p2pnBB/1P1N4/P1P2PPP/R1Q2RK1 b - - 0 1",
+   "fenAfter": "r5k1/p1qn2p1/b6p/2p2r2/1p3nBB/1P1p4/P1P2PPP/R1Q2RK1 w - - 0 1",
+   "chessdb": {
+    "bestMove": "e4d3",
+    "bestCp": 670,
+    "playedCp": 670,
+    "playedRank": 0,
+    "movesListed": 1,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "g1h1"
+   },
+   "check": false,
+   "enPriseAfter": [
+    "rf5*"
+   ]
+  },
+  {
+   "opponent": "m4rie21",
+   "screenshot": "30138",
+   "crop": "b5_36_1082",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "Bxf7+",
+   "uci": "c4f7",
+   "captured": "p",
+   "note": "captured f7 pawn (inferred)",
+   "fenBefore": "rn1qk2r/ppp1bppp/5n2/4p3/2B1P1b1/5N2/PPPP2PP/RNBQ1RK1 w kq - 0 1",
+   "fenAfter": "rn1qk2r/ppp1bBpp/5n2/4p3/4P1b1/5N2/PPPP2PP/RNBQ1RK1 b kq - 0 1",
+   "chessdb": {
+    "bestMove": "c4f7",
+    "bestCp": 269,
+    "playedCp": 269,
+    "playedRank": 0,
+    "movesListed": 19,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "e8f8"
+   },
+   "check": true,
+   "enPriseAfter": [
+    "bf7*",
+    "pe4*"
+   ]
+  },
+  {
+   "opponent": "Cypridev",
+   "screenshot": "30138",
+   "crop": "b5_612_1082",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "Bxf7+",
+   "uci": "c4f7",
+   "captured": "p",
+   "note": "captured f7 pawn (inferred)",
+   "fenBefore": "r2qkbnr/ppp2ppp/3p4/4p3/2BnPPb1/5N2/PPPP2PP/RNBQ1RK1 w kq - 0 1",
+   "fenAfter": "r2qkbnr/ppp2Bpp/3p4/4p3/3nPPb1/5N2/PPPP2PP/RNBQ1RK1 b kq - 0 1",
+   "chessdb": {
+    "bestMove": "c4f7",
+    "bestCp": 161,
+    "playedCp": 161,
+    "playedRank": 0,
+    "movesListed": 29,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "e8e7"
+   },
+   "check": true,
+   "enPriseAfter": [
+    "bf7*",
+    "pf4*"
+   ]
+  },
+  {
+   "opponent": "sirtu222",
+   "screenshot": "30138",
+   "crop": "b5_36_1842",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "Bxf7+",
+   "uci": "c4f7",
+   "captured": "p",
+   "note": "captured f7 pawn (inferred)",
+   "fenBefore": "rn1qk2r/ppp1bppp/5n2/4p3/2B1P1b1/5N2/PPPP2PP/RNBQ1RK1 w kq - 0 1",
+   "fenAfter": "rn1qk2r/ppp1bBpp/5n2/4p3/4P1b1/5N2/PPPP2PP/RNBQ1RK1 b kq - 0 1",
+   "chessdb": {
+    "bestMove": "c4f7",
+    "bestCp": 269,
+    "playedCp": 269,
+    "playedRank": 0,
+    "movesListed": 19,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "e8f8"
+   },
+   "check": true,
+   "enPriseAfter": [
+    "bf7*",
+    "pe4*"
+   ]
+  },
+  {
+   "opponent": "Popandopalo19",
+   "screenshot": "30137",
+   "crop": "b6_36_719",
+   "boardFlipped": true,
+   "mover": "black",
+   "move": "Qe5",
+   "uci": "e7e5",
+   "captured": null,
+   "fenBefore": "2b4k/1p2q1p1/2p4p/5Pn1/P2bp1PP/1Q6/8/1B2RK2 b - - 0 1",
+   "fenAfter": "2b4k/1p4p1/2p4p/4qPn1/P2bp1PP/1Q6/8/1B2RK2 w - - 0 1",
+   "chessdb": {
+    "bestMove": "e7e5",
+    "bestCp": 679,
+    "playedCp": 679,
+    "playedRank": 0,
+    "movesListed": 1,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "h4g5"
+   },
+   "check": false,
+   "enPriseAfter": [
+    "ng5"
+   ]
+  },
+  {
+   "opponent": "EduceDestiny",
+   "screenshot": "30137",
+   "crop": "b6_612_719",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "Bxf7+",
+   "uci": "c4f7",
+   "captured": "p",
+   "note": "captured f7 pawn (inferred)",
+   "fenBefore": "rn1qk2r/ppp1ppbp/5np1/4p3/2B2Pb1/5N2/PPPP2PP/RNBQ1RK1 w kq - 0 1",
+   "fenAfter": "rn1qk2r/ppp1pBbp/5np1/4p3/5Pb1/5N2/PPPP2PP/RNBQ1RK1 b kq - 0 1",
+   "chessdb": {
+    "bestMove": "c4f7",
+    "bestCp": 134,
+    "playedCp": 134,
+    "playedRank": 0,
+    "movesListed": 10,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "e8f7"
+   },
+   "check": true,
+   "enPriseAfter": [
+    "bf7*",
+    "pf4*"
+   ]
+  },
+  {
+   "opponent": "Zenvor",
+   "screenshot": "30137",
+   "crop": "b6_36_1479",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "Bxf7+",
+   "uci": "c4f7",
+   "captured": "p",
+   "note": "captured f7 pawn (inferred)",
+   "fenBefore": "rn1qk2r/ppp1bppp/5n2/4p3/2B1P1b1/5N2/PPPP2PP/RNBQ1RK1 w kq - 0 1",
+   "fenAfter": "rn1qk2r/ppp1bBpp/5n2/4p3/4P1b1/5N2/PPPP2PP/RNBQ1RK1 b kq - 0 1",
+   "chessdb": {
+    "bestMove": "c4f7",
+    "bestCp": 269,
+    "playedCp": 269,
+    "playedRank": 0,
+    "movesListed": 19,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "e8f8"
+   },
+   "check": true,
+   "enPriseAfter": [
+    "bf7*",
+    "pe4*"
+   ]
+  },
+  {
+   "opponent": "sen1969",
+   "screenshot": "30137",
+   "crop": "b6_612_1479",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "Bxf7+",
+   "uci": "c4f7",
+   "captured": "p",
+   "note": "captured f7 pawn (inferred)",
+   "fenBefore": "r2qk1nr/ppp1bppp/2n5/4p3/2B1P1b1/5N2/PPPP2PP/RNBQ1RK1 w kq - 0 1",
+   "fenAfter": "r2qk1nr/ppp1bBpp/2n5/4p3/4P1b1/5N2/PPPP2PP/RNBQ1RK1 b kq - 0 1",
+   "chessdb": {
+    "bestMove": "c4f7",
+    "bestCp": 246,
+    "playedCp": 246,
+    "playedRank": 0,
+    "movesListed": 22,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "e8d7"
+   },
+   "check": true,
+   "enPriseAfter": [
+    "bf7*"
+   ]
+  },
+  {
+   "opponent": "Cereus-4",
+   "screenshot": "30136",
+   "crop": "b7_36_794",
+   "boardFlipped": true,
+   "mover": "black",
+   "move": "Nbc4",
+   "uci": "b6c4",
+   "captured": null,
+   "fenBefore": "r4r1k/ppp3pp/1n1p2q1/4n3/7Q/2P4N/PP1N1PPP/R4RK1 b - - 0 1",
+   "fenAfter": "r4r1k/ppp3pp/3p2q1/4n3/2n4Q/2P4N/PP1N1PPP/R4RK1 w - - 0 1",
+   "chessdb": {
+    "bestMove": "b6c4",
+    "bestCp": 457,
+    "playedCp": 457,
+    "playedRank": 0,
+    "movesListed": 1,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "h3f4"
+   },
+   "check": false,
+   "enPriseAfter": []
+  },
+  {
+   "opponent": "atefmohmaed",
+   "screenshot": "30136",
+   "crop": "b7_612_794",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "Ng5",
+   "uci": "f3g5",
+   "captured": null,
+   "fenBefore": "2kq1bnr/pbp3p1/1pn1p3/3pP2p/P2P4/2PB1N2/1P4PP/RN1Q1RK1 w - - 0 1",
+   "fenAfter": "2kq1bnr/pbp3p1/1pn1p3/3pP1Np/P2P4/2PB4/1P4PP/RN1Q1RK1 b - - 0 1",
+   "chessdb": {
+    "bestMove": "f3g5",
+    "bestCp": 689,
+    "playedCp": 689,
+    "playedRank": 0,
+    "movesListed": 1,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "g8h6"
+   },
+   "check": false,
+   "enPriseAfter": [
+    "ng5*"
+   ]
+  },
+  {
+   "opponent": "sebamedina3312",
+   "screenshot": "30136",
+   "crop": "b7_36_1554",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "Rxf7+",
+   "uci": "f1f7",
+   "captured": "p",
+   "note": "assumed f7 pawn captured",
+   "fenBefore": "1rbr4/p3qpk1/1p1p4/2pQ3R/4P3/2P3P1/PP4B1/5RK1 w - - 0 1",
+   "fenAfter": "1rbr4/p3qRk1/1p1p4/2pQ3R/4P3/2P3P1/PP4B1/6K1 b - - 0 1",
+   "chessdb": {
+    "bestMove": "f1f7",
+    "bestCp": 1281,
+    "playedCp": 1281,
+    "playedRank": 0,
+    "movesListed": 2,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "e7f7"
+   },
+   "check": true,
+   "enPriseAfter": [
+    "rf7"
+   ]
+  },
+  {
+   "opponent": "B0nnaventura",
+   "screenshot": "30136",
+   "crop": "b7_612_1554",
+   "boardFlipped": false,
+   "mover": "white",
+   "move": "Bxf7+",
+   "uci": "c4f7",
+   "captured": "p",
+   "note": "captured f7 pawn (inferred)",
+   "fenBefore": "r2qkbnr/ppp2ppp/8/4p3/2BnP1b1/5N2/PPPP2PP/RNBQ1RK1 w kq - 0 1",
+   "fenAfter": "r2qkbnr/ppp2Bpp/8/4p3/3nP1b1/5N2/PPPP2PP/RNBQ1RK1 b kq - 0 1",
+   "chessdb": {
+    "bestMove": "c4f7",
+    "bestCp": 148,
+    "playedCp": 148,
+    "playedRank": 0,
+    "movesListed": 25,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "e8e7"
+   },
+   "check": true,
+   "enPriseAfter": [
+    "bf7*"
+   ]
+  },
+  {
+   "opponent": "5ale-b",
+   "screenshot": "30135",
+   "crop": "b4_36_1503",
+   "boardFlipped": true,
+   "mover": "black",
+   "move": "Rxf3",
+   "uci": "f5f3",
+   "captured": "B",
+   "note": "captured the bishop that took on f3 after 5ale-a (same game)",
+   "fenBefore": "5rk1/ppp3pp/2np4/5r2/7q/2B2B1P/PPP3P1/R2Q2RK b - - 0 1",
+   "fenAfter": "5rk1/ppp3pp/2np4/8/7q/2B2r1P/PPP3P1/R2Q2RK w - - 0 1",
+   "chessdb": {
+    "bestMove": "f5f3",
+    "bestCp": 0,
+    "playedCp": 0,
+    "playedRank": 0,
+    "movesListed": 1,
+    "expectedPointsLossPct": 0,
+    "opponentReply": "d1d5"
+   },
+   "check": false,
+   "enPriseAfter": [
+    "rf3"
+   ]
+  }
+ ]
+}
