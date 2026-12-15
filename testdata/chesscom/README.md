@@ -17,3 +17,4 @@ chess.com's Retry, not played in the game).
 | 2026-12-10-mannbjorn | all 109 plies, labels and evals, plus Retry alternatives |
 | 2026-12-09-WPSANTOS | all 45 plies, labels and evals |
 | BlundersaurusRex | all 76 plies, labels and evals; you are Black; first Tricky (!?) example, 24...Qd2 |
+| Juanpablo037 | all 99 plies, labels and evals; first Brilliant (!!) example, 29.Rg8+ |
