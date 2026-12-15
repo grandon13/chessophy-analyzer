@@ -12,16 +12,20 @@ import {classifyMove, setBook, CLASSIFICATION_VERSION} from './lib/classificatio
 import {compareOpening} from './lib/repertoire.mjs';
 import {Chess} from 'chess.js';
 import {NativeWorker} from './lib/native-worker.mjs';
-import {refineRecord, analyzeWithChessDB, attachTablebase, chessdbResult, pieceCount, queue as queueChessDB} from './lib/chessdb.mjs';
+import {refineRecord, analyzeWithChessDB, attachTablebase, chessdbResult, pieceCount, queue as queueChessDB, CHESSDB_POLICY} from './lib/chessdb.mjs';
 import {exactMate} from './lib/lichess-tb.mjs';
 import {packEntry, PACK_FORMAT} from './lib/library.mjs';
 import {inflateRawSync} from 'node:zlib';
+import {mastersBook} from './lib/book.mjs';
 
 // ChessDB scores replace engine scores wherever ChessDB knows the position.
 export async function withChessDB(record) {
-  try { const refined = await refineRecord(record, {repertoire: loadRepertoire(), log: console.log}); await attachTablebase(refined, {log: console.log}); markProvisional(refined); return refined; }
+  try { const refined = await refineRecord(record, {repertoire: loadRepertoire(), log: console.log}); await attachTablebase(refined, {log: console.log}); markProvisional(refined); await attachBook(refined); return refined; }
   catch (error) { console.log('ChessDB skipped: ' + error.message); return record; }
 }
+
+// Opening theory (Book) for both sides, from the masters database; kept as it was if unreachable.
+export async function attachBook(record) { const book = await mastersBook(record).catch(() => null); if (book) record.book = book; return record; }
 
 // Engine mate counts are not exact (a short search finds a mate, not the shortest one). Every engine
 // result with a mate gets the exact count: ChessDB above 7 pieces, the Lichess tablebase at 7 or fewer.
@@ -236,7 +240,7 @@ else if (command === 'tablebase') {
   console.log(`TABLEBASE ${changed} records changed`);
 }
 else if (command === 'refresh') {
-  // Every stored record analyzed again from ChessDB (policy chessdb-first-v4): exact mates, tablebase
+  // Every stored record analyzed again from ChessDB (policy CHESSDB_POLICY): exact mates, tablebase
   // verdicts, no engine scores where ChessDB knows the position. Unknown positions are queued, and asked
   // again after the first pass; what ChessDB still does not know keeps its old result, marked provisional.
   // --only provisional (the daily re-check): only the provisional plies, and only records that have some.
@@ -267,7 +271,8 @@ else if (command === 'refresh') {
   for (const record of records) {
     if (onlyProvisional && !changed.has(record.id)) continue;
     markProvisional(record);
-    record.cloudAnalysis = {...(record.cloudAnalysis || {}), finishedAt: new Date().toISOString(), refreshed: new Date().toISOString(), policy: 'chessdb-first-v4', provisional: record.provisional};
+    if (!record.book) await attachBook(record);
+    record.cloudAnalysis = {...(record.cloudAnalysis || {}), finishedAt: new Date().toISOString(), refreshed: new Date().toISOString(), policy: CHESSDB_POLICY, provisional: record.provisional};
     record.analysisStatus = summary(record).complete ? 'Analyzed' : 'Analysis error';
     fs.writeFileSync(`${out}/${record.id}.json`, JSON.stringify(record));
     const s = summary(record).stats, me = record.playerColor;
