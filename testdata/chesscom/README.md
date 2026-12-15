@@ -19,3 +19,4 @@ chess.com's Retry, not played in the game).
 | BlundersaurusRex | all 76 plies, labels and evals; you are Black; first Tricky (!?) example, 24...Qd2 |
 | Juanpablo037 | all 99 plies, labels and evals; first Brilliant (!!) example, 29.Rg8+ |
 | brilliant-galoubilla | 27 Brilliant (!!) positions from a friend's (GaloUbilla) chess.com Insights page, transcribed from screenshots; before/after FENs and ChessDB evaluations; captured pieces inferred where noted |
+| brilliant-galoubilla-queen | 22 more Brilliant positions from the same page, Queen Sacrifice filter; every possible captured piece evaluated separately |

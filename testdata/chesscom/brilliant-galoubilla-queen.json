@@ -1,0 +1,1213 @@
+{
+ "source": "chess.com Insights 'Brilliant Moves', filter Queen Sacrifice (Rapid), friend's account (GaloUbilla), 6 phone screenshots; 22 positions transcribed from thumbnails and verified by eye (Blantaburi omitted: already in brilliant-galoubilla.json)",
+ "provenance": "Only the position AFTER the move is shown. The square the queen landed on may have held a piece; every legal possibility is given in beforeVariants (captured=null means no capture). afterCp does not depend on it. Scores: ChessDB, cp from the mover's side, 29xxx = mate.",
+ "chessdbQueried": "2026-12-15",
+ "positions": [
+  {
+   "opponent": "leonorberto",
+   "screenshot": "30149",
+   "crop": "b1_36_1082",
+   "boardFlipped": false,
+   "mover": "white",
+   "uci": "d1d6",
+   "fenAfter": "8/1P5k/3Q2pp/2q5/P7/5P2/6PP/1R5K b - - 0 1",
+   "afterCp": 1574,
+   "opponentReply": "c5d6",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qd6",
+     "fenBefore": "8/1P5k/6pp/2q5/P7/5P2/6PP/1R1Q3K w - - 0 1",
+     "bestMove": "d1d7",
+     "bestCp": 29993,
+     "playedCp": 1574,
+     "playedRank": 5,
+     "expectedPointsLossPct": 2.5
+    },
+    {
+     "captured": "p",
+     "move": "Qxd6",
+     "fenBefore": "8/1P5k/3p2pp/2q5/P7/5P2/6PP/1R1Q3K w - - 0 1",
+     "bestMove": "b7b8q",
+     "bestCp": 29989,
+     "playedCp": 1574,
+     "playedRank": 1,
+     "expectedPointsLossPct": 2.5
+    },
+    {
+     "captured": "n",
+     "move": "Qxd6",
+     "fenBefore": "8/1P5k/3n2pp/2q5/P7/5P2/6PP/1R1Q3K w - - 0 1",
+     "bestMove": "b7b8q",
+     "bestCp": 29987,
+     "playedCp": 1574,
+     "playedRank": 4,
+     "expectedPointsLossPct": 2.5
+    },
+    {
+     "captured": "b",
+     "move": "Qxd6",
+     "fenBefore": "8/1P5k/3b2pp/2q5/P7/5P2/6PP/1R1Q3K w - - 0 1",
+     "bestMove": "b7b8q",
+     "bestCp": 29985,
+     "playedCp": 1574,
+     "playedRank": 2,
+     "expectedPointsLossPct": 2.5
+    },
+    {
+     "captured": "r",
+     "move": "Qxd6",
+     "fenBefore": "8/1P5k/3r2pp/2q5/P7/5P2/6PP/1R1Q3K w - - 0 1",
+     "bestMove": "d1b3",
+     "bestCp": 1810,
+     "playedCp": 1574,
+     "playedRank": 1,
+     "expectedPointsLossPct": 0
+    }
+   ]
+  },
+  {
+   "opponent": "augustoadv",
+   "screenshot": "30149",
+   "crop": "b1_612_1082",
+   "boardFlipped": true,
+   "mover": "black",
+   "uci": "e4e1",
+   "fenAfter": "r3r1k1/1p4pp/p4p2/8/2P2Bn1/1P4RN/P5P1/3Rq2K w - - 0 1",
+   "afterCp": 768,
+   "opponentReply": "d1e1",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qe1+",
+     "fenBefore": "r3r1k1/1p4pp/p4p2/8/2P1qBn1/1P4RN/P5P1/3R3K b - - 0 1",
+     "bestMove": "g7g5",
+     "bestCp": 1024,
+     "playedCp": 768,
+     "playedRank": 6,
+     "expectedPointsLossPct": 3.1
+    },
+    {
+     "captured": "N",
+     "move": "Qxe1+",
+     "fenBefore": "r3r1k1/1p4pp/p4p2/8/2P1qBn1/1P4RN/P5P1/3RN2K b - - 0 1",
+     "bestMove": "e4e2",
+     "bestCp": 1044,
+     "playedCp": 768,
+     "playedRank": 5,
+     "expectedPointsLossPct": 3.1
+    },
+    {
+     "captured": "B",
+     "move": "Qxe1+",
+     "fenBefore": "r3r1k1/1p4pp/p4p2/8/2P1qBn1/1P4RN/P5P1/3RB2K b - - 0 1",
+     "bestMove": "e4e2",
+     "bestCp": 1039,
+     "playedCp": 768,
+     "playedRank": 4,
+     "expectedPointsLossPct": 3.1
+    },
+    {
+     "captured": "Q",
+     "move": "Qxe1+",
+     "fenBefore": "r3r1k1/1p4pp/p4p2/8/2P1qBn1/1P4RN/P5P1/3RQ2K b - - 0 1",
+     "bestMove": "e4e1",
+     "bestCp": 768,
+     "playedCp": 768,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    }
+   ]
+  },
+  {
+   "opponent": "omaroffff",
+   "screenshot": "30149",
+   "crop": "b1_36_1842",
+   "boardFlipped": true,
+   "mover": "black",
+   "uci": "e8e3",
+   "fenAfter": "6k1/7p/2p3p1/2P2b2/P4QP1/4qP2/4p1KP/1r6 w - - 0 1",
+   "afterCp": 709,
+   "opponentReply": "f4e3",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qe3",
+     "fenBefore": "4q1k1/7p/2p3p1/2P2b2/P4QP1/5P2/4p1KP/1r6 b - - 0 1",
+     "bestMove": "e2e1q",
+     "bestCp": 29989,
+     "playedCp": 709,
+     "playedRank": 5,
+     "expectedPointsLossPct": 6.8
+    },
+    {
+     "captured": "P",
+     "move": "Qxe3",
+     "fenBefore": "4q1k1/7p/2p3p1/2P2b2/P4QP1/4PP2/4p1KP/1r6 b - - 0 1",
+     "bestMove": "f5d3",
+     "bestCp": 29989,
+     "playedCp": 709,
+     "playedRank": 5,
+     "expectedPointsLossPct": 6.8
+    },
+    {
+     "captured": "N",
+     "move": "Qxe3",
+     "fenBefore": "4q1k1/7p/2p3p1/2P2b2/P4QP1/4NP2/4p1KP/1r6 b - - 0 1",
+     "bestMove": "e2e1q",
+     "bestCp": 29985,
+     "playedCp": 709,
+     "playedRank": 5,
+     "expectedPointsLossPct": 6.8
+    },
+    {
+     "captured": "B",
+     "move": "Qxe3",
+     "fenBefore": "4q1k1/7p/2p3p1/2P2b2/P4QP1/4BP2/4p1KP/1r6 b - - 0 1",
+     "bestMove": "f5d3",
+     "bestCp": 29985,
+     "playedCp": 709,
+     "playedRank": 5,
+     "expectedPointsLossPct": 6.8
+    },
+    {
+     "captured": "R",
+     "move": "Qxe3",
+     "fenBefore": "4q1k1/7p/2p3p1/2P2b2/P4QP1/4RP2/4p1KP/1r6 b - - 0 1",
+     "bestMove": "e2e1q",
+     "bestCp": 735,
+     "playedCp": 709,
+     "playedRank": 1,
+     "expectedPointsLossPct": 0.6
+    }
+   ]
+  },
+  {
+   "opponent": "pippocalabro1",
+   "screenshot": "30148",
+   "crop": "b2_36_853",
+   "boardFlipped": false,
+   "mover": "white",
+   "uci": "h7g6",
+   "fenAfter": "8/8/p1kq2Q1/1p1p1p2/4p1N1/P1P1P2P/1P3K1P/8 b - - 0 1",
+   "afterCp": 741,
+   "opponentReply": "f5g4",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qg6",
+     "fenBefore": "8/7Q/p1kq4/1p1p1p2/4p1N1/P1P1P2P/1P3K1P/8 w - - 0 1",
+     "bestMove": "h7f5",
+     "bestCp": 833,
+     "playedCp": 741,
+     "playedRank": 1,
+     "expectedPointsLossPct": 1.7
+    },
+    {
+     "captured": "p",
+     "move": "Qxg6",
+     "fenBefore": "8/7Q/p1kq2p1/1p1p1p2/4p1N1/P1P1P2P/1P3K1P/8 w - - 0 1",
+     "bestMove": "h7g6",
+     "bestCp": 741,
+     "playedCp": 741,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "n",
+     "move": "Qxg6",
+     "fenBefore": "8/7Q/p1kq2n1/1p1p1p2/4p1N1/P1P1P2P/1P3K1P/8 w - - 0 1",
+     "bestMove": "h7g6",
+     "bestCp": 741,
+     "playedCp": 741,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "b",
+     "move": "Qxg6",
+     "fenBefore": "8/7Q/p1kq2b1/1p1p1p2/4p1N1/P1P1P2P/1P3K1P/8 w - - 0 1",
+     "bestMove": "h7g6",
+     "bestCp": 741,
+     "playedCp": 741,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "r",
+     "move": "Qxg6",
+     "fenBefore": "8/7Q/p1kq2r1/1p1p1p2/4p1N1/P1P1P2P/1P3K1P/8 w - - 0 1",
+     "bestMove": "h7g6",
+     "bestCp": 741,
+     "playedCp": 741,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    }
+   ]
+  },
+  {
+   "opponent": "nbr502",
+   "screenshot": "30148",
+   "crop": "b2_612_853",
+   "boardFlipped": false,
+   "mover": "white",
+   "uci": "d7c8",
+   "fenAfter": "rkQ5/ppp1R1p1/7p/8/8/2q5/P5PP/3R3K b - - 0 1",
+   "afterCp": 29998,
+   "opponentReply": "b8c8",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qc8+",
+     "fenBefore": "rk6/pppQR1p1/7p/8/8/2q5/P5PP/3R3K w - - 0 1",
+     "bestMove": "d7d8",
+     "bestCp": 29999,
+     "playedCp": 29997,
+     "playedRank": 3,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "n",
+     "move": "Qxc8+",
+     "fenBefore": "rkn5/pppQR1p1/7p/8/8/2q5/P5PP/3R3K w - - 0 1",
+     "bestMove": "d7c8",
+     "bestCp": 29997,
+     "playedCp": 29997,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "b",
+     "move": "Qxc8+",
+     "fenBefore": "rkb5/pppQR1p1/7p/8/8/2q5/P5PP/3R3K w - - 0 1",
+     "bestMove": "d7c8",
+     "bestCp": 29997,
+     "playedCp": 29997,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "r",
+     "move": "Qxc8+",
+     "fenBefore": "rkr5/pppQR1p1/7p/8/8/2q5/P5PP/3R3K w - - 0 1",
+     "bestMove": "d7c8",
+     "bestCp": 29997,
+     "playedCp": 29997,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    }
+   ]
+  },
+  {
+   "opponent": "folklore2",
+   "screenshot": "30148",
+   "crop": "b2_36_1613",
+   "boardFlipped": false,
+   "mover": "white",
+   "uci": "e2e8",
+   "fenAfter": "4Q2k/p1n3bp/3R1pp1/q1p5/8/8/PP3PPP/4R1K1 b - - 0 1",
+   "afterCp": 223,
+   "opponentReply": "c7e8",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qe8+",
+     "fenBefore": "7k/p1n3bp/3R1pp1/q1p5/8/8/PP2QPPP/4R1K1 w - - 0 1",
+     "bestMove": "d6d8",
+     "bestCp": 29981,
+     "playedCp": 223,
+     "playedRank": 5,
+     "expectedPointsLossPct": 30.6
+    },
+    {
+     "captured": "n",
+     "move": "Qxe8+",
+     "fenBefore": "4n2k/p1n3bp/3R1pp1/q1p5/8/8/PP2QPPP/4R1K1 w - - 0 1",
+     "bestMove": "d6d8",
+     "bestCp": 658,
+     "playedCp": 223,
+     "playedRank": 5,
+     "expectedPointsLossPct": 22.4
+    },
+    {
+     "captured": "b",
+     "move": "Qxe8+",
+     "fenBefore": "4b2k/p1n3bp/3R1pp1/q1p5/8/8/PP2QPPP/4R1K1 w - - 0 1",
+     "bestMove": "d6a6",
+     "bestCp": 726,
+     "playedCp": 223,
+     "playedRank": 5,
+     "expectedPointsLossPct": 24.1
+    },
+    {
+     "captured": "r",
+     "move": "Qxe8+",
+     "fenBefore": "4r2k/p1n3bp/3R1pp1/q1p5/8/8/PP2QPPP/4R1K1 w - - 0 1",
+     "bestMove": "e2e8",
+     "bestCp": 223,
+     "playedCp": 223,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    }
+   ]
+  },
+  {
+   "opponent": "fifiradwan",
+   "screenshot": "30148",
+   "crop": "b2_612_1613",
+   "boardFlipped": false,
+   "mover": "white",
+   "uci": "f6f8",
+   "fenAfter": "rk3Q2/ppp5/3b3p/2q5/8/2N4P/PPP3P1/3RR2K b - - 0 1",
+   "afterCp": 29998,
+   "opponentReply": "d6f8",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qf8+",
+     "fenBefore": "rk6/ppp5/3b1Q1p/2q5/8/2N4P/PPP3P1/3RR2K w - - 0 1",
+     "bestMove": "e1e8",
+     "bestCp": 29999,
+     "playedCp": 29997,
+     "playedRank": 2,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "n",
+     "move": "Qxf8+",
+     "fenBefore": "rk3n2/ppp5/3b1Q1p/2q5/8/2N4P/PPP3P1/3RR2K w - - 0 1",
+     "bestMove": "e1e8",
+     "bestCp": 29999,
+     "playedCp": 29997,
+     "playedRank": 2,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "b",
+     "move": "Qxf8+",
+     "fenBefore": "rk3b2/ppp5/3b1Q1p/2q5/8/2N4P/PPP3P1/3RR2K w - - 0 1",
+     "bestMove": "e1e8",
+     "bestCp": 29999,
+     "playedCp": 29997,
+     "playedRank": 2,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "r",
+     "move": "Qxf8+",
+     "fenBefore": "rk3r2/ppp5/3b1Q1p/2q5/8/2N4P/PPP3P1/3RR2K w - - 0 1",
+     "bestMove": "f6f8",
+     "bestCp": 29997,
+     "playedCp": 29997,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    }
+   ]
+  },
+  {
+   "opponent": "Adel123456789",
+   "screenshot": "30147",
+   "crop": "b3_36_734",
+   "boardFlipped": true,
+   "mover": "black",
+   "uci": "c7c1",
+   "fenAfter": "2r5/p2pkN1B/bp3n2/6Q1/8/4P3/PP1N1PP1/R1q1K2R w KQ - 0 1",
+   "afterCp": 29998,
+   "opponentReply": "a1c1",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qc1+",
+     "fenBefore": "2r5/p1qpkN1B/bp3n2/6Q1/8/4P3/PP1N1PP1/R3K2R b KQ - 0 1",
+     "bestMove": "c7c1",
+     "bestCp": 29997,
+     "playedCp": 29997,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "B",
+     "move": "Qxc1+",
+     "fenBefore": "2r5/p1qpkN1B/bp3n2/6Q1/8/4P3/PP1N1PP1/R1B1K2R b KQ - 0 1",
+     "bestMove": "c7c1",
+     "bestCp": 29997,
+     "playedCp": 29997,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    }
+   ]
+  },
+  {
+   "opponent": "PrincePpp",
+   "screenshot": "30147",
+   "crop": "b3_612_734",
+   "boardFlipped": false,
+   "mover": "white",
+   "uci": "h5h4",
+   "fenAfter": "3q2k1/1P4pp/Pnbp4/8/3p3Q/3P4/2P2PPP/R3R1K1 b - - 0 1",
+   "afterCp": 1540,
+   "opponentReply": "g7g5",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qh4",
+     "fenBefore": "3q2k1/1P4pp/Pnbp4/7Q/3p4/3P4/2P2PPP/R3R1K1 w - - 0 1",
+     "bestMove": "a6a7",
+     "bestCp": 29983,
+     "playedCp": 1540,
+     "playedRank": 2,
+     "expectedPointsLossPct": 2.5
+    },
+    {
+     "captured": "p",
+     "move": "Qxh4",
+     "fenBefore": "3q2k1/1P4pp/Pnbp4/7Q/3p3p/3P4/2P2PPP/R3R1K1 w - - 0 1",
+     "bestMove": "a6a7",
+     "bestCp": 2799,
+     "playedCp": 1540,
+     "playedRank": 2,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "n",
+     "move": "Qxh4",
+     "fenBefore": "3q2k1/1P4pp/Pnbp4/7Q/3p3n/3P4/2P2PPP/R3R1K1 w - - 0 1",
+     "bestMove": "a6a7",
+     "bestCp": 1854,
+     "playedCp": 1540,
+     "playedRank": 1,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "b",
+     "move": "Qxh4",
+     "fenBefore": "3q2k1/1P4pp/Pnbp4/7Q/3p3b/3P4/2P2PPP/R3R1K1 w - - 0 1",
+     "bestMove": "h5h4",
+     "bestCp": 1540,
+     "playedCp": 1540,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "r",
+     "move": "Qxh4",
+     "fenBefore": "3q2k1/1P4pp/Pnbp4/7Q/3p3r/3P4/2P2PPP/R3R1K1 w - - 0 1",
+     "bestMove": "h5h4",
+     "bestCp": 1540,
+     "playedCp": 1540,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    }
+   ]
+  },
+  {
+   "opponent": "Jacquelinita",
+   "screenshot": "30147",
+   "crop": "b3_36_1494",
+   "boardFlipped": false,
+   "mover": "white",
+   "uci": "f7f8",
+   "fenAfter": "r4Q1k/p5pp/2p5/3q4/1PNn4/P5PP/R4R1K/4r3 b - - 0 1",
+   "afterCp": -1,
+   "opponentReply": "a8f8",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qf8+",
+     "fenBefore": "r6k/p4Qpp/2p5/3q4/1PNn4/P5PP/R4R1K/4r3 w - - 0 1",
+     "bestMove": "f7d5",
+     "bestCp": 17,
+     "playedCp": 0,
+     "playedRank": 1,
+     "expectedPointsLossPct": 1.6
+    },
+    {
+     "captured": "n",
+     "move": "Qxf8+",
+     "fenBefore": "r4n1k/p4Qpp/2p5/3q4/1PNn4/P5PP/R4R1K/4r3 w - - 0 1",
+     "bestMove": "f7f8",
+     "bestCp": 0,
+     "playedCp": 0,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "b",
+     "move": "Qxf8+",
+     "fenBefore": "r4b1k/p4Qpp/2p5/3q4/1PNn4/P5PP/R4R1K/4r3 w - - 0 1",
+     "bestMove": "f7f8",
+     "bestCp": 0,
+     "playedCp": 0,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    }
+   ]
+  },
+  {
+   "opponent": "tulitay",
+   "screenshot": "30147",
+   "crop": "b3_612_1494",
+   "boardFlipped": false,
+   "mover": "white",
+   "uci": "d5e6",
+   "fenAfter": "3r2k1/pp4pp/4Qr2/4N3/8/2P3P1/1q3P1P/3R1RK1 b - - 0 1",
+   "afterCp": 29996,
+   "opponentReply": "f6e6",
+   "beforeVariants": [
+    {
+     "captured": "p",
+     "move": "Qxe6+",
+     "fenBefore": "3r2k1/pp4pp/4pr2/3QN3/8/2P3P1/1q3P1P/3R1RK1 w - - 0 1",
+     "bestMove": "d5e6",
+     "bestCp": 29995,
+     "playedCp": 29995,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "n",
+     "move": "Qxe6+",
+     "fenBefore": "3r2k1/pp4pp/4nr2/3QN3/8/2P3P1/1q3P1P/3R1RK1 w - - 0 1",
+     "bestMove": "d5e6",
+     "bestCp": 29995,
+     "playedCp": 29995,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "b",
+     "move": "Qxe6+",
+     "fenBefore": "3r2k1/pp4pp/4br2/3QN3/8/2P3P1/1q3P1P/3R1RK1 w - - 0 1",
+     "bestMove": "d5e6",
+     "bestCp": 29995,
+     "playedCp": 29995,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    }
+   ]
+  },
+  {
+   "opponent": "gcurriinahurii",
+   "screenshot": "30144",
+   "crop": "b4_612_672",
+   "boardFlipped": false,
+   "mover": "white",
+   "uci": "g1c1",
+   "fenAfter": "6k1/pp3ppp/2b1p3/8/4Q3/1P2K3/P5P1/2R5 b - - 0 1",
+   "afterCp": 1065,
+   "opponentReply": "h7h5",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Rc1",
+     "fenBefore": "6k1/pp3ppp/2b1p3/8/4Q3/1P2K3/P5P1/6R1 w - - 0 1",
+     "bestMove": "g1d1",
+     "bestCp": 1085,
+     "playedCp": 1065,
+     "playedRank": 1,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "n",
+     "move": "Rxc1",
+     "fenBefore": "6k1/pp3ppp/2b1p3/8/4Q3/1P2K3/P5P1/2n3R1 w - - 0 1",
+     "bestMove": "g1c1",
+     "bestCp": 1065,
+     "playedCp": 1065,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "b",
+     "move": "Rxc1",
+     "fenBefore": "6k1/pp3ppp/2b1p3/8/4Q3/1P2K3/P5P1/2b3R1 w - - 0 1",
+     "bestMove": "g1c1",
+     "bestCp": 1065,
+     "playedCp": 1065,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "r",
+     "move": "Rxc1",
+     "fenBefore": "6k1/pp3ppp/2b1p3/8/4Q3/1P2K3/P5P1/2r3R1 w - - 0 1",
+     "bestMove": "g1c1",
+     "bestCp": 1065,
+     "playedCp": 1065,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "q",
+     "move": "Rxc1",
+     "fenBefore": "6k1/pp3ppp/2b1p3/8/4Q3/1P2K3/P5P1/2q3R1 w - - 0 1",
+     "bestMove": "g1c1",
+     "bestCp": 1065,
+     "playedCp": 1065,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    }
+   ]
+  },
+  {
+   "opponent": "Dirk08",
+   "screenshot": "30144",
+   "crop": "b4_36_1432",
+   "boardFlipped": false,
+   "mover": "white",
+   "uci": "a7c7",
+   "fenAfter": "3q3k/2Q3pp/1pnp4/4p3/4N3/2P3P1/P6P/5RK1 b - - 0 1",
+   "afterCp": 1064,
+   "opponentReply": "h7h6",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qc7",
+     "fenBefore": "3q3k/Q5pp/1pnp4/4p3/4N3/2P3P1/P6P/5RK1 w - - 0 1",
+     "bestMove": "a7c7",
+     "bestCp": 1064,
+     "playedCp": 1064,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "p",
+     "move": "Qxc7",
+     "fenBefore": "3q3k/Q1p3pp/1pnp4/4p3/4N3/2P3P1/P6P/5RK1 w - - 0 1",
+     "bestMove": "a7c7",
+     "bestCp": 1064,
+     "playedCp": 1064,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "n",
+     "move": "Qxc7",
+     "fenBefore": "3q3k/Q1n3pp/1pnp4/4p3/4N3/2P3P1/P6P/5RK1 w - - 0 1",
+     "bestMove": "a7c7",
+     "bestCp": 1064,
+     "playedCp": 1064,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "b",
+     "move": "Qxc7",
+     "fenBefore": "3q3k/Q1b3pp/1pnp4/4p3/4N3/2P3P1/P6P/5RK1 w - - 0 1",
+     "bestMove": "a7c7",
+     "bestCp": 1064,
+     "playedCp": 1064,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "r",
+     "move": "Qxc7",
+     "fenBefore": "3q3k/Q1r3pp/1pnp4/4p3/4N3/2P3P1/P6P/5RK1 w - - 0 1",
+     "bestMove": "a7c7",
+     "bestCp": 1064,
+     "playedCp": 1064,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    }
+   ]
+  },
+  {
+   "opponent": "lvc0",
+   "screenshot": "30144",
+   "crop": "b4_612_1432",
+   "boardFlipped": true,
+   "mover": "black",
+   "uci": "c8c1",
+   "fenAfter": "6k1/pp3ppp/4p3/4P3/1P3n2/P6P/5PP1/2qQ2K1 w - - 0 1",
+   "afterCp": 660,
+   "opponentReply": "d1c1",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qc1",
+     "fenBefore": "2q3k1/pp3ppp/4p3/4P3/1P3n2/P6P/5PP1/3Q2K1 b - - 0 1",
+     "bestMove": "f4g6",
+     "bestCp": 681,
+     "playedCp": 660,
+     "playedRank": 3,
+     "expectedPointsLossPct": 0.6
+    },
+    {
+     "captured": "N",
+     "move": "Qxc1",
+     "fenBefore": "2q3k1/pp3ppp/4p3/4P3/1P3n2/P6P/5PP1/2NQ2K1 b - - 0 1",
+     "bestMove": "c8c1",
+     "bestCp": 660,
+     "playedCp": 660,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "B",
+     "move": "Qxc1",
+     "fenBefore": "2q3k1/pp3ppp/4p3/4P3/1P3n2/P6P/5PP1/2BQ2K1 b - - 0 1",
+     "bestMove": "c8c1",
+     "bestCp": 660,
+     "playedCp": 660,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "R",
+     "move": "Qxc1",
+     "fenBefore": "2q3k1/pp3ppp/4p3/4P3/1P3n2/P6P/5PP1/2RQ2K1 b - - 0 1",
+     "bestMove": "c8c1",
+     "bestCp": 660,
+     "playedCp": 660,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    }
+   ]
+  },
+  {
+   "opponent": "fareski",
+   "screenshot": "30145",
+   "crop": "b5_36_815",
+   "boardFlipped": true,
+   "mover": "black",
+   "uci": "c7e5",
+   "fenAfter": "r4rk1/p4ppp/1p2p3/2npq1P1/1P1Q1n1P/2P2P2/P2N4/R3K1R1 w Q - 0 1",
+   "afterCp": 810,
+   "opponentReply": "d4e5",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qe5+",
+     "fenBefore": "r4rk1/p1q2ppp/1p2p3/2np2P1/1P1Q1n1P/2P2P2/P2N4/R3K1R1 b Q - 0 1",
+     "bestMove": "c5d3",
+     "bestCp": 1018,
+     "playedCp": 810,
+     "playedRank": 5,
+     "expectedPointsLossPct": 2.4
+    },
+    {
+     "captured": "P",
+     "move": "Qxe5+",
+     "fenBefore": "r4rk1/p1q2ppp/1p2p3/2npP1P1/1P1Q1n1P/2P2P2/P2N4/R3K1R1 b Q - 0 1",
+     "bestMove": "c5d3",
+     "bestCp": 859,
+     "playedCp": 810,
+     "playedRank": 1,
+     "expectedPointsLossPct": 0.8
+    },
+    {
+     "captured": "N",
+     "move": "Qxe5+",
+     "fenBefore": "r4rk1/p1q2ppp/1p2p3/2npN1P1/1P1Q1n1P/2P2P2/P2N4/R3K1R1 b Q - 0 1",
+     "bestMove": "c7e5",
+     "bestCp": 810,
+     "playedCp": 810,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "B",
+     "move": "Qxe5+",
+     "fenBefore": "r4rk1/p1q2ppp/1p2p3/2npB1P1/1P1Q1n1P/2P2P2/P2N4/R3K1R1 b Q - 0 1",
+     "bestMove": "c5d3",
+     "bestCp": 834,
+     "playedCp": 810,
+     "playedRank": 1,
+     "expectedPointsLossPct": 0.4
+    }
+   ]
+  },
+  {
+   "opponent": "VAHIDIN_VAHA",
+   "screenshot": "30145",
+   "crop": "b5_612_815",
+   "boardFlipped": true,
+   "mover": "black",
+   "uci": "f4e4",
+   "fenAfter": "1r3rk1/p4pp1/b6p/1pp5/2Pnq3/1PQP4/P4PBP/3R2K1 w - - 0 1",
+   "afterCp": 911,
+   "opponentReply": "d3e4",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qe4",
+     "fenBefore": "1r3rk1/p4pp1/b6p/1pp5/2Pn1q2/1PQP4/P4PBP/3R2K1 b - - 0 1",
+     "bestMove": "a6b7",
+     "bestCp": 2002,
+     "playedCp": 911,
+     "playedRank": 5,
+     "expectedPointsLossPct": 0.9
+    },
+    {
+     "captured": "P",
+     "move": "Qxe4",
+     "fenBefore": "1r3rk1/p4pp1/b6p/1pp5/2PnPq2/1PQP4/P4PBP/3R2K1 b - - 0 1",
+     "bestMove": "d4e2",
+     "bestCp": 1575,
+     "playedCp": 911,
+     "playedRank": 5,
+     "expectedPointsLossPct": 0.9
+    },
+    {
+     "captured": "N",
+     "move": "Qxe4",
+     "fenBefore": "1r3rk1/p4pp1/b6p/1pp5/2PnNq2/1PQP4/P4PBP/3R2K1 b - - 0 1",
+     "bestMove": "d4e2",
+     "bestCp": 1058,
+     "playedCp": 911,
+     "playedRank": 3,
+     "expectedPointsLossPct": 0.9
+    },
+    {
+     "captured": "B",
+     "move": "Qxe4",
+     "fenBefore": "1r3rk1/p4pp1/b6p/1pp5/2PnBq2/1PQP4/P4PBP/3R2K1 b - - 0 1",
+     "bestMove": "d4e2",
+     "bestCp": 1321,
+     "playedCp": 911,
+     "playedRank": 1,
+     "expectedPointsLossPct": 0.9
+    },
+    {
+     "captured": "R",
+     "move": "Qxe4",
+     "fenBefore": "1r3rk1/p4pp1/b6p/1pp5/2PnRq2/1PQP4/P4PBP/3R2K1 b - - 0 1",
+     "bestMove": "f4e4",
+     "bestCp": 911,
+     "playedCp": 911,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    }
+   ]
+  },
+  {
+   "opponent": "aderuswan",
+   "screenshot": "30145",
+   "crop": "b5_36_1576",
+   "boardFlipped": true,
+   "mover": "black",
+   "uci": "d3c1",
+   "fenAfter": "r1b3k1/pp4p1/4p2p/8/8/2q3Q1/P5PP/1Rn3KR w - - 0 1",
+   "afterCp": 651,
+   "opponentReply": "g3c3",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Nc1",
+     "fenBefore": "r1b3k1/pp4p1/4p2p/8/8/2qn2Q1/P5PP/1R4KR b - - 0 1",
+     "bestMove": "c3d4",
+     "bestCp": 1498,
+     "playedCp": 651,
+     "playedRank": 5,
+     "expectedPointsLossPct": 5.9
+    },
+    {
+     "captured": "N",
+     "move": "Nxc1",
+     "fenBefore": "r1b3k1/pp4p1/4p2p/8/8/2qn2Q1/P5PP/1RN3KR b - - 0 1",
+     "bestMove": "c3c5",
+     "bestCp": 857,
+     "playedCp": 651,
+     "playedRank": 2,
+     "expectedPointsLossPct": 4.3
+    },
+    {
+     "captured": "B",
+     "move": "Nxc1",
+     "fenBefore": "r1b3k1/pp4p1/4p2p/8/8/2qn2Q1/P5PP/1RB3KR b - - 0 1",
+     "bestMove": "c3c2",
+     "bestCp": 777,
+     "playedCp": 651,
+     "playedRank": 1,
+     "expectedPointsLossPct": 2.9
+    }
+   ]
+  },
+  {
+   "opponent": "stagelab",
+   "screenshot": "30145",
+   "crop": "b5_612_1576",
+   "boardFlipped": true,
+   "mover": "black",
+   "uci": "b3b2",
+   "fenAfter": "1r4k1/6p1/5p1p/3p4/2pP4/p1P4P/Rq1Q1PP1/5K2 w - - 0 1",
+   "afterCp": 785,
+   "opponentReply": "a2b2",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qb2",
+     "fenBefore": "1r4k1/6p1/5p1p/3p4/2pP4/pqP4P/R2Q1PP1/5K2 b - - 0 1",
+     "bestMove": "b3b1",
+     "bestCp": 1232,
+     "playedCp": 785,
+     "playedRank": 4,
+     "expectedPointsLossPct": 2.8
+    },
+    {
+     "captured": "P",
+     "move": "Qxb2",
+     "fenBefore": "1r4k1/6p1/5p1p/3p4/2pP4/pqP4P/RP1Q1PP1/5K2 b - - 0 1",
+     "bestMove": "b3a2",
+     "bestCp": 1304,
+     "playedCp": 785,
+     "playedRank": 1,
+     "expectedPointsLossPct": 2.8
+    },
+    {
+     "captured": "N",
+     "move": "Qxb2",
+     "fenBefore": "1r4k1/6p1/5p1p/3p4/2pP4/pqP4P/RN1Q1PP1/5K2 b - - 0 1",
+     "bestMove": "b3a2",
+     "bestCp": 1325,
+     "playedCp": 785,
+     "playedRank": 2,
+     "expectedPointsLossPct": 2.8
+    },
+    {
+     "captured": "B",
+     "move": "Qxb2",
+     "fenBefore": "1r4k1/6p1/5p1p/3p4/2pP4/pqP4P/RB1Q1PP1/5K2 b - - 0 1",
+     "bestMove": "b3a2",
+     "bestCp": 1210,
+     "playedCp": 785,
+     "playedRank": 2,
+     "expectedPointsLossPct": 2.8
+    },
+    {
+     "captured": "R",
+     "move": "Qxb2",
+     "fenBefore": "1r4k1/6p1/5p1p/3p4/2pP4/pqP4P/RR1Q1PP1/5K2 b - - 0 1",
+     "bestMove": "a3b2",
+     "bestCp": 871,
+     "playedCp": 785,
+     "playedRank": 1,
+     "expectedPointsLossPct": 1.4
+    }
+   ]
+  },
+  {
+   "opponent": "Kenzhebek57",
+   "screenshot": "30146",
+   "crop": "b6_36_940",
+   "boardFlipped": true,
+   "mover": "black",
+   "uci": "a1f1",
+   "fenAfter": "8/pp5p/5R2/2p5/P2p3P/3r2k1/3B2P1/5qK1 w - - 0 1",
+   "afterCp": 659,
+   "opponentReply": "g1f1",
+   "beforeVariants": [
+    {
+     "captured": "N",
+     "move": "Qxf1+",
+     "fenBefore": "8/pp5p/5R2/2p5/P2p3P/3r2k1/3B2P1/q4NK1 b - - 0 1",
+     "bestMove": "g3h4",
+     "bestCp": 750,
+     "playedCp": 659,
+     "playedRank": 2,
+     "expectedPointsLossPct": 2.2
+    },
+    {
+     "captured": "B",
+     "move": "Qxf1+",
+     "fenBefore": "8/pp5p/5R2/2p5/P2p3P/3r2k1/3B2P1/q4BK1 b - - 0 1",
+     "bestMove": "d3d2",
+     "bestCp": 1071,
+     "playedCp": 659,
+     "playedRank": 3,
+     "expectedPointsLossPct": 5.7
+    },
+    {
+     "captured": "R",
+     "move": "Qxf1+",
+     "fenBefore": "8/pp5p/5R2/2p5/P2p3P/3r2k1/3B2P1/q4RK1 b - - 0 1",
+     "bestMove": "a1f1",
+     "bestCp": 659,
+     "playedCp": 659,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "Q",
+     "move": "Qxf1+",
+     "fenBefore": "8/pp5p/5R2/2p5/P2p3P/3r2k1/3B2P1/q4QK1 b - - 0 1",
+     "bestMove": "a1f1",
+     "bestCp": 659,
+     "playedCp": 659,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    }
+   ]
+  },
+  {
+   "opponent": "orozobaev",
+   "screenshot": "30146",
+   "crop": "b6_612_940",
+   "boardFlipped": true,
+   "mover": "black",
+   "uci": "f5e4",
+   "fenAfter": "3r1rk1/1B3pp1/p7/7p/2b1q1n1/8/5PPP/R1Q3RK w - - 0 1",
+   "afterCp": 877,
+   "opponentReply": "g1f1",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qe4",
+     "fenBefore": "3r1rk1/1B3pp1/p7/5q1p/2b3n1/8/5PPP/R1Q3RK b - - 0 1",
+     "bestMove": "g4f2",
+     "bestCp": 29999,
+     "playedCp": 877,
+     "playedRank": 4,
+     "expectedPointsLossPct": 3.8
+    },
+    {
+     "captured": "P",
+     "move": "Qxe4",
+     "fenBefore": "3r1rk1/1B3pp1/p7/5q1p/2b1P1n1/8/5PPP/R1Q3RK b - - 0 1",
+     "bestMove": "g4f2",
+     "bestCp": 29999,
+     "playedCp": 877,
+     "playedRank": 3,
+     "expectedPointsLossPct": 3.8
+    },
+    {
+     "captured": "N",
+     "move": "Qxe4",
+     "fenBefore": "3r1rk1/1B3pp1/p7/5q1p/2b1N1n1/8/5PPP/R1Q3RK b - - 0 1",
+     "bestMove": "f5e4",
+     "bestCp": 877,
+     "playedCp": 877,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "B",
+     "move": "Qxe4",
+     "fenBefore": "3r1rk1/1B3pp1/p7/5q1p/2b1B1n1/8/5PPP/R1Q3RK b - - 0 1",
+     "bestMove": "g4f2",
+     "bestCp": 29999,
+     "playedCp": 877,
+     "playedRank": 1,
+     "expectedPointsLossPct": 3.8
+    }
+   ]
+  },
+  {
+   "opponent": "Luuuudolu",
+   "screenshot": "30146",
+   "crop": "b6_36_1700",
+   "boardFlipped": true,
+   "mover": "black",
+   "uci": "g2e4",
+   "fenAfter": "r5k1/p5pp/1p2p3/5r1P/4q3/1Q6/PPP5/1K2R3 w - - 0 1",
+   "afterCp": 847,
+   "opponentReply": "b3g3",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qe4",
+     "fenBefore": "r5k1/p5pp/1p2p3/5r1P/8/1Q6/PPP3q1/1K2R3 b - - 0 1",
+     "bestMove": "g2e2",
+     "bestCp": 991,
+     "playedCp": 847,
+     "playedRank": 3,
+     "expectedPointsLossPct": 1.7
+    },
+    {
+     "captured": "P",
+     "move": "Qxe4",
+     "fenBefore": "r5k1/p5pp/1p2p3/5r1P/4P3/1Q6/PPP3q1/1K2R3 b - - 0 1",
+     "bestMove": "f5f1",
+     "bestCp": 1015,
+     "playedCp": 847,
+     "playedRank": 1,
+     "expectedPointsLossPct": 1.8
+    },
+    {
+     "captured": "N",
+     "move": "Qxe4",
+     "fenBefore": "r5k1/p5pp/1p2p3/5r1P/4N3/1Q6/PPP3q1/1K2R3 b - - 0 1",
+     "bestMove": "g2e4",
+     "bestCp": 847,
+     "playedCp": 847,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "B",
+     "move": "Qxe4",
+     "fenBefore": "r5k1/p5pp/1p2p3/5r1P/4B3/1Q6/PPP3q1/1K2R3 b - - 0 1",
+     "bestMove": "g2e4",
+     "bestCp": 847,
+     "playedCp": 847,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "R",
+     "move": "Qxe4",
+     "fenBefore": "r5k1/p5pp/1p2p3/5r1P/4R3/1Q6/PPP3q1/1K2R3 b - - 0 1",
+     "bestMove": "g2e4",
+     "bestCp": 847,
+     "playedCp": 847,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    }
+   ]
+  },
+  {
+   "opponent": "glipiou",
+   "screenshot": "30146",
+   "crop": "b6_612_1700",
+   "boardFlipped": false,
+   "mover": "white",
+   "uci": "e3e8",
+   "fenAfter": "3rQ1k1/pp3ppp/8/8/2q5/2n5/P1P3PP/4R2K b - - 0 1",
+   "afterCp": 29998,
+   "opponentReply": "d8e8",
+   "beforeVariants": [
+    {
+     "captured": null,
+     "move": "Qe8+",
+     "fenBefore": "3r2k1/pp3ppp/8/8/2q5/2n1Q3/P1P3PP/4R2K w - - 0 1",
+     "bestMove": "e3e8",
+     "bestCp": 29997,
+     "playedCp": 29997,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "n",
+     "move": "Qxe8+",
+     "fenBefore": "3rn1k1/pp3ppp/8/8/2q5/2n1Q3/P1P3PP/4R2K w - - 0 1",
+     "bestMove": "e3e8",
+     "bestCp": 29997,
+     "playedCp": 29997,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "b",
+     "move": "Qxe8+",
+     "fenBefore": "3rb1k1/pp3ppp/8/8/2q5/2n1Q3/P1P3PP/4R2K w - - 0 1",
+     "bestMove": "e3e8",
+     "bestCp": 29997,
+     "playedCp": 29997,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    },
+    {
+     "captured": "r",
+     "move": "Qxe8+",
+     "fenBefore": "3rr1k1/pp3ppp/8/8/2q5/2n1Q3/P1P3PP/4R2K w - - 0 1",
+     "bestMove": "e3e8",
+     "bestCp": 29997,
+     "playedCp": 29997,
+     "playedRank": 0,
+     "expectedPointsLossPct": 0
+    }
+   ]
+  }
+ ]
+}
