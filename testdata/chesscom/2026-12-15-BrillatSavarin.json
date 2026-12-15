@@ -138,7 +138,9 @@
    "ply": 14,
    "move": "7...e6",
    "label": "Inaccuracy",
-   "eval": "+0.65"
+   "eval": "+0.65",
+   "ccBest": "Nxe4",
+   "ccReply": "e5"
   },
   {
    "ply": 15,
@@ -150,13 +152,15 @@
    "ply": 16,
    "move": "8...Bb7",
    "label": "Inaccuracy",
-   "eval": "+0.92"
+   "eval": "+0.92",
+   "ccBest": "Nxe4"
   },
   {
    "ply": 17,
    "move": "9.Bg5",
    "label": "Inaccuracy",
-   "eval": "+0.47"
+   "eval": "+0.47",
+   "ccBest": "e5"
   },
   {
    "ply": 18,
@@ -186,13 +190,15 @@
    "ply": 22,
    "move": "11...Qxe7",
    "label": "Inaccuracy",
-   "eval": "+1.01"
+   "eval": "+1.01",
+   "ccBest": "Nxe7"
   },
   {
    "ply": 23,
    "move": "12.O-O",
    "label": "Inaccuracy",
-   "eval": "+0.48"
+   "eval": "+0.48",
+   "ccBest": "Nbd2"
   },
   {
    "ply": 24,
@@ -210,7 +216,8 @@
    "ply": 26,
    "move": "13...c5",
    "label": "Inaccuracy",
-   "eval": "+1.28"
+   "eval": "+1.28",
+   "ccBest": "O-O"
   },
   {
    "ply": 27,
@@ -240,19 +247,22 @@
    "ply": 31,
    "move": "16.Qd2",
    "label": "Mistake",
-   "eval": "-0.14"
+   "eval": "-0.14",
+   "ccBest": "dxc5"
   },
   {
    "ply": 32,
    "move": "16...a5",
    "label": "Miss",
-   "eval": "+1.74"
+   "eval": "+1.74",
+   "ccBest": "cxd4"
   },
   {
    "ply": 33,
    "move": "17.Rfc1",
    "label": "Miss",
-   "eval": "+0.80"
+   "eval": "+0.80",
+   "ccBest": "dxc5"
   },
   {
    "ply": 34,
@@ -264,25 +274,29 @@
    "ply": 35,
    "move": "18.dxc5",
    "label": "Mistake",
-   "eval": "+0.13"
+   "eval": "+0.13",
+   "ccBest": "Be2"
   },
   {
    "ply": 36,
    "move": "18...Nxc5",
    "label": "Miss",
-   "eval": "+1.29"
+   "eval": "+1.29",
+   "ccBest": "Nxc4"
   },
   {
    "ply": 37,
    "move": "19.Bxe6",
    "label": "Miss",
-   "eval": "-0.91"
+   "eval": "-0.91",
+   "ccBest": "Nd4"
   },
   {
    "ply": 38,
    "move": "19...Nb3",
    "label": "Blunder",
-   "eval": "+8.47"
+   "eval": "+8.47",
+   "ccBest": "Qxe6"
   },
   {
    "ply": 39,
@@ -312,19 +326,22 @@
    "ply": 43,
    "move": "22.Bc2",
    "label": "Inaccuracy",
-   "eval": "+4.23"
+   "eval": "+4.23",
+   "ccBest": "Nf5"
   },
   {
    "ply": 44,
    "move": "22...Nc4",
    "label": "Mistake",
-   "eval": "+8.58"
+   "eval": "+8.58",
+   "ccReply": "Qd3"
   },
   {
    "ply": 45,
    "move": "23.Qd4",
    "label": "Inaccuracy",
-   "eval": "+4.50"
+   "eval": "+4.50",
+   "ccBest": "Qd3"
   },
   {
    "ply": 46,
@@ -336,7 +353,8 @@
    "ply": 47,
    "move": "24.Qxd5",
    "label": "Inaccuracy",
-   "eval": "+3.33"
+   "eval": "+3.33",
+   "ccBest": "exd6"
   },
   {
    "ply": 48,
@@ -348,7 +366,8 @@
    "ply": 49,
    "move": "25.Qe4",
    "label": "Mistake",
-   "eval": "+1.38"
+   "eval": "+1.38",
+   "ccBest": "Bb3"
   },
   {
    "ply": 50,
@@ -372,7 +391,8 @@
    "ply": 53,
    "move": "27.Qc4",
    "label": "Inaccuracy",
-   "eval": "+0.12"
+   "eval": "+0.12",
+   "ccBest": "Qe3"
   },
   {
    "ply": 54,
@@ -402,13 +422,16 @@
    "ply": 58,
    "move": "29...Qg5",
    "label": "Mistake",
-   "eval": "+1.14"
+   "eval": "+1.14",
+   "ccBest": "Rab8",
+   "ccReply": "Rcd1"
   },
   {
    "ply": 59,
    "move": "30.Qe3",
    "label": "Miss",
-   "eval": "-0.23"
+   "eval": "-0.23",
+   "ccBest": "Rcd1"
   },
   {
    "ply": 60,
@@ -420,7 +443,8 @@
    "ply": 61,
    "move": "31.Rxe3",
    "label": "Mistake",
-   "eval": "-8.82"
+   "eval": "-8.82",
+   "ccBest": "fxe3"
   },
   {
    "ply": 62,
@@ -620,5 +644,6 @@
    "label": "Good",
    "eval": "-11.5"
   }
- ]
+ ],
+ "arrowsNote": "ccBest = chess.com's green arrow (its recommended move instead of the one played); ccReply = chess.com's blue arrow (best reply to the move played). Read from the review videos; chess.com draws them only for Inaccuracy, Mistake, Miss and Blunder."
 }

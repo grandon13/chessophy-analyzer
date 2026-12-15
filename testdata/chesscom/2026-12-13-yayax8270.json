@@ -89,7 +89,8 @@
    "ply": 6,
    "move": "Bf5",
    "label": "Inaccuracy",
-   "eval": "+0.84"
+   "eval": "+0.84",
+   "ccBest": "a6"
   },
   {
    "ply": 7,
@@ -101,7 +102,8 @@
    "ply": 8,
    "move": "e6",
    "label": "Inaccuracy",
-   "eval": "+1.32"
+   "eval": "+1.32",
+   "ccReply": "e4"
   },
   {
    "ply": 9,
@@ -125,13 +127,15 @@
    "ply": 12,
    "move": "Bb4",
    "label": "Blunder",
-   "eval": "+7.56"
+   "eval": "+7.56",
+   "ccReply": "Qa4+"
   },
   {
    "ply": 13,
    "move": "O-O",
    "label": "Mistake",
-   "eval": "+2.65"
+   "eval": "+2.65",
+   "ccBest": "Qa4+"
   },
   {
    "ply": 14,
@@ -161,7 +165,8 @@
    "ply": 18,
    "move": "Bc6",
    "label": "Mistake",
-   "eval": "+9.10"
+   "eval": "+9.10",
+   "ccReply": "d5"
   },
   {
    "ply": 19,
@@ -215,7 +220,8 @@
    "ply": 27,
    "move": "Rxe6",
    "label": "Miss",
-   "eval": "+2.09"
+   "eval": "+2.09",
+   "ccBest": "Ng5"
   },
   {
    "ply": 28,
@@ -227,13 +233,15 @@
    "ply": 29,
    "move": "Bg5+",
    "label": "Mistake",
-   "eval": "+0.81"
+   "eval": "+0.81",
+   "ccBest": "Bb2"
   },
   {
    "ply": 30,
    "move": "Nf6",
    "label": "Blunder",
-   "eval": "+6.10"
+   "eval": "+6.10",
+   "ccReply": "Bxf6+"
   },
   {
    "ply": 31,
@@ -269,13 +277,15 @@
    "ply": 36,
    "move": "b6",
    "label": "Mistake",
-   "eval": "+9.60"
+   "eval": "+9.60",
+   "ccReply": "Rxc6"
   },
   {
    "ply": 37,
    "move": "Nd4",
    "label": "Miss",
-   "eval": "+3.65"
+   "eval": "+3.65",
+   "ccBest": "Rxc6"
   },
   {
    "ply": 38,
@@ -299,7 +309,8 @@
    "ply": 41,
    "move": "Rf7",
    "label": "Inaccuracy",
-   "eval": "+2.96"
+   "eval": "+2.96",
+   "ccBest": "g4"
   },
   {
    "ply": 42,
@@ -323,7 +334,8 @@
    "ply": 45,
    "move": "a4",
    "label": "Mistake",
-   "eval": "+0.43"
+   "eval": "+0.43",
+   "ccBest": "h3"
   },
   {
    "ply": 46,
@@ -353,7 +365,9 @@
    "ply": 50,
    "move": "Re5",
    "label": "Mistake",
-   "eval": "+1.95"
+   "eval": "+1.95",
+   "ccBest": "Rxd4",
+   "ccReply": "f4"
   },
   {
    "ply": 51,
@@ -371,13 +385,15 @@
    "ply": 53,
    "move": "Rh7",
    "label": "Inaccuracy",
-   "eval": "+1.24"
+   "eval": "+1.24",
+   "ccBest": "f5"
   },
   {
    "ply": 54,
    "move": "a5",
    "label": "Miss",
-   "eval": "+2.84"
+   "eval": "+2.84",
+   "ccBest": "Rxc3"
   },
   {
    "ply": 55,
@@ -389,7 +405,8 @@
    "ply": 56,
    "move": "Ka6",
    "label": "Mistake",
-   "eval": "+5.15"
+   "eval": "+5.15",
+   "ccBest": "Re8"
   },
   {
    "ply": 57,
@@ -434,5 +451,6 @@
    "eval": "+8.72"
   }
  ],
- "coverage": "complete: all 63 plies with label and eval; summary complete"
+ "coverage": "complete: all 63 plies with label and eval; summary complete",
+ "arrowsNote": "ccBest = chess.com's green arrow (its recommended move instead of the one played); ccReply = chess.com's blue arrow (best reply to the move played). Read from the review videos; chess.com draws them only for Inaccuracy, Mistake, Miss and Blunder."
 }

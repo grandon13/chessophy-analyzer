@@ -112,7 +112,8 @@
    "ply": 10,
    "move": "Qxb2",
    "label": "Inaccuracy",
-   "eval": "+3.47"
+   "eval": "+3.47",
+   "ccBest": "Qc5"
   },
   {
    "ply": 11,
@@ -148,25 +149,30 @@
    "ply": 16,
    "move": "Qa5",
    "label": "Mistake",
-   "eval": "+3.09"
+   "eval": "+3.09",
+   "ccBest": "Bxd2+"
   },
   {
    "ply": 17,
    "move": "e4",
    "label": "Miss",
-   "eval": "+1.10"
+   "eval": "+1.10",
+   "ccBest": "Rxb4"
   },
   {
    "ply": 18,
    "move": "Nge7",
    "label": "Blunder",
-   "eval": "+8.55"
+   "eval": "+8.55",
+   "ccBest": "Bxd2+",
+   "ccReply": "Rxb4"
   },
   {
    "ply": 19,
    "move": "Bxb4",
    "label": "Miss",
-   "eval": "+3.84"
+   "eval": "+3.84",
+   "ccBest": "Rxb4"
   },
   {
    "ply": 20,
@@ -178,13 +184,15 @@
    "ply": 21,
    "move": "Qd2",
    "label": "Mistake",
-   "eval": "+0.80"
+   "eval": "+0.80",
+   "ccBest": "c3"
   },
   {
    "ply": 22,
    "move": "c5",
    "label": "Miss",
-   "eval": "+9.76"
+   "eval": "+9.76",
+   "ccBest": "a6"
   },
   {
    "ply": 23,
@@ -202,7 +210,8 @@
    "ply": 25,
    "move": "Nxc8",
    "label": "Mistake",
-   "eval": "+3.21"
+   "eval": "+3.21",
+   "ccBest": "c3"
   },
   {
    "ply": 26,
@@ -214,13 +223,15 @@
    "ply": 27,
    "move": "Qxd7",
    "label": "Mistake",
-   "eval": "+1.54"
+   "eval": "+1.54",
+   "ccBest": "c3"
   },
   {
    "ply": 28,
    "move": "Nd3+",
    "label": "Blunder",
-   "eval": "+6.75"
+   "eval": "+6.75",
+   "ccReply": "Ke2"
   },
   {
    "ply": 29,
@@ -244,7 +255,8 @@
    "ply": 32,
    "move": "Ne6",
    "label": "Mistake",
-   "eval": "+9.85"
+   "eval": "+9.85",
+   "ccReply": "Rxb7"
   },
   {
    "ply": 33,
@@ -268,13 +280,16 @@
    "ply": 36,
    "move": "Ng5",
    "label": "Inaccuracy",
-   "eval": "M1"
+   "eval": "M1",
+   "ccReply": "Qd8#"
   },
   {
    "ply": 37,
    "move": "Nxg5",
    "label": "Miss",
-   "eval": "M3"
+   "eval": "M3",
+   "ccBest": "Qd8#"
   }
- ]
+ ],
+ "arrowsNote": "ccBest = chess.com's green arrow (its recommended move instead of the one played); ccReply = chess.com's blue arrow (best reply to the move played). Read from the review videos; chess.com draws them only for Inaccuracy, Mistake, Miss and Blunder."
 }
