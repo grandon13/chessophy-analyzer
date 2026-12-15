@@ -15,4 +15,4 @@ chess.com's Retry, not played in the game).
 | 2026-12-13-yayax8270 | all 63 plies, labels and evals |
 | 2026-12-11-rachadian | all 37 plies, labels and evals |
 | 2026-12-10-mannbjorn | all 109 plies, labels and evals, plus Retry alternatives |
-| 2026-12-09-WPSANTOS | summary + 4 moves (the other 41 plies still to transcribe) |
+| 2026-12-09-WPSANTOS | all 45 plies, labels and evals |

@@ -2,10 +2,11 @@
  "game": {
   "white": "grandon13",
   "black": "WPSANTOS",
-  "result": null,
+  "result": "1-0",
   "date": "2026-12-09",
   "url": null,
-  "recordId": null
+  "recordId": null,
+  "chessComUrl": "https://www.chess.com/game/live/89642c10-f3f0-11f1-a5d8-29eaa301000f"
  },
  "summary": {
   "accuracy": {
@@ -48,10 +49,11 @@
     "Tactics": "Good",
     "Strategy": "Good"
    }
-  }
+  },
+  "skills": "-"
  },
  "source": "chess.com Game Review (screen recording transcribed by hand); evals in pawns from White perspective; M = mate",
- "coverage": "summary only plus a few moves",
+ "coverage": "complete: all 45 plies with label and eval; summary complete",
  "moves": [
   {
    "ply": 1,
@@ -60,16 +62,262 @@
    "eval": "+0.21"
   },
   {
+   "ply": 2,
+   "move": "g6",
+   "label": "Book",
+   "eval": "+0.63"
+  },
+  {
+   "ply": 3,
+   "move": "e4",
+   "label": "Book",
+   "eval": "+0.63"
+  },
+  {
+   "ply": 4,
+   "move": "Bg7",
+   "label": "Book",
+   "eval": "+0.63"
+  },
+  {
    "ply": 5,
    "move": "Nc3",
    "label": "Book",
    "eval": "+0.63"
   },
   {
+   "ply": 6,
+   "move": "e6",
+   "label": "Mistake",
+   "eval": "+1.40"
+  },
+  {
+   "ply": 7,
+   "move": "Be3",
+   "label": "Inaccuracy",
+   "eval": "+0.88"
+  },
+  {
+   "ply": 8,
+   "move": "Ne7",
+   "label": "Mistake",
+   "eval": "+1.61"
+  },
+  {
+   "ply": 9,
+   "move": "Be2",
+   "label": "Miss",
+   "eval": "+0.48"
+  },
+  {
+   "ply": 10,
+   "move": "d5",
+   "label": "Best",
+   "eval": "+0.48"
+  },
+  {
+   "ply": 11,
+   "move": "e5",
+   "label": "Inaccuracy",
+   "eval": "-0.08"
+  },
+  {
+   "ply": 12,
+   "move": "Nbc6",
+   "label": "Mistake",
+   "eval": "+1.02"
+  },
+  {
+   "ply": 13,
+   "move": "Nf3",
+   "label": "Excellent",
+   "eval": "+0.99"
+  },
+  {
+   "ply": 14,
+   "move": "O-O",
+   "label": "Good",
+   "eval": "+1.23"
+  },
+  {
    "ply": 15,
    "move": "O-O",
    "label": "Mistake",
    "eval": "+0.26"
+  },
+  {
+   "ply": 16,
+   "move": "a6",
+   "label": "Excellent",
+   "eval": "+0.38"
+  },
+  {
+   "ply": 17,
+   "move": "Qd2",
+   "label": "Best",
+   "eval": "+0.38"
+  },
+  {
+   "ply": 18,
+   "move": "b5",
+   "label": "Mistake",
+   "eval": "+1.96"
+  },
+  {
+   "ply": 19,
+   "move": "Bh6",
+   "label": "Miss",
+   "eval": "+0.84"
+  },
+  {
+   "ply": 20,
+   "move": "Nf5",
+   "label": "Inaccuracy",
+   "eval": "+1.20"
+  },
+  {
+   "ply": 21,
+   "move": "Bxg7",
+   "label": "Best",
+   "eval": "+1.20"
+  },
+  {
+   "ply": 22,
+   "move": "Kxg7",
+   "label": "Best",
+   "eval": "+1.20"
+  },
+  {
+   "ply": 23,
+   "move": "a3",
+   "label": "Best",
+   "eval": "+1.20"
+  },
+  {
+   "ply": 24,
+   "move": "Bb7",
+   "label": "Mistake",
+   "eval": "+2.06"
+  },
+  {
+   "ply": 25,
+   "move": "Nd1",
+   "label": "Miss",
+   "eval": "+1.04"
+  },
+  {
+   "ply": 26,
+   "move": "Nce7",
+   "label": "Miss",
+   "eval": "+2.71"
+  },
+  {
+   "ply": 27,
+   "move": "c3",
+   "label": "Good",
+   "eval": "+2.26"
+  },
+  {
+   "ply": 28,
+   "move": "Rc8",
+   "label": "Mistake",
+   "eval": "+3.92"
+  },
+  {
+   "ply": 29,
+   "move": "Bd3",
+   "label": "Miss",
+   "eval": "+1.93"
+  },
+  {
+   "ply": 30,
+   "move": "c5",
+   "label": "Best",
+   "eval": "+1.93"
+  },
+  {
+   "ply": 31,
+   "move": "Ne3",
+   "label": "Best",
+   "eval": "+1.93"
+  },
+  {
+   "ply": 32,
+   "move": "cxd4",
+   "label": "Best",
+   "eval": "+1.93"
+  },
+  {
+   "ply": 33,
+   "move": "cxd4",
+   "label": "Best",
+   "eval": "+1.93"
+  },
+  {
+   "ply": 34,
+   "move": "Qb6",
+   "label": "Good",
+   "eval": "+2.52"
+  },
+  {
+   "ply": 35,
+   "move": "Nxf5+",
+   "label": "Inaccuracy",
+   "eval": "+1.76"
+  },
+  {
+   "ply": 36,
+   "move": "Nxf5",
+   "label": "Good",
+   "eval": "+2.06"
+  },
+  {
+   "ply": 37,
+   "move": "Bxf5",
+   "label": "Inaccuracy",
+   "eval": "+1.36"
+  },
+  {
+   "ply": 38,
+   "move": "gxf5",
+   "label": "Mistake",
+   "eval": "+9.87"
+  },
+  {
+   "ply": 39,
+   "move": "Qg5+",
+   "label": "Best",
+   "eval": "+9.87"
+  },
+  {
+   "ply": 40,
+   "move": "Kh8",
+   "label": "Forced",
+   "eval": "+9.87"
+  },
+  {
+   "ply": 41,
+   "move": "Qf6+",
+   "label": "Best",
+   "eval": "+9.87"
+  },
+  {
+   "ply": 42,
+   "move": "Kg8",
+   "label": "Forced",
+   "eval": "+9.87"
+  },
+  {
+   "ply": 43,
+   "move": "Ng5",
+   "label": "Best",
+   "eval": "+9.87"
+  },
+  {
+   "ply": 44,
+   "move": "Qd8",
+   "label": "Excellent",
+   "eval": "+10.5"
   },
   {
    "ply": 45,
