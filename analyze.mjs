@@ -14,7 +14,7 @@ import {Chess} from 'chess.js';
 import {NativeWorker} from './lib/native-worker.mjs';
 import {refineRecord, analyzeWithChessDB, attachTablebase, chessdbResult, pieceCount, queue as queueChessDB, CHESSDB_POLICY} from './lib/chessdb.mjs';
 import {exactMate} from './lib/lichess-tb.mjs';
-import {packEntry, PACK_FORMAT} from './lib/library.mjs';
+import {packEntry, PACK_FORMAT, DIGEST_VERSION} from './lib/library.mjs';
 import {inflateRawSync} from 'node:zlib';
 import {mastersBook} from './lib/book.mjs';
 
@@ -136,8 +136,10 @@ async function getJSON(url, accept = 'application/json') {
   if (!r.ok) throw Error(url + ' → ' + r.status);
   return accept.includes('ndjson') ? (await r.text()).trim().split('\n').filter(Boolean).map(l => JSON.parse(l)) : r.json();
 }
-// Time classes kept by default: bullet (and chess.com daily, Lichess correspondence) are left out.
-export const KEEP_SPEEDS = ['blitz', 'rapid', 'classical'];
+// Time classes kept by default: blitz, rapid, classical and daily (Lichess calls it correspondence).
+// Bullet is left out.
+export const KEEP_SPEEDS = ['blitz', 'rapid', 'classical', 'daily'];
+const lichessSpeed = s => s === 'daily' ? 'correspondence' : s, fromLichess = s => s === 'correspondence' ? 'daily' : s;
 export async function ownerGamesSince(since, {until = null, speeds = KEEP_SPEEDS} = {}) {
   const from = Date.parse(since + 'T00:00:00Z'), to = until ? Date.parse(until + 'T00:00:00Z') : Infinity, pgns = [];
   const index = await getJSON(`https://api.chess.com/pub/player/${OWNER}/games/archives`);
@@ -148,8 +150,8 @@ export async function ownerGamesSince(since, {until = null, speeds = KEEP_SPEEDS
     pgns.push(...data.games.filter(g => g.rules === 'chess' && speeds.includes(g.time_class) && g.end_time * 1000 >= from && g.end_time * 1000 < to && g.pgn).map(g => g.pgn));
   }
   const range = `since=${from}` + (until ? `&until=${to}` : '');
-  const lichess = await getJSON(`https://lichess.org/api/games/user/${OWNER}?${range}&perfType=${speeds.join(',')}&pgnInJson=true&clocks=true&evals=false&opening=true&ongoing=false`, 'application/x-ndjson');
-  pgns.push(...lichess.filter(g => !['created', 'started'].includes(g.status) && speeds.includes(g.speed) && g.pgn).map(g => g.pgn));
+  const lichess = await getJSON(`https://lichess.org/api/games/user/${OWNER}?${range}&perfType=${speeds.map(lichessSpeed).join(',')}&pgnInJson=true&clocks=true&evals=false&opening=true&ongoing=false`, 'application/x-ndjson');
+  pgns.push(...lichess.filter(g => !['created', 'started'].includes(g.status) && speeds.includes(fromLichess(g.speed)) && g.pgn).map(g => g.pgn));
   return pgns;
 }
 
@@ -322,7 +324,7 @@ else if (command === 'pack') {
   if (last) { try { previous = await download(last.id); } catch (e) { console.log('previous pack not read: ' + e.message); } }
   const kept = new Map(previous.games.map(g => [g.id, g])), skipped = previous.skipped || {};
   const recordAt = id => [`${args.records || 'records'}/${id}.json`, `${args.records || 'records'}/${id}/record.json`].find(f => fs.existsSync(f));
-  const seconds = tc => { const [b, i = 0] = String(tc).split('+').map(Number); return b + 40 * i; };
+  const seconds = tc => { if (/\/|^-$/.test(String(tc))) return Infinity; const [b, i = 0] = String(tc).split('+').map(Number); return b + 40 * i; }; // daily: kept
   const played = g => Date.parse(((g.headers.UTCDate || g.headers.Date || '') .replace(/\./g, '-')) + 'T' + (g.headers.UTCTime || g.headers.StartTime || '00:00:00') + 'Z') || 0;
   const repertoire = loadRepertoire(), entries = new Map(), sources = {}, notKept = {};
   let reused = 0, downloaded = 0, fresh = 0, next = 0, failed = 0;
@@ -333,7 +335,7 @@ else if (command === 'pack') {
     if (!file && skipped[id] === at) { notKept[id] = at; return; } // bullet or unreadable before: not again
     let entry;
     if (file) { entry = packEntry(JSON.parse(fs.readFileSync(file, 'utf8')), repertoire); fresh++; }
-    else if (kept.has(id) && previous.sources?.[id] === at && previous.classification === CLASSIFICATION_VERSION) { entry = kept.get(id); reused++; }
+    else if (kept.has(id) && previous.sources?.[id] === at && previous.classification === CLASSIFICATION_VERSION && kept.get(id).digest?.v === DIGEST_VERSION) { entry = kept.get(id); reused++; }
     else { entry = packEntry(await download(artifact.id), repertoire); downloaded++; }
     if (!entry.playerColor || !(seconds(entry.timeControl) >= 180)) { notKept[id] = at; return; } // bullet is left out
     entries.set(id, entry); sources[id] = at;
