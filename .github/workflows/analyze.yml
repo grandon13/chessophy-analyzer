@@ -499,7 +499,7 @@ jobs:
       - name: Count endgame positions
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node analyze.mjs endgames
+        run: node analyze.mjs endgames ${{ inputs.since && format('--since {0}', inputs.since) || '' }}
 
   pack:
     # Rebuilds only the training pack from the results already saved (the batch job also builds it).

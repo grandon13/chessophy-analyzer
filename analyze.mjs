@@ -373,12 +373,12 @@ else if (command === 'endgames') {
   await Promise.all(Array.from({length: 8}, async () => { while (next < ids.length) { const a = ids[next++]; try {
     const r = await api('/actions/artifacts/' + a.id + '/zip'); if (!r.ok) throw Error(String(r.status));
     const record = JSON.parse(unzip(Buffer.from(await r.arrayBuffer())));
-    const when = played(record); dates.push(when); if (when < ENDGAME_FROM) continue; games++;
+    const when = played(record); dates.push(when); if (when < (args.since ? Date.parse(args.since + 'T00:00:00Z') : ENDGAME_FROM)) continue; games++;
     const list = endgamePositions(record); if (list.length) endgameGames++; all.push(...list);
   } catch (e) { failed++; if (failed < 4) console.log('ENDGAMES read error ' + e.message); } } }));
   dates.sort((x, y) => x - y);
   console.log(`ENDGAMES records ${ids.length}, read ${dates.length}, played from ${new Date(dates[0] || 0).toISOString().slice(0, 10)} to ${new Date(dates.at(-1) || 0).toISOString().slice(0, 10)}`);
-  console.log(`ENDGAMES games since 2026-12-01: ${games}, with positions: ${endgameGames}, failed reads: ${failed}`);
+  console.log(`ENDGAMES games since ${args.since || '2026-12-01'}: ${games}, with positions: ${endgameGames}, failed reads: ${failed}`);
   for (const k of KINDS) {
     const of = all.filter(p => p.kind === k);
     console.log(`ENDGAMES ${k}: ${of.length} · ` + TYPES.map(t => `${t} ${of.filter(p => p.type === t).length}`).join(', ') + ` · goals ` + ['win', 'draw', 'mate'].map(g => `${g} ${of.filter(p => p.goal === g).length}`).join(', ') + ` · 7 pieces or fewer ${of.filter(p => p.pieces <= 7).length}`);
