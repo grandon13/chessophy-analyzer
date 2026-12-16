@@ -17,6 +17,7 @@ import {exactMate} from './lib/lichess-tb.mjs';
 import {packEntry, PACK_FORMAT, DIGEST_VERSION} from './lib/library.mjs';
 import {inflateRawSync} from 'node:zlib';
 import {mastersBook} from './lib/book.mjs';
+import {endgamePositions, ENDGAME_FROM, KINDS, TYPES} from './lib/endgames.mjs';
 
 // ChessDB scores replace engine scores wherever ChessDB knows the position.
 export async function withChessDB(record) {
@@ -350,6 +351,36 @@ else if (command === 'pack') {
   fs.writeFileSync(args.out || 'training-pack.json', JSON.stringify(pack));
   const mistakes = list.reduce((n, g) => n + g.digest.mistakes.length, 0), oldest = list.at(-1)?.headers;
   console.log(`PACK ${list.length} analyzed games (newest ${window}, back to ${oldest?.UTCDate || oldest?.Date || '-'}) · ${mistakes} positions · reused ${reused}, downloaded ${downloaded}, this run ${fresh}, left out ${Object.keys(notKept).length}, failed ${failed} · ${(JSON.stringify(pack).length / 1024).toFixed(0)} KB`);
+}
+else if (command === 'endgames') {
+  // Read-only: counts the Endgame trainer's positions in the saved results (games played since
+  // 1 December 2026). Prints totals by kind and ending type; writes nothing.
+  const api = (path, opts = {}) => fetch('https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY + path, {...opts, headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json', ...(opts.headers || {})}});
+  const unzip = buffer => {
+    let at = buffer.length - 22; while (at >= 0 && buffer.readUInt32LE(at) !== 0x06054b50) at--;
+    const central = buffer.readUInt32LE(at + 16), method = buffer.readUInt16LE(central + 10), size = buffer.readUInt32LE(central + 20), local = buffer.readUInt32LE(central + 42);
+    const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28), data = buffer.subarray(start, start + size);
+    return (method === 8 ? inflateRawSync(data) : data).toString('utf8');
+  };
+  const artifacts = new Map();
+  for (let page = 1; ; page++) {
+    const list = (await (await api(`/actions/artifacts?per_page=100&page=${page}`)).json()).artifacts || [];
+    for (const a of list) if (!a.expired && a.name.startsWith('game-') && (!artifacts.has(a.name) || a.created_at > artifacts.get(a.name).created_at)) artifacts.set(a.name, a);
+    if (list.length < 100) break;
+  }
+  const played = g => Date.parse(((g.headers.UTCDate || g.headers.Date || '').replace(/\./g, '-')) + 'T' + (g.headers.UTCTime || g.headers.StartTime || '00:00:00') + 'Z') || 0;
+  const all = [], ids = [...artifacts.values()]; let next = 0, games = 0, endgameGames = 0, failed = 0;
+  await Promise.all(Array.from({length: 8}, async () => { while (next < ids.length) { const a = ids[next++]; try {
+    const r = await api('/actions/artifacts/' + a.id + '/zip'); if (!r.ok) throw Error(String(r.status));
+    const record = JSON.parse(unzip(Buffer.from(await r.arrayBuffer())));
+    if (played(record) < ENDGAME_FROM) return; games++;
+    const list = endgamePositions(record); if (list.length) endgameGames++; all.push(...list);
+  } catch (e) { failed++; } } }));
+  console.log(`ENDGAMES games since 2026-12-01: ${games}, with positions: ${endgameGames}, failed reads: ${failed}`);
+  for (const k of KINDS) {
+    const of = all.filter(p => p.kind === k);
+    console.log(`ENDGAMES ${k}: ${of.length} · ` + TYPES.map(t => `${t} ${of.filter(p => p.type === t).length}`).join(', ') + ` · goals ` + ['win', 'draw', 'mate'].map(g => `${g} ${of.filter(p => p.goal === g).length}`).join(', ') + ` · 7 pieces or fewer ${of.filter(p => p.pieces <= 7).length}`);
+  }
 }
 else if (command === 'count') {
   // Counts owner games per month and time class since a date; starts nothing.
