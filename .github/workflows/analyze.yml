@@ -420,14 +420,15 @@ jobs:
 
   refresh:
     # Every stored record analyzed again from ChessDB, in 8 parts at once (each part its own runner).
-    # recheck (and the daily run): only provisional moves, scored from ChessDB once it knows them.
+    # recheck (and the daily run): only provisional moves, scored from ChessDB once it knows them, on one
+    # runner: 8 runners, each billed at least a minute, cost ~16 Actions minutes a day for ~2 minutes of work.
     if: inputs.mode == 'refresh' || inputs.mode == 'recheck' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7]
+        part: ${{ fromJSON(inputs.mode == 'refresh' && '[0,1,2,3,4,5,6,7]' || '[0]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -438,9 +439,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PART: ${{ matrix.part }}
+          PARTS: ${{ inputs.mode == 'refresh' && 8 || 1 }}
         run: |
           mkdir -p stored
-          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[]|select(.expired|not)|select(.name|startswith("game-"))|"\(.created_at) \(.id) \(.name)"' | sort -r | awk '!seen[$3]++ {print $2, $3}' | sort -k2 | awk -v p="$PART" '(NR-1)%8==p' > mine.txt
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[]|select(.expired|not)|select(.name|startswith("game-"))|"\(.created_at) \(.id) \(.name)"' | sort -r | awk '!seen[$3]++ {print $2, $3}' | sort -k2 | awk -v p="$PART" -v n="$PARTS" '(NR-1)%n==p' > mine.txt
           echo "$(wc -l < mine.txt) records in part $PART"
           while read -r id name; do
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > a.zip && unzip -o -q a.zip -d x && mv x/record.json "stored/${name#game-}.json"; rm -rf x a.zip
