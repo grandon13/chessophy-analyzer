@@ -59,7 +59,7 @@ env:
 
 jobs:
   cdb:
-    # ChessDB first: every position is queued and read back; Stockfish only gets what ChessDB cannot score in time.
+    # ChessDB first: every position is read (unknown ones are queued); Stockfish only gets what ChessDB cannot score in time.
     if: inputs.mode == 'game'
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -77,12 +77,26 @@ jobs:
         name: ChessDB
         env:
           PGN_B64: ${{ inputs.pgn_b64 }}
-        run: node analyze.mjs cdb --wait-minutes 10 --out part-cdb.json
+        run: node analyze.mjs cdb --wait-minutes 10 --out part-cdb.json --record record.json
       - uses: actions/upload-artifact@v4
+        if: steps.cdb.outputs.shard_count != '0'
         with:
           name: part-cdb
           path: part-cdb.json
           retention-days: 1
+      # ChessDB knew every move: the record is saved here, without waiting for a save job.
+      - uses: actions/upload-artifact@v4
+        if: steps.cdb.outputs.game_id != ''
+        with:
+          name: game-${{ steps.cdb.outputs.game_id }}
+          path: record.json
+          retention-days: 90
+          overwrite: true
+      - name: Refresh the training pack
+        if: steps.cdb.outputs.game_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run analyze.yml --ref "$GITHUB_REF_NAME" -f mode=pack -f request_id=training-pack || echo "pack not requested"
 
   shard:
     needs: cdb
@@ -123,7 +137,7 @@ jobs:
 
   save:
     needs: [cdb, shard]
-    if: always() && needs.cdb.result == 'success'
+    if: always() && needs.cdb.result == 'success' && needs.cdb.outputs.shard_count != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

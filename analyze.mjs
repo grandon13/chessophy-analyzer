@@ -168,11 +168,22 @@ if (command === 'game') {
   // ChessDB first: queue every position, wait for ChessDB, list what Stockfish still has to do.
   const pgn = args['pgn-file'] ? fs.readFileSync(args['pgn-file'], 'utf8') : Buffer.from(process.env.PGN_B64 || '', 'base64').toString('utf8');
   const game = await parseOwnerGame(pgn);
+  // The opening book (another site) is read while ChessDB answers; the record then takes it from the cache.
+  const book = mastersBook(game).catch(() => null);
   const {results, missing, seconds} = await analyzeWithChessDB(game, {repertoire: loadRepertoire(), waitMs: Number(args['wait-minutes'] || 10) * 60000, log: console.log});
-  fs.writeFileSync(args.out || 'part-cdb.json', JSON.stringify({id: game.id, shard: 'chessdb', shards: 1, engine: 'ChessDB', seconds, results}));
+  const part = {id: game.id, shard: 'chessdb', shards: 1, engine: 'ChessDB', seconds, results};
+  fs.writeFileSync(args.out || 'part-cdb.json', JSON.stringify(part));
   const shards = Math.min(3, missing.length);
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `missing=${missing.join(',')}\nshards=${JSON.stringify([...Array(shards).keys()])}\nshard_count=${shards}\n`);
   console.log(`ChessDB ${results.length - missing.length}/${results.length} in ${seconds}s; Stockfish: ${missing.length ? missing.map(i => i + 1).join(',') : 'none'}`);
+  // Nothing left for Stockfish: the record is saved by this job, without a separate save job.
+  if (!missing.length && args.record) {
+    await book;
+    const record = await withChessDB(mergeShards(game, [part]));
+    fs.writeFileSync(args.record, JSON.stringify(record));
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `game_id=${game.id}\n`);
+    console.log(`game ${game.id.slice(0, 12)} ${record.analysisStatus} · ${record.cloudAnalysis.seconds}s`);
+  }
 } else if (command === 'merge') {
   const pgn = args['pgn-file'] ? fs.readFileSync(args['pgn-file'], 'utf8') : Buffer.from(process.env.PGN_B64 || '', 'base64').toString('utf8');
   const game = await parseOwnerGame(pgn);
