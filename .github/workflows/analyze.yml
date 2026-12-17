@@ -281,6 +281,13 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
+      # GitHub pauses scheduled runs of a public repo after 60 days without commits; enabling the workflow
+      # from its own daily run restarts that count, so the daily analysis is never paused.
+      - name: Keep the daily run enabled
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/analyze.yml/enable" || true
       - uses: actions/setup-node@v4
         with:
           node-version: 22
