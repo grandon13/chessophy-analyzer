@@ -14,7 +14,7 @@ import {Chess} from 'chess.js';
 import {NativeWorker} from './lib/native-worker.mjs';
 import {refineRecord, analyzeWithChessDB, attachTablebase, chessdbResult, pieceCount, queue as queueChessDB, CHESSDB_POLICY} from './lib/chessdb.mjs';
 import {exactMate} from './lib/lichess-tb.mjs';
-import {packEntry, PACK_FORMAT, DIGEST_VERSION} from './lib/library.mjs';
+import {packEntry, PACK_FORMAT, DIGEST_VERSION, LINE_VERSION, LINE_FROM} from './lib/library.mjs';
 import {inflateRawSync} from 'node:zlib';
 import {mastersBook} from './lib/book.mjs';
 import {endgamePositions, ENDGAME_FROM, KINDS, TYPES} from './lib/endgames.mjs';
@@ -347,7 +347,7 @@ else if (command === 'pack') {
     if (!file && skipped[id] === at) { notKept[id] = at; return; } // bullet or unreadable before: not again
     let entry;
     if (file) { entry = packEntry(JSON.parse(fs.readFileSync(file, 'utf8')), repertoire); fresh++; }
-    else if (kept.has(id) && previous.sources?.[id] === at && previous.classification === CLASSIFICATION_VERSION && kept.get(id).digest?.v === DIGEST_VERSION) { entry = kept.get(id); reused++; }
+    else if (kept.has(id) && previous.sources?.[id] === at && previous.classification === CLASSIFICATION_VERSION && kept.get(id).digest?.v === DIGEST_VERSION && (kept.get(id).line?.v === LINE_VERSION || !kept.get(id).digest?.summary?.complete || played(kept.get(id)) < LINE_FROM)) { entry = kept.get(id); reused++; }
     else { entry = packEntry(await download(artifact.id), repertoire); downloaded++; }
     if (!entry.playerColor || !(seconds(entry.timeControl) >= 180)) { notKept[id] = at; return; } // bullet is left out
     entries.set(id, entry); sources[id] = at;
