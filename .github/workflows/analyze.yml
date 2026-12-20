@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis); tablebase = rescore with Stockfish the tablebase plies (±10.00) of every stored record; mates = exact mate counts (ChessDB, Lichess tablebase) for every stored engine mate; refresh = analyze every stored record again from ChessDB; recheck = score provisional moves from ChessDB (also daily); endgames = count Endgame trainer positions (read-only)"
+        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis); tablebase = rescore with Stockfish the tablebase plies (±10.00) of every stored record; mates = exact mate counts (ChessDB, Lichess tablebase) for every stored engine mate; refresh = analyze every stored record again from ChessDB; recheck = score provisional moves from ChessDB (also daily); endgames = count Endgame trainer positions (read-only); stop = study Taket!cs Stop! windows (read-only)"
         default: game
       pgn_b64:
         description: Base64 PGN (mode=game)
@@ -507,6 +507,22 @@ jobs:
           script: |
             const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
             await new DefaultArtifactClient().uploadArtifact('training-pack', ['pack/training-pack.json'], 'pack', {retentionDays: 90});
+
+  stop:
+    # Read-only study of Stop! windows (printed in the log).
+    if: inputs.mode == 'stop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Study Stop! windows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node analyze.mjs stop
 
   endgames:
     # Read-only count of the Endgame trainer's positions (printed in the log).

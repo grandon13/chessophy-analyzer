@@ -18,6 +18,7 @@ import {packEntry, PACK_FORMAT, DIGEST_VERSION, LINE_VERSION, LINE_FROM, CARDS_V
 import {inflateRawSync} from 'node:zlib';
 import {mastersBook} from './lib/book.mjs';
 import {endgamePositions, ENDGAME_FROM, KINDS, TYPES} from './lib/endgames.mjs';
+import {stopMoments, emptyWindows} from './lib/stop.mjs';
 
 // ChessDB scores replace engine scores wherever ChessDB knows the position.
 export async function withChessDB(record) {
@@ -365,6 +366,40 @@ else if (command === 'pack') {
   console.log(`CARDS ${list.reduce((n, g) => n + (g.cards?.length || 0), 0)} in ${list.filter(g => g.cards).length} games`);
   console.log(`LINES since ${new Date(LINE_FROM).toISOString().slice(0, 10)}: ${since.length} games, ${since.filter(g => g.digest.summary.complete).length} complete, ${since.filter(g => g.line?.uci).length} with a line`);
   console.log(`PACK ${list.length} analyzed games (newest ${window}, back to ${oldest?.UTCDate || oldest?.Date || '-'}) · ${mistakes} positions · reused ${reused}, downloaded ${downloaded}, this run ${fresh}, left out ${Object.keys(notKept).length}, failed ${failed} · ${(JSON.stringify(pack).length / 1024).toFixed(0)} KB`);
+}
+else if (command === 'stop') {
+  // Read-only study for Taket!cs Stop!: the mistakes of every saved game, how their punishment wins
+  // material (and in how many moves), and whether a clean 10-move window fits around them. Writes nothing.
+  const api = (path, opts = {}) => fetch('https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY + path, {...opts, headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json', ...(opts.headers || {})}});
+  const unzip = buffer => {
+    let at = buffer.length - 22; while (at >= 0 && buffer.readUInt32LE(at) !== 0x06054b50) at--;
+    const central = buffer.readUInt32LE(at + 16), method = buffer.readUInt16LE(central + 10), size = buffer.readUInt32LE(central + 20), local = buffer.readUInt32LE(central + 42);
+    const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28), data = buffer.subarray(start, start + size);
+    return (method === 8 ? inflateRawSync(data) : data).toString('utf8');
+  };
+  const artifacts = new Map();
+  for (let page = 1; ; page++) {
+    const list = (await (await api(`/actions/artifacts?per_page=100&page=${page}`)).json()).artifacts || [];
+    for (const a of list) if (!a.expired && a.name.startsWith('game-') && (!artifacts.has(a.name) || a.created_at > artifacts.get(a.name).created_at)) artifacts.set(a.name, a);
+    if (list.length < 100) break;
+  }
+  const all = [], ids = [...artifacts.values()]; let next = 0, games = 0, empty = 0, failed = 0;
+  await Promise.all(Array.from({length: 8}, async () => { while (next < ids.length) { const a = ids[next++]; try {
+    const r = await api('/actions/artifacts/' + a.id + '/zip'); if (!r.ok) throw Error(String(r.status));
+    const g = JSON.parse(unzip(Buffer.from(await r.arrayBuffer())));
+    if (!g.playerColor || !summary(g).complete) continue; games++;
+    empty += emptyWindows(g);
+    for (const x of stopMoments(g)) all.push({...x, game: g.id, date: g.headers.UTCDate || g.headers.Date, white: g.headers.White, black: g.headers.Black, tc: g.headers.TimeControl, link: g.headers.Link || g.headers.Site});
+  } catch (e) { failed++; if (failed < 4) console.log('STOP read error ' + e.message); } } }));
+  const count = f => all.filter(f).length, mat = x => x.depth >= 1;
+  console.log(`STOP games ${games}, failed ${failed}, mistakes ${all.length} (theirs ${count(x => !x.owner)}, yours ${count(x => x.owner)})`);
+  console.log(`STOP punishment wins material: ${count(mat)} · in 1 move ${count(x => x.depth === 1)}, 2 moves ${count(x => x.depth === 2)}, 3 moves ${count(x => x.depth === 3)} · mate ${count(x => x.mate)} · no material within 3 moves ${count(x => x.none)} · engine line too short ${count(x => x.short)}`);
+  console.log(`STOP clean window (no other mistake in 10 moves): ${count(x => x.clean)} · clean and material: ${count(x => x.clean && mat(x))}`);
+  console.log(`STOP climb 1 (theirs, clean, material): ${count(x => x.clean && mat(x) && !x.owner)} · climb 2 (both): ${count(x => x.clean && mat(x))} · climb 3 (both, 2-3 moves deep): ${count(x => x.clean && x.depth >= 2)} · empty windows ${empty}`);
+  console.log(`STOP found in the game by the punisher: ${count(x => mat(x) && x.found)} of ${count(mat)}`);
+  const pick = all.filter(x => x.clean && mat(x)).sort((a, b) => (b.depth - a.depth) || (b.loss - a.loss));
+  const sample = [...pick.filter(x => x.depth >= 2).slice(0, 6), ...pick.filter(x => x.depth === 1 && !x.owner).slice(0, 4), ...pick.filter(x => x.depth === 1 && x.owner).slice(0, 2)];
+  for (const x of sample) console.log('STOPX ' + JSON.stringify({game: x.game, date: x.date, white: x.white, black: x.black, tc: x.tc, link: x.link, ply: x.ply, number: x.number, mover: x.mover, owner: x.owner, move: x.move, label: x.label, loss: x.loss, fen: x.fen, line: x.san, depth: x.depth, net: x.net, found: x.found}));
 }
 else if (command === 'endgames') {
   // Read-only: counts the Endgame trainer's positions in the saved results (games played since
