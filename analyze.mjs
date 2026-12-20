@@ -18,7 +18,7 @@ import {packEntry, PACK_FORMAT, DIGEST_VERSION, LINE_VERSION, LINE_FROM, CARDS_V
 import {inflateRawSync} from 'node:zlib';
 import {mastersBook} from './lib/book.mjs';
 import {endgamePositions, ENDGAME_FROM, KINDS, TYPES} from './lib/endgames.mjs';
-import {stopMoments, emptyWindows} from './lib/stop.mjs';
+import {stopMoments, emptyWindows, punishDepth} from './lib/stop.mjs';
 
 // ChessDB scores replace engine scores wherever ChessDB knows the position.
 export async function withChessDB(record) {
@@ -383,23 +383,39 @@ else if (command === 'stop') {
     for (const a of list) if (!a.expired && a.name.startsWith('game-') && (!artifacts.has(a.name) || a.created_at > artifacts.get(a.name).created_at)) artifacts.set(a.name, a);
     if (list.length < 100) break;
   }
-  const all = [], ids = [...artifacts.values()]; let next = 0, games = 0, empty = 0, failed = 0;
+  const all = [], ids = [...artifacts.values()], byId = new Map(); let next = 0, games = 0, empty = 0, failed = 0;
   await Promise.all(Array.from({length: 8}, async () => { while (next < ids.length) { const a = ids[next++]; try {
     const r = await api('/actions/artifacts/' + a.id + '/zip'); if (!r.ok) throw Error(String(r.status));
     const g = JSON.parse(unzip(Buffer.from(await r.arrayBuffer())));
-    if (!g.playerColor || !summary(g).complete) continue; games++;
+    if (!g.playerColor || !summary(g).complete) continue; games++; byId.set(g.id, g);
     empty += emptyWindows(g);
     for (const x of stopMoments(g)) all.push({...x, game: g.id, date: g.headers.UTCDate || g.headers.Date, white: g.headers.White, black: g.headers.Black, tc: g.headers.TimeControl, link: g.headers.Link || g.headers.Site});
   } catch (e) { failed++; if (failed < 4) console.log('STOP read error ' + e.message); } } }));
+  // Lines too short to judge (mostly ChessDB) are searched again with Stockfish, where a window fits.
+  const before = all.filter(x => x.short).length;
+  if (process.env.STOCKFISH) {
+    const sf = engine(), redo = all.filter(x => x.short && (x.clean || x.clean7)); let done = 0, errors = 0;
+    for (const x of redo) {
+      try {
+        const r = await sf.search(byId.get(x.game), x.p, {nodes: 3000000});
+        const win = punishDepth(x.fen, r.lines[0].pv, byId.get(x.game).moves[x.p].color);
+        delete x.short; delete x.none; Object.assign(x, win, {rechecked: true}); done++;
+      } catch (e) { errors++; if (errors < 4) console.log('STOP recheck error ' + e.message); }
+    }
+    console.log(`STOP rechecked with Stockfish: ${done} of ${redo.length} short lines in a window (errors ${errors}); short lines overall before: ${before}`);
+  }
   const count = f => all.filter(f).length, mat = x => x.depth >= 1;
   console.log(`STOP games ${games}, failed ${failed}, mistakes ${all.length} (theirs ${count(x => !x.owner)}, yours ${count(x => x.owner)})`);
   console.log(`STOP punishment wins material: ${count(mat)} · in 1 move ${count(x => x.depth === 1)}, 2 moves ${count(x => x.depth === 2)}, 3 moves ${count(x => x.depth === 3)} · mate ${count(x => x.mate)} · no material within 3 moves ${count(x => x.none)} · engine line too short ${count(x => x.short)}`);
   console.log(`STOP clean window (no other mistake in 10 moves): ${count(x => x.clean)} · clean and material: ${count(x => x.clean && mat(x))}`);
   console.log(`STOP climb 1 (theirs, clean, material): ${count(x => x.clean && mat(x) && !x.owner)} · climb 2 (both): ${count(x => x.clean && mat(x))} · climb 3 (both, 2-3 moves deep): ${count(x => x.clean && x.depth >= 2)} · empty windows ${empty}`);
+  console.log(`STOP 7-move windows: clean ${count(x => x.clean7)} · clean and material ${count(x => x.clean7 && mat(x))} · climb 1 ${count(x => x.clean7 && mat(x) && !x.owner)} · climb 3 ${count(x => x.clean7 && x.depth >= 2)}`);
   console.log(`STOP found in the game by the punisher: ${count(x => mat(x) && x.found)} of ${count(mat)}`);
-  const pick = all.filter(x => x.clean && mat(x)).sort((a, b) => (b.depth - a.depth) || (b.loss - a.loss));
+  // Samples: windows that only the Stockfish re-check made usable, newest games first.
+  const recent = (a, b) => String(b.date).localeCompare(String(a.date));
+  const pick = all.filter(x => x.rechecked && (x.clean || x.clean7) && mat(x)).sort(recent);
   const sample = [...pick.filter(x => x.depth >= 2).slice(0, 6), ...pick.filter(x => x.depth === 1 && !x.owner).slice(0, 4), ...pick.filter(x => x.depth === 1 && x.owner).slice(0, 2)];
-  for (const x of sample) console.log('STOPX ' + JSON.stringify({game: x.game, date: x.date, white: x.white, black: x.black, tc: x.tc, link: x.link, ply: x.ply, number: x.number, mover: x.mover, owner: x.owner, move: x.move, label: x.label, loss: x.loss, fen: x.fen, line: x.san, depth: x.depth, net: x.net, found: x.found}));
+  for (const x of sample) console.log('STOPX ' + JSON.stringify({clean: x.clean, clean7: x.clean7, game: x.game, date: x.date, white: x.white, black: x.black, tc: x.tc, link: x.link, ply: x.ply, number: x.number, mover: x.mover, owner: x.owner, move: x.move, label: x.label, loss: x.loss, fen: x.fen, line: x.san, depth: x.depth, net: x.net, found: x.found}));
 }
 else if (command === 'endgames') {
   // Read-only: counts the Endgame trainer's positions in the saved results (games played since
