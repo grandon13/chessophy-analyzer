@@ -23,7 +23,7 @@ on:
         description: Identifier the app uses to follow this run
         required: false
       plies:
-        description: report mode only - comma-separated plies for a depth study
+        description: report mode - comma-separated plies for a depth study; batch mode - shard i/n (this run takes every n-th listed game)
         required: false
       engine:
         description: report mode depth study - stockfish or triumviratus
@@ -323,9 +323,12 @@ jobs:
           WINDOW: ${{ inputs.window || '1500' }}
           UNTIL: ${{ inputs.until }}
           LIMIT: ${{ inputs.limit || '400' }}
+          SHARD: ${{ inputs.mode == 'batch' && inputs.plies || '' }}
         run: |
-          node analyze.mjs pending --since "$SINCE" ${UNTIL:+--until "$UNTIL"} --out listed.txt
+          node analyze.mjs pending --since "$SINCE" ${UNTIL:+--until "$UNTIL"} --bullet yes --out listed.txt
           head -n "$WINDOW" listed.txt > all.txt   # listed newest first
+          # Shard i/n (input plies, batch mode): this run takes every n-th listed game, so n runs can share a backfill.
+          if [ -n "$SHARD" ]; then awk -v i="${SHARD%/*}" -v n="${SHARD#*/}" 'NR % n == i' all.txt > shard.txt && mv shard.txt all.txt; fi
           gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[]|select(.expired|not)|.name' | sort -u > have.txt
           : > pending.txt
           while read -r id pgn; do
@@ -371,6 +374,7 @@ jobs:
             if (!fs.existsSync('pack/training-pack.json')) return core.info('No pack built');
             const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
             await new DefaultArtifactClient().uploadArtifact('training-pack', ['pack/training-pack.json'], 'pack', {retentionDays: 90});
+            if (require('fs').existsSync('pack/taketics-store.json')) await new DefaultArtifactClient().uploadArtifact('taketics-store', ['pack/taketics-store.json'], 'pack', {retentionDays: 90});
 
   tablebase:
     # ChessDB tablebase wins and losses were all stored as ±10.00 (mates too): Stockfish rescores those plies.
@@ -438,6 +442,7 @@ jobs:
             if (!fs.existsSync('pack/training-pack.json')) return core.info('No pack built');
             const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
             await new DefaultArtifactClient().uploadArtifact('training-pack', ['pack/training-pack.json'], 'pack', {retentionDays: 90});
+            if (require('fs').existsSync('pack/taketics-store.json')) await new DefaultArtifactClient().uploadArtifact('taketics-store', ['pack/taketics-store.json'], 'pack', {retentionDays: 90});
 
   refresh:
     # Every stored record analyzed again from ChessDB, in 8 parts at once (each part its own runner).
@@ -507,6 +512,7 @@ jobs:
           script: |
             const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
             await new DefaultArtifactClient().uploadArtifact('training-pack', ['pack/training-pack.json'], 'pack', {retentionDays: 90});
+            if (require('fs').existsSync('pack/taketics-store.json')) await new DefaultArtifactClient().uploadArtifact('taketics-store', ['pack/taketics-store.json'], 'pack', {retentionDays: 90});
 
   stop:
     # Read-only study of Stop! windows (printed in the log).
@@ -575,6 +581,7 @@ jobs:
           script: |
             const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
             await new DefaultArtifactClient().uploadArtifact('training-pack', ['pack/training-pack.json'], 'pack', {retentionDays: 90});
+            if (require('fs').existsSync('pack/taketics-store.json')) await new DefaultArtifactClient().uploadArtifact('taketics-store', ['pack/taketics-store.json'], 'pack', {retentionDays: 90});
 
   pending:
     if: github.event_name == 'push' || inputs.mode == 'pending'
