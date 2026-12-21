@@ -512,7 +512,7 @@ jobs:
     # Read-only study of Stop! windows (printed in the log).
     if: inputs.mode == 'stop'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
