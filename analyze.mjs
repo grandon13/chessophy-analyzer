@@ -369,7 +369,15 @@ else if (command === 'pack') {
     const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28), data = buffer.subarray(start, start + size);
     return (method === 8 ? inflateRawSync(data) : data).toString('utf8');
   };
-  const download = async id => { const r = await api('/actions/artifacts/' + id + '/zip'); if (!r.ok) throw Error('artifact ' + id + ': ' + r.status); return JSON.parse(unzip(Buffer.from(await r.arrayBuffer()))); };
+  // GitHub refuses downloads for a while when too many come at once (403/429): wait and try again.
+  const download = async id => {
+    for (let attempt = 0; ; attempt++) {
+      const r = await api('/actions/artifacts/' + id + '/zip');
+      if (r.ok) return JSON.parse(unzip(Buffer.from(await r.arrayBuffer())));
+      if (![403, 429, 500, 502, 503].includes(r.status) || attempt >= 5) throw Error('artifact ' + id + ': ' + r.status);
+      await new Promise(res => setTimeout(res, 15000 * 2 ** attempt));
+    }
+  };
   const window = Number(args.window || 500);
   const artifacts = new Map(); // newest non-expired artifact per name
   for (let page = 1; ; page++) {
@@ -412,6 +420,8 @@ else if (command === 'pack') {
     entries.set(id, entry); sources[id] = at;
   };
   await Promise.all(Array.from({length: 8}, async () => { while (next < ids.length) { const id = ids[next++]; try { await one(id); } catch (e) { failed++; console.log(`game ${id.slice(0, 12)}: ${e.message}`); } } }));
+  // A pack built from a partial read would replace a good one with fewer games: stop, and the last pack stays.
+  if (failed > Math.max(5, ids.length * .02)) { console.log(`PACK NOT BUILT: ${failed} of ${ids.length} games could not be read; the previous pack stays`); process.exit(1); }
   const sorted = [...entries.values()].sort((a, b) => played(b) - played(a));
   // Review's list: the newest `window` blitz and slower games (bullet trains Taket!cs only). A light entry
   // that falls inside it (the window grew) is downloaded in full while its result is still there.

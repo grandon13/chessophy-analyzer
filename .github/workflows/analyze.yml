@@ -655,6 +655,7 @@ jobs:
       - name: Build the training pack
         env:
           GH_TOKEN: ${{ github.token }}
+        continue-on-error: true
         run: node analyze.mjs pack --window 500 --records none --out pack/training-pack.json
       - name: Save the training pack and the list
         uses: actions/github-script@v7
@@ -663,6 +664,7 @@ jobs:
             const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
             const client = new DefaultArtifactClient();
             await client.uploadArtifact('deep-done', ['dd/deep-done.json'], 'dd', {retentionDays: 90});
+            if (!require('fs').existsSync('pack/training-pack.json')) return core.info('No pack built: the previous one stays');
             await client.uploadArtifact('training-pack', ['pack/training-pack.json'], 'pack', {retentionDays: 90});
             if (require('fs').existsSync('pack/taketics-store.json')) await client.uploadArtifact('taketics-store', ['pack/taketics-store.json'], 'pack', {retentionDays: 90});
 
