@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis); tablebase = rescore with Stockfish the tablebase plies (±10.00) of every stored record; mates = exact mate counts (ChessDB, Lichess tablebase) for every stored engine mate; refresh = analyze every stored record again from ChessDB; recheck = score provisional moves from ChessDB (also daily); endgames = count Endgame trainer positions (read-only); stop = study Taket!cs Stop! windows (read-only)"
+        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis); tablebase = rescore with Stockfish the tablebase plies (±10.00) of every stored record; mates = exact mate counts (ChessDB, Lichess tablebase) for every stored engine mate; refresh = analyze every stored record again from ChessDB; recheck = score provisional moves from ChessDB (also daily); endgames = count Endgame trainer positions (read-only); stop = study Taket!cs Stop! windows (read-only); deep = deep recheck of the moves that decide grades and training positions (training-pack games)"
         default: game
       pgn_b64:
         description: Base64 PGN (mode=game)
@@ -96,7 +96,7 @@ jobs:
         if: steps.cdb.outputs.game_id != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run analyze.yml --ref "$GITHUB_REF_NAME" -f mode=pack -f request_id=training-pack || echo "pack not requested"
+        run: gh workflow run analyze.yml --ref "$GITHUB_REF_NAME" -f mode=deep -f request_id=deep-recheck || echo "deep recheck not requested"
 
   shard:
     needs: cdb
@@ -170,7 +170,7 @@ jobs:
         if: always() && steps.merge.outputs.game_id != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run analyze.yml --ref "$GITHUB_REF_NAME" -f mode=pack -f request_id=training-pack || echo "pack not requested"
+        run: gh workflow run analyze.yml --ref "$GITHUB_REF_NAME" -f mode=deep -f request_id=deep-recheck || echo "deep recheck not requested"
 
   report:
     if: inputs.mode == 'report'
@@ -558,6 +558,113 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node analyze.mjs endgames ${{ inputs.since && format('--since {0}', inputs.since) || '' }}
+
+  deep:
+    # Deep recheck (analyze.mjs deep): the training-pack games whose record changed since the last run,
+    # in 8 parts; each changed record is saved again, then the training pack is rebuilt.
+    if: inputs.mode == 'deep'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    concurrency:
+      group: deep-part-${{ matrix.part }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund && npm install --no-save --no-audit --no-fund @actions/artifact@2
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: engine
+          key: stockfish-17.1-avx2
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p engine
+          curl -fsSL "$SF_URL" -o sf.tar || curl -fsSL "$SF_FALLBACK" -o sf.tar
+          tar -xf sf.tar -C engine
+      - name: Download this part of the pack's records
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PART: ${{ matrix.part }}
+        run: |
+          mkdir -p stored
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[]|select(.expired|not)|"\(.created_at) \(.id) \(.name)"' | sort -r > all.txt
+          get() { id=$(grep " $1\$" all.txt | head -1 | cut -d' ' -f2); [ -n "$id" ] && gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > a.zip && unzip -o -q a.zip -d "$2" && rm a.zip; }
+          get training-pack pk
+          get deep-done dd || true
+          node deep-list.mjs --pack pk/training-pack.json --done dd/deep-done.json --part "$PART" --parts 8 < all.txt > mine.txt
+          while read -r id name at; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > a.zip && unzip -o -q a.zip -d x && mv x/record.json "stored/${name#game-}.json"; rm -rf x a.zip
+            echo "$name $at" >> seen.txt
+          done < mine.txt
+      - name: Deep recheck
+        run: |
+          export STOCKFISH="$(find "$PWD/engine" -type f -name 'stockfish*' -perm -u+x | head -1)"
+          export THREADS="$(nproc)"
+          node analyze.mjs deep --records stored --out records --minutes 260 --processed processed.txt
+      - name: Save the changed records and this part's list
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
+            const client = new DefaultArtifactClient();
+            const files = fs.existsSync('records') ? fs.readdirSync('records').filter(f => f.endsWith('.json')) : [];
+            for (const f of files) {
+              const dir = 'records/' + f.slice(0, -5);
+              fs.mkdirSync(dir, {recursive: true}); fs.renameSync('records/' + f, dir + '/record.json');
+              await client.uploadArtifact('game-' + f.slice(0, -5), [dir + '/record.json'], dir, {retentionDays: 90});
+            }
+            // Checked and unchanged: the artifact time it had; changed: saved again above, checked once more next run (quickly, it is marked).
+            const processed = new Set(fs.existsSync('processed.txt') ? fs.readFileSync('processed.txt', 'utf8').split('\n').filter(Boolean) : []);
+            const changed = new Set(files.map(f => 'game-' + f.slice(0, -5))), done = {};
+            for (const line of (fs.existsSync('seen.txt') ? fs.readFileSync('seen.txt', 'utf8') : '').split('\n').filter(Boolean)) { const [name, at] = line.split(' '); if (processed.has(name) && !changed.has(name)) done[name] = at; }
+            fs.mkdirSync('dd-part', {recursive: true}); fs.writeFileSync('dd-part/done.json', JSON.stringify(done));
+            await client.uploadArtifact('deep-done-part-${{ matrix.part }}', ['dd-part/done.json'], 'dd-part', {retentionDays: 1});
+            core.info(`Saved ${files.length} changed records; ${Object.keys(done).length} unchanged`);
+
+  deep-pack:
+    needs: deep
+    if: always() && inputs.mode == 'deep'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund && npm install --no-save --no-audit --no-fund @actions/artifact@2
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: deep-done-part-*
+          path: parts
+      - name: Merge the list of checked records
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=deep-done&per_page=1" --jq '.artifacts[0].id // empty')
+          mkdir -p dd; [ -n "$id" ] && gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > a.zip && unzip -o -q a.zip -d dd || true
+          node -e "const fs=require('fs');const p='dd/deep-done.json';const d=fs.existsSync(p)?JSON.parse(fs.readFileSync(p)):{};for(const f of fs.readdirSync('parts',{recursive:true}).filter(f=>f.endsWith('.json')))Object.assign(d,JSON.parse(fs.readFileSync('parts/'+f)));fs.writeFileSync(p,JSON.stringify(d));console.log('DEEP-DONE',Object.keys(d).length)"
+      - name: Build the training pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node analyze.mjs pack --window 500 --records none --out pack/training-pack.json
+      - name: Save the training pack and the list
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
+            const client = new DefaultArtifactClient();
+            await client.uploadArtifact('deep-done', ['dd/deep-done.json'], 'dd', {retentionDays: 90});
+            await client.uploadArtifact('training-pack', ['pack/training-pack.json'], 'pack', {retentionDays: 90});
+            if (require('fs').existsSync('pack/taketics-store.json')) await client.uploadArtifact('taketics-store', ['pack/taketics-store.json'], 'pack', {retentionDays: 90});
 
   pack:
     # Rebuilds only the training pack from the results already saved (the batch job also builds it).

@@ -7,7 +7,7 @@ import {importPGNs} from './lib/game.mjs';
 import {UciEngine, PROFILES} from './lib/uci.mjs';
 import {analyzeMove, practiceSet, compareCandidates} from './lib/pipeline.mjs';
 import {createRepertoire} from './lib/repertoire.mjs';
-import {summary, isUsableResult, formatScore, expected} from './lib/scoring.mjs';
+import {summary, isUsableResult, formatScore, expected, loss as lossOf, grade as gradeOf} from './lib/scoring.mjs';
 import {classifyMove, setBook, CLASSIFICATION_VERSION} from './lib/classification.mjs';
 import {compareOpening} from './lib/repertoire.mjs';
 import {Chess} from 'chess.js';
@@ -35,7 +35,7 @@ export async function exactMates(record, {repertoire = loadRepertoire(), log = (
   let chessdb = 0, tablebase = 0;
   for (let i = 0; i < record.moves.length; i++) {
     const r = record.results[i], m = record.moves[i];
-    if (!isUsableResult(r) || r.evalSource === 'chessdb' || r.mateSource) continue;
+    if (!isUsableResult(r) || r.evalSource === 'chessdb' || r.evalSource === 'deep' || r.mateSource) continue;
     if (pieceCount(m.before) <= 7) {
       if (!r.tablebase || r.tablebase.best === 'draw' && r.tablebase.played === 'draw') continue;
       const x = await exactMate(m.before, m.uci, {log});
@@ -59,12 +59,56 @@ export async function exactMates(record, {repertoire = loadRepertoire(), log = (
 // A result that is not ChessDB's is an engine estimate: kept so the game is complete, marked provisional,
 // and replaced by ChessDB when it knows the position (refresh mode).
 export function markProvisional(record) {
-  for (const r of record.results) if (r && r.evalSource !== 'chessdb') r.provisional = true;
+  for (const r of record.results) if (r && r.evalSource !== 'chessdb' && r.evalSource !== 'deep') r.provisional = true; else if (r) delete r.provisional;
   record.provisional = record.results.filter(r => r?.provisional).length;
   return record;
 }
 
 export const OWNER = 'grandon13';
+
+// ---------- Deep recheck: the few moves that decide a grade or a training position are searched again
+// far deeper (DEEP_NODES per candidate, about depth 30) and that result replaces the quick one (engine or
+// ChessDB): the owner's moves near a line (0.40-1.60 pawns or 4-22% worse than the best move, game still
+// open) and every Brilliant or Great candidate. record.deep marks a record as done (DEEP_VERSION).
+export const DEEP_VERSION = 1, DEEP_NODES = Number(process.env.DEEP_NODES || 20e6);
+export function deepPlies(record) {
+  const out = [];
+  for (const [i, m] of record.moves.entries()) {
+    const r = record.results[i];
+    if (!isUsableResult(r) || r.evalSource === 'deep' || r.forced) continue;
+    const label = classifyMove(record, i, r).label;
+    if (['Brilliant', 'Great'].includes(label)) { out.push(i); continue; }
+    if (m.color !== record.playerColor || label === 'Book') continue;
+    const b = r.best.score, p = r.played.score;
+    if (b.type !== 'cp' || p.type !== 'cp' || Math.abs(b.value) >= 500) continue;
+    const drop = b.value - p.value;
+    if ((drop >= 40 && drop <= 160) || (r.loss >= 4 && r.loss <= 22)) out.push(i);
+  }
+  return out;
+}
+export async function deepRecheck(record, {sf, nodes = DEEP_NODES, log = console.log, deadline = Infinity} = {}) {
+  const plies = deepPlies(record), changes = [];
+  for (const i of plies) {
+    if (Date.now() > deadline) return {done: false, changes};
+    const r = record.results[i], m = record.moves[i];
+    let c;
+    for (let attempt = 0; attempt < 2 && !c; attempt++) { try { c = await compareCandidates(sf, record, i, [m.uci], nodes); } catch (e) { log(`deep ply ${i + 1}: ${e.message}`); sf.rootKey = null; } }
+    if (!c) continue;
+    const best = c.best, played = c.scores.get(m.uci), isTop = best.pv[0] === m.uci;
+    const before = {best: r.best.score, played: r.played.score, loss: r.loss, bestMove: r.best.pv?.[0], source: r.evalSource || 'engine'};
+    const next = {...r, best: {...r.best, score: best.score, pv: best.pv}, played: {...r.played, score: played.score, pv: played.pv}, loss: lossOf(best.score, played.score), grade: gradeOf(best.score, played.score, isTop), evalSource: 'deep', deep: {nodes, depth: c.compared.lines[0]?.depth, before}};
+    delete next.provisional;
+    if (m.color === record.playerColor && next.loss >= PRACTICE_THRESHOLD && !next.practice) { try { next.practice = await practiceSet(sf, record, i, PROFILES.cloud); } catch {} }
+    const was = classifyMove(record, i, r).label;
+    record.results[i] = next;
+    const now = classifyMove(record, i, next).label;
+    changes.push(i);
+    const drop = best.score.type === 'cp' && played.score.type === 'cp' ? `drop ${((best.score.value - played.score.value) / 100).toFixed(2)}, ` : '';
+    log(`deep ${Math.floor(i / 2) + 1}${m.color === 'w' ? '.' : '...'}${m.san}: ${was} ${(before.loss ?? 0).toFixed(1)}% -> ${now} ${next.loss.toFixed(1)}% (${drop}d${next.deep.depth})`);
+  }
+  record.deep = {v: DEEP_VERSION, at: new Date().toISOString(), nodes, plies: plies.length};
+  return {done: true, changes};
+}
 export const PRACTICE_THRESHOLD = 5; // Inaccuracy or worse by the owner.
 const args = Object.fromEntries(process.argv.slice(3).map((a, i, all) => a.startsWith('--') ? [a.slice(2), all[i + 1]] : null).filter(Boolean));
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -264,7 +308,7 @@ else if (command === 'refresh') {
   fs.mkdirSync(out, {recursive: true});
   const files = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort();
   const records = files.map(f => JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8'))).filter(r => !onlyProvisional || r.results.some(x => x?.provisional));
-  const wanted = (record, i) => !onlyProvisional || record.results[i]?.provisional, changed = new Set();
+  const wanted = (record, i) => record.results[i]?.evalSource !== 'deep' && (!onlyProvisional || record.results[i]?.provisional), changed = new Set();
   const before = new Map(records.map(r => [r.id, summary(r).stats[r.playerColor]?.accuracy]));
   const started = Date.now(), missing = [];
   const one = async (record, i) => {
@@ -508,6 +552,30 @@ else if (command === 'report') {
     console.log(`R ${i + 1}\t${m.before.split(' ')[5]}${m.color === 'w' ? '.' : '...'}${m.san}\t${g.label}\tloss ${r.loss.toFixed(1)}\tafter ${formatScore(r.played.score, sign)}\tbest ${san(i, r.best.pv[0])} ${formatScore(r.best.score, sign)}\twin ${expected(r.played.score).toFixed(1)}/${expected(r.best.score).toFixed(1)}${r.practice ? '\tgood ' + r.practice.accepted.map(a => a.san).join(',') : ''}\t${rows[i]?.label || ''}`);
   });
   for (const c of ['w', 'b']) console.log(`S ${c} accuracy ${s.stats[c].accuracy?.toFixed(1)} acpl ${s.stats[c].acpl?.toFixed(0)} ${JSON.stringify(s.stats[c].counts)}`);
+}
+else if (command === 'deep') {
+  // Stored records (--records dir) or one (--record file): the deep recheck, until --minutes run out.
+  const files = args.record ? [args.record] : fs.readdirSync(args.records || 'stored').filter(f => f.endsWith('.json')).map(f => `${args.records || 'stored'}/${f}`);
+  const out = args.out || 'records', deadline = Date.now() + Number(args.minutes || 270) * 60000;
+  fs.mkdirSync(out, {recursive: true});
+  const sf = engine(), started = Date.now();
+  let done = 0, plies = 0, skipped = 0;
+  try {
+    for (const f of files) {
+      const record = JSON.parse(fs.readFileSync(f, 'utf8'));
+      if (record.deep?.v === DEEP_VERSION) { skipped++; continue; }
+      if (Date.now() > deadline) break;
+      console.log(`G ${record.headers.White} - ${record.headers.Black} ${record.headers.Date}`);
+      const r = await deepRecheck(record, {sf, deadline});
+      if (!r.done) break;
+      plies += r.changes.length; done++;
+      if (args.processed) fs.appendFileSync(args.processed, 'game-' + record.id + '\n');
+      if (!r.changes.length) continue; // nothing to save: the stored record stays as it is
+      record.analysisStatus = summary(record).complete ? 'Analyzed' : 'Analysis error';
+      fs.writeFileSync(`${out}/${record.id}.json`, JSON.stringify(record));
+    }
+  } finally { sf.fail(new DOMException('Analysis finished.', 'AbortError')); }
+  console.log(`DEEP ${done} records, ${plies} plies, ${skipped} already done, ${files.length - done - skipped} left, ${Math.round((Date.now() - started) / 60000)} min`);
 }
 else if (command === 'probe') {
   // Depth study: re-evaluate chosen moves of a stored record with growing node budgets.
