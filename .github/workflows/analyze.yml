@@ -360,7 +360,8 @@ jobs:
             core.info(`Saved ${files.length} records`);
       - name: Build the training pack
         # Review's "Mistakes to train" and list summaries for the last `window` games, in one small file.
-        if: always()
+        # A shard of a split backfill skips it: the deep recheck it starts at the end builds the pack once.
+        if: always() && !(inputs.mode == 'batch' && inputs.plies != '')
         env:
           GH_TOKEN: ${{ github.token }}
           WINDOW: '500'
