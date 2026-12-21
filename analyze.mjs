@@ -381,7 +381,10 @@ else if (command === 'pack') {
   const window = Number(args.window || 500);
   const artifacts = new Map(); // newest non-expired artifact per name
   for (let page = 1; ; page++) {
-    const list = (await (await api(`/actions/artifacts?per_page=100&page=${page}`)).json()).artifacts || [];
+    let r;
+    for (let attempt = 0; ; attempt++) { r = await api(`/actions/artifacts?per_page=100&page=${page}`); if (r.ok || attempt >= 5) break; await new Promise(res => setTimeout(res, 15000 * 2 ** attempt)); }
+    if (!r.ok) { console.log(`PACK NOT BUILT: the list of results could not be read (${r.status}); the previous pack stays`); process.exit(1); }
+    const list = (await r.json()).artifacts || [];
     for (const a of list) if (!a.expired && (!artifacts.has(a.name) || a.created_at > artifacts.get(a.name).created_at)) artifacts.set(a.name, a);
     if (list.length < 100) break;
   }
@@ -428,6 +431,8 @@ else if (command === 'pack') {
   const slow = sorted.filter(g => seconds(g.timeControl) >= 180);
   for (const [i, g] of slow.slice(0, window).entries()) if (g.light && artifacts.has('game-' + g.id)) { slow[i] = packEntry(await download(artifacts.get('game-' + g.id).id), repertoire); downloaded++; }
   const list = slow.slice(0, window).filter(g => !g.light), inList = new Set(list.map(g => g.id));
+  // Never fewer games than the last pack (a partial read): stop, and the previous pack stays.
+  if (list.length < Math.min(window, previous.games.length) * .9) { console.log(`PACK NOT BUILT: ${list.length} games against ${previous.games.length} in the last pack; the previous pack stays`); process.exit(1); }
   const extra = sorted.filter(g => !inList.has(g.id)).slice(0, cardsWindow).map(g => g.light ? g : lightOf(g));
   const keptSources = Object.fromEntries(list.map(g => [g.id, sources[g.id]])), extraSources = Object.fromEntries(extra.map(g => [g.id, sources[g.id]]));
   for (const g of [...entries.values()]) if (!keptSources[g.id] && !extraSources[g.id]) notKept[g.id] = sources[g.id];
