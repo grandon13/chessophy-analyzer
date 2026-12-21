@@ -336,6 +336,10 @@ else if (command === 'pack') {
   const last = artifacts.get('training-pack');
   if (last) { try { previous = await download(last.id); } catch (e) { console.log('previous pack not read: ' + e.message); } }
   const kept = new Map(previous.games.map(g => [g.id, g])), skipped = previous.skipped || {};
+  // Taket!cs draws from more games than Review lists: games beyond the window travel as light entries
+  // (headers, colour and cards only), up to the newest `cards` analyzed games (default 1500).
+  const cardsWindow = Math.max(window, Number(args.cards || 1500)), light = new Map((previous.extra || []).map(g => [g.id, g]));
+  const lightOf = g => ({id: g.id, playerColor: g.playerColor, timeControl: g.timeControl, headers: {Date: g.headers.Date, UTCDate: g.headers.UTCDate, UTCTime: g.headers.UTCTime, White: g.headers.White, Black: g.headers.Black}, cv: g.cv, cards: g.cards, light: 1});
   const recordAt = id => [`${args.records || 'records'}/${id}.json`, `${args.records || 'records'}/${id}/record.json`].find(f => fs.existsSync(f));
   const seconds = tc => { if (/\/|^-$/.test(String(tc))) return Infinity; const [b, i = 0] = String(tc).split('+').map(Number); return b + 40 * i; }; // daily: kept
   const played = g => Date.parse(((g.headers.UTCDate || g.headers.Date || '') .replace(/\./g, '-')) + 'T' + (g.headers.UTCTime || g.headers.StartTime || '00:00:00') + 'Z') || 0;
@@ -345,25 +349,29 @@ else if (command === 'pack') {
   for (const f of fs.existsSync(args.records || 'records') ? fs.readdirSync(args.records || 'records') : []) { const id = f.replace(/\.json$/, ''); if (!ids.includes(id)) ids.push(id); }
   const one = async id => {
     const file = recordAt(id), artifact = artifacts.get('game-' + id), at = artifact?.created_at || 'this run';
-    if (!file && skipped[id] === at) { notKept[id] = at; return; } // bullet or unreadable before: not again
+    if (!file && skipped[id] === at && (previous.cardsWindow || 0) >= cardsWindow) { notKept[id] = at; return; } // bullet or unreadable before: not again
     let entry;
     if (file) { entry = packEntry(JSON.parse(fs.readFileSync(file, 'utf8')), repertoire); fresh++; }
     else if (kept.has(id) && previous.sources?.[id] === at && previous.classification === CLASSIFICATION_VERSION && kept.get(id).digest?.v === DIGEST_VERSION && (kept.get(id).line?.v === LINE_VERSION || !kept.get(id).digest?.summary?.complete || played(kept.get(id)) < LINE_FROM) && (kept.get(id).cv === CARDS_VERSION || !kept.get(id).digest?.summary?.complete)) { entry = kept.get(id); reused++; }
+    else if (light.has(id) && previous.extraSources?.[id] === at && light.get(id).cv === CARDS_VERSION) { entry = light.get(id); reused++; }
     else { entry = packEntry(await download(artifact.id), repertoire); downloaded++; }
     if (!entry.playerColor || !(seconds(entry.timeControl) >= 180)) { notKept[id] = at; return; } // bullet is left out
     entries.set(id, entry); sources[id] = at;
   };
   await Promise.all(Array.from({length: 8}, async () => { while (next < ids.length) { const id = ids[next++]; try { await one(id); } catch (e) { failed++; console.log(`game ${id.slice(0, 12)}: ${e.message}`); } } }));
-  const list = [...entries.values()].sort((a, b) => played(b) - played(a)).slice(0, window);
-  const keptSources = Object.fromEntries(list.map(g => [g.id, sources[g.id]]));
+  const sorted = [...entries.values()].sort((a, b) => played(b) - played(a));
+  // A light entry that now falls inside the window (the window grew) is downloaded in full.
+  for (const [i, g] of sorted.slice(0, window).entries()) if (g.light) { sorted[i] = packEntry(await download(artifacts.get('game-' + g.id).id), repertoire); downloaded++; }
+  const list = sorted.slice(0, window), extra = sorted.slice(window, cardsWindow).map(g => g.light ? g : lightOf(g));
+  const keptSources = Object.fromEntries(list.map(g => [g.id, sources[g.id]])), extraSources = Object.fromEntries(extra.map(g => [g.id, sources[g.id]]));
   // Analyzed games beyond the window stay out but are remembered, so they are not downloaded again.
-  for (const g of [...entries.values()].slice(0)) if (!keptSources[g.id]) notKept[g.id] = sources[g.id];
-  const pack = {format: PACK_FORMAT, version: 1, builtAt: new Date().toISOString(), classification: CLASSIFICATION_VERSION, window, sources: keptSources, skipped: notKept, games: list};
+  for (const g of [...entries.values()].slice(0)) if (!keptSources[g.id] && !extraSources[g.id]) notKept[g.id] = sources[g.id];
+  const pack = {format: PACK_FORMAT, version: 1, builtAt: new Date().toISOString(), classification: CLASSIFICATION_VERSION, window, sources: keptSources, skipped: notKept, games: list, cardsWindow, extraSources, extra};
   fs.mkdirSync(args.out ? args.out.replace(/\/[^/]*$/, '') || '.' : '.', {recursive: true});
   fs.writeFileSync(args.out || 'training-pack.json', JSON.stringify(pack));
   const mistakes = list.reduce((n, g) => n + g.digest.mistakes.length, 0), oldest = list.at(-1)?.headers;
   const since = list.filter(g => played(g) >= LINE_FROM);
-  console.log(`CARDS ${list.reduce((n, g) => n + (g.cards?.length || 0), 0)} in ${list.filter(g => g.cards).length} games`);
+  console.log(`CARDS ${list.reduce((n, g) => n + (g.cards?.length || 0), 0)} in ${list.filter(g => g.cards).length} games · older (cards only) ${extra.reduce((n, g) => n + (g.cards?.length || 0), 0)} in ${extra.length} games, ${(JSON.stringify(extra).length / 1024).toFixed(0)} KB`);
   console.log(`LINES since ${new Date(LINE_FROM).toISOString().slice(0, 10)}: ${since.length} games, ${since.filter(g => g.digest.summary.complete).length} complete, ${since.filter(g => g.line?.uci).length} with a line`);
   console.log(`PACK ${list.length} analyzed games (newest ${window}, back to ${oldest?.UTCDate || oldest?.Date || '-'}) · ${mistakes} positions · reused ${reused}, downloaded ${downloaded}, this run ${fresh}, left out ${Object.keys(notKept).length}, failed ${failed} · ${(JSON.stringify(pack).length / 1024).toFixed(0)} KB`);
 }
