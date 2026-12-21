@@ -495,7 +495,7 @@ jobs:
     needs: refresh
     if: always() && (inputs.mode == 'refresh' || inputs.mode == 'recheck' || github.event_name == 'schedule')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -634,7 +634,7 @@ jobs:
     needs: deep
     if: always() && inputs.mode == 'deep'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -670,7 +670,7 @@ jobs:
     # Rebuilds only the training pack from the results already saved (the batch job also builds it).
     if: inputs.mode == 'pack'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
