@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     paths: [backfill.json]
-  # Backfill: keeps your last `window` blitz, rapid and classical games analyzed (default 500, newest first).
+  # Backfill: keeps your last `window` blitz, rapid and classical games analyzed (default 1500, newest first); the training pack stays at the last 500.
   # Once they all have a result, the daily run only analyzes new games (about 1 minute when there are none).
   schedule:
     - cron: "17 6 * * *"
@@ -41,7 +41,7 @@ on:
         description: mode=pending - start at most this many analyses (empty = no limit); mode=batch - games in this run (empty = 400)
         required: false
       window:
-        description: mode=batch - analyze only your last N blitz/rapid/classical games (empty = 500)
+        description: mode=batch - analyze only your last N blitz/rapid/classical games (empty = 1500)
         required: false
 
 permissions:
@@ -320,7 +320,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SINCE: ${{ inputs.since || '2020-01-01' }}
-          WINDOW: ${{ inputs.window || '500' }}
+          WINDOW: ${{ inputs.window || '1500' }}
           UNTIL: ${{ inputs.until }}
           LIMIT: ${{ inputs.limit || '400' }}
         run: |
@@ -360,7 +360,7 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-          WINDOW: ${{ inputs.window || '500' }}
+          WINDOW: '500'
         run: node analyze.mjs pack --window "$WINDOW" --records records --out pack/training-pack.json
       - name: Save the training pack
         if: always()
