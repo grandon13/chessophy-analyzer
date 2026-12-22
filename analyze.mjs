@@ -552,6 +552,32 @@ else if (command === 'count') {
   for (const g of lichess) { const d = new Date(g.createdAt), k = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')} lichess ${g.speed}`; tally[k] = (tally[k] || 0) + 1; }
   for (const k of Object.keys(tally).sort()) console.log('COUNT', k, tally[k]);
 }
+else if (command === 'census') {
+  // Read-only: Taket!cs positions per level in the store (every analyzed game), as the phone's Rounds would
+  // take them (kind, size of the position), with and without a target. Writes nothing.
+  const api = path => fetch('https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY + path, {headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json'}});
+  let store = null;
+  for (let page = 1; !store; page++) {
+    const list = (await (await api(`/actions/artifacts?per_page=100&page=${page}`)).json()).artifacts || [];
+    store = list.filter(a => a.name === 'taketics-store' && !a.expired).sort((a, b) => b.created_at.localeCompare(a.created_at))[0] || null;
+    if (list.length < 100) break;
+  }
+  if (!store) { console.log('CENSUS no taketics-store'); process.exit(1); }
+  const buffer = Buffer.from(await (await api('/actions/artifacts/' + store.id + '/zip')).arrayBuffer());
+  let at = buffer.length - 22; while (at >= 0 && buffer.readUInt32LE(at) !== 0x06054b50) at--;
+  const central = buffer.readUInt32LE(at + 16), method = buffer.readUInt16LE(central + 10), size = buffer.readUInt32LE(central + 20), local = buffer.readUInt32LE(central + 42);
+  const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28), data = buffer.subarray(start, start + size);
+  const {entries} = JSON.parse((method === 8 ? inflateRawSync(data) : data).toString('utf8'));
+  const {LEVELS, kindsOf} = await import('./lib/taketics.mjs');
+  const cards = entries.filter(g => g.cv === CARDS_VERSION).flatMap(g => g.cards || []);
+  const suits = (level, c) => kindsOf(level).includes(c.k) && (c.k === 'count' || c.k === 'move' || c.x.length <= (c.k === 'prise' || c.k === 'guard' ? 3 : 4));
+  console.log(`CENSUS store ${store.created_at} · ${entries.length} games, ${entries.filter(g => g.cv === CARDS_VERSION).length} with current cards · ${cards.length} cards`);
+  for (let level = 1; level <= 7; level++) {
+    const ok = cards.filter(c => suits(level, c)), games = new Set();
+    for (const g of entries) if ((g.cards || []).some(c => suits(level, c))) games.add(g.id);
+    console.log(`CENSUS level ${level} ${LEVELS[level].name}: ${ok.length} positions (${ok.filter(c => c.x.length).length} with something to find, ${ok.filter(c => !c.x.length).length} where the answer is none) from ${games.size} games`);
+  }
+}
 else if (command === 'report') {
   // Human-readable dump of one record (classification, evaluations, best moves, accuracy).
   const record = JSON.parse(fs.readFileSync(args.record || 'record.json', 'utf8'));
