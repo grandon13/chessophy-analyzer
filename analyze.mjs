@@ -21,6 +21,7 @@ import {endgamePositions, ENDGAME_FROM, KINDS, TYPES} from './lib/endgames.mjs';
 import {stopMoments, emptyWindows, punishDepth} from './lib/stop.mjs';
 import {verifyPrise, VERIFY_VERSION} from './lib/verify.mjs';
 import {factOf, factKey, priseOf, FACTS_VERSION} from './lib/facts.mjs';
+import {emptyArchive, isArchive, putRecord, getRecord, archiveSize, mergeArchive} from './lib/archive.mjs';
 
 // ChessDB scores replace engine scores wherever ChessDB knows the position.
 export async function withChessDB(record) {
@@ -406,12 +407,14 @@ else if (command === 'pack') {
   // Every saved result in one file (artifact records-archive), so a rebuild reads one file instead of one
   // download per game, and results outlive the 90-day game-<id> artifacts. Renewed by every pack. A record
   // is used while it is the one of the newest game-<id> artifact (or that artifact has expired).
-  let archive = {format: 'chessophy-records', version: 1, at: {}, records: {}};
-  if (artifacts.get('records-archive')) { try { archive = await download(artifacts.get('records-archive').id); } catch (e) { console.log('ARCHIVE not read: ' + e.message + '; the games are downloaded one by one'); } }
-  const archived0 = Object.keys(archive.records).length, fillEnd = Date.now() + Number(process.env.FILL_MINUTES ?? 15) * 60000;
+  let archive = emptyArchive();
+  if (artifacts.get('records-archive')) { try { mergeArchive(archive, await download(artifacts.get('records-archive').id)); } catch (e) { console.log('ARCHIVE not read: ' + e.message + '; the games are downloaded one by one'); } }
+  // Parts written by the archive job (mode=archive, several machines at once).
+  for (const [name, a] of artifacts) if (name.startsWith('records-archive-part-')) { try { mergeArchive(archive, await download(a.id)); } catch (e) { console.log(name + ' not read: ' + e.message); } }
+  const archived0 = artifacts.get('records-archive') ? archiveSize(archive) : 0, fillEnd = Date.now() + Number(process.env.FILL_MINUTES ?? 15) * 60000;
   let fromArchive = 0, filled = 0;
-  const archivedOf = id => { const a = artifacts.get('game-' + id); return archive.records[id] && (!a || archive.at[id] === a.created_at) ? archive.records[id] : null; };
-  const toArchive = (id, record, at) => { if (record?.id === id) { archive.records[id] = record; archive.at[id] = at; } return record; };
+  const archivedOf = id => { const a = artifacts.get('game-' + id); return archive.z[id] && (!a || archive.at[id] === a.created_at) ? getRecord(archive, id) : null; };
+  const toArchive = (id, record, at) => { if (record?.id === id) putRecord(archive, id, record, at); return record; };
   // Engine facts per position (lib/facts.mjs, artifact position-facts), with the parts the facts job adds.
   let facts = {version: FACTS_VERSION, facts: {}};
   if (artifacts.get('position-facts')) { try { const f = await download(artifacts.get('position-facts').id); if (f.version === FACTS_VERSION) facts = f; } catch (e) { console.log('FACTS not read: ' + e.message); } }
@@ -430,7 +433,7 @@ else if (command === 'pack') {
   let reused = 0, downloaded = 0, fresh = 0, next = 0, failed = 0, kept90 = 0;
   const ids = [...artifacts.keys()].filter(n => n.startsWith('game-')).map(n => n.slice(5));
   for (const f of fs.existsSync(args.records || 'records') ? fs.readdirSync(args.records || 'records') : []) { const id = f.replace(/\.json$/, ''); if (!ids.includes(id)) ids.push(id); }
-  const known = new Set(ids);for (const id of [...light.keys(), ...Object.keys(archive.records)]) if (!known.has(id)) { known.add(id); ids.push(id); }
+  const known = new Set(ids);for (const id of [...light.keys(), ...Object.keys(archive.z)]) if (!known.has(id)) { known.add(id); ids.push(id); }
   const one = async id => {
     const file = recordAt(id), artifact = artifacts.get('game-' + id), at = artifact?.created_at || (file ? 'this run' : store.sources?.[id] || archive.at[id] || 'kept');
     const archived = file ? null : archivedOf(id);
@@ -443,7 +446,7 @@ else if (command === 'pack') {
     else if (archived) { entry = packEntry(archived, repertoire); fromArchive++; }
     else { entry = packEntry(toArchive(id, await download(artifact.id), at), repertoire); downloaded++; }
     // A result not in the archive yet is added (the first runs fill it, FILL_MINUTES at a time).
-    if (!file && !archived && !archive.records[id] && artifact && Date.now() < fillEnd) { toArchive(id, await download(artifact.id), at); filled++; }
+    if (!file && !archived && !archive.z[id] && artifact && Date.now() < fillEnd) { toArchive(id, await download(artifact.id), at); filled++; }
     if (!entry.playerColor) { notKept[id] = at; return; }
     entries.set(id, entry); sources[id] = at;
   };
@@ -452,7 +455,7 @@ else if (command === 'pack') {
   if (failed > Math.max(5, ids.length * .02)) { console.log(`PACK NOT BUILT: ${failed} of ${ids.length} games could not be read; the previous pack stays`); process.exit(1); }
   {
     // Never an archive with fewer games than the last one (a partial read): then the last one stays.
-    const n = Object.keys(archive.records).length, missing = ids.filter(id => artifacts.has('game-' + id) && !archive.records[id]).length;
+    const n = archiveSize(archive), missing = ids.filter(id => artifacts.has('game-' + id) && !archive.z[id]).length;
     fs.mkdirSync('pack', {recursive: true});
     if (n >= archived0) fs.writeFileSync('pack/records-archive.json', JSON.stringify(archive));
     console.log(`ARCHIVE ${n} games${n < archived0 ? ' (fewer than the last one: not saved)' : ''} · read from it ${fromArchive}, added ${n - archived0} (filled ${filled}), not in it yet ${missing}`);
@@ -674,6 +677,41 @@ else if (command === 'verify') {
   fs.mkdirSync('verify', {recursive: true});
   fs.writeFileSync('verify/tk-verify.json', JSON.stringify({version: VERIFY_VERSION, cv: CARDS_VERSION, shard: `${i}/${n}`, results: out, entries, sources}));
   console.log(`VERIFY shard ${i}/${n}: ${games} of ${mine.length} games · kept ${kept} with a free piece, ${none} with nothing free · rejected ${rejected} · failed ${failed}${Date.now() >= deadline ? ' · stopped at the time limit' : ''}`);
+}
+else if (command === 'archive') {
+  // Builds the archive (lib/archive.mjs) for shard i/n of the saved results, on several machines at once:
+  // downloads every game-<id> result not in records-archive yet. Writes archive/records-archive-part.json;
+  // the pack merges the parts into records-archive.
+  const api = path => fetch('https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY + path, {headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json'}});
+  const unzip = buffer => {
+    let at = buffer.length - 22; while (at >= 0 && buffer.readUInt32LE(at) !== 0x06054b50) at--;
+    const central = buffer.readUInt32LE(at + 16), method = buffer.readUInt16LE(central + 10), size = buffer.readUInt32LE(central + 20), local = buffer.readUInt32LE(central + 42);
+    const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28), data = buffer.subarray(start, start + size);
+    return (method === 8 ? inflateRawSync(data) : data).toString('utf8');
+  };
+  const download = async id => { for (let attempt = 0; ; attempt++) { let r; try { r = await api('/actions/artifacts/' + id + '/zip'); } catch { r = {ok: false, status: 0}; } if (r.ok) return JSON.parse(unzip(Buffer.from(await r.arrayBuffer()))); if (attempt >= 7) throw Error('artifact ' + id + ': ' + r.status); await new Promise(res => setTimeout(res, 15000 * 2 ** Math.min(attempt, 5))); } };
+  const artifacts = new Map();
+  for (let page = 1; ; page++) {
+    let r;
+    for (let attempt = 0; ; attempt++) { try { r = await api(`/actions/artifacts?per_page=100&page=${page}`); } catch { r = {ok: false, status: 0}; } if (r.ok || attempt >= 8) break; await new Promise(res => setTimeout(res, 30000 * 2 ** Math.min(attempt, 3))); }
+    if (!r.ok) { console.log(`ARCHIVE NOT BUILT: the list of results could not be read (${r.status})`); process.exit(1); }
+    const list = (await r.json()).artifacts || [];
+    for (const a of list) if (!a.expired && (!artifacts.has(a.name) || a.created_at > artifacts.get(a.name).created_at)) artifacts.set(a.name, a);
+    if (list.length < 100) break;
+  }
+  let have = emptyArchive();
+  if (artifacts.get('records-archive')) { try { have = await download(artifacts.get('records-archive').id); } catch (e) { console.log('records-archive not read: ' + e.message); } }
+  const [i, n] = String(args.shard || '0/1').split('/').map(Number), part = emptyArchive();
+  const mine = [...artifacts.values()].filter(a => a.name.startsWith('game-')).sort((a, b) => a.name.localeCompare(b.name)).filter((_, k) => k % n === i)
+    .filter(a => !(isArchive(have) && have.z[a.name.slice(5)] && have.at[a.name.slice(5)] === a.created_at));
+  let next = 0, done = 0, failed = 0; const started = Date.now();
+  await Promise.all(Array.from({length: 8}, async () => { while (next < mine.length) { const a = mine[next++];
+    try { const record = await download(a.id); if (record?.id === a.name.slice(5)) { putRecord(part, record.id, record, a.created_at); done++; } else failed++; } catch (e) { failed++; console.log(a.name.slice(0, 17) + ': ' + e.message); }
+    if ((done + failed) % 250 === 0) console.log(`  ${done + failed} of ${mine.length} · ${Math.round((Date.now() - started) / 60000)} min`); } }));
+  fs.mkdirSync('archive', {recursive: true});
+  const text = JSON.stringify(part); fs.writeFileSync('archive/records-archive-part.json', text);
+  console.log(`ARCHIVE shard ${i}/${n}: ${done} of ${mine.length} results · failed ${failed} · ${(text.length / 1048576).toFixed(0)} MB · ${Math.round((Date.now() - started) / 60000)} min`);
+  process.exit(0);
 }
 else if (command === 'facts') {
   // Engine facts (lib/facts.mjs) for the Taket!cs positions of every game that need the engine (en prise,

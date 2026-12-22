@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis); tablebase = rescore with Stockfish the tablebase plies (±10.00) of every stored record; mates = exact mate counts (ChessDB, Lichess tablebase) for every stored engine mate; refresh = analyze every stored record again from ChessDB; recheck = score provisional moves from ChessDB (also daily); endgames = count Endgame trainer positions (read-only); stop = study Taket!cs Stop! windows (read-only); census = Taket!cs positions per level (read-only); facts = engine facts for Taket!cs positions on 8 machines (limit = minutes per machine), then mode=pack merges them; verify = engine check of Level 1 positions (shard i/n in plies); deep = deep recheck of the moves that decide grades and training positions (training-pack games)"
+        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis); tablebase = rescore with Stockfish the tablebase plies (±10.00) of every stored record; mates = exact mate counts (ChessDB, Lichess tablebase) for every stored engine mate; refresh = analyze every stored record again from ChessDB; recheck = score provisional moves from ChessDB (also daily); endgames = count Endgame trainer positions (read-only); stop = study Taket!cs Stop! windows (read-only); census = Taket!cs positions per level (read-only); archive = every saved result into one archive on 4 machines, then the pack; facts = engine facts for Taket!cs positions on 8 machines (limit = minutes per machine), then mode=pack merges them; verify = engine check of Level 1 positions (shard i/n in plies); deep = deep recheck of the moves that decide grades and training positions (training-pack games)"
         default: game
       pgn_b64:
         description: Base64 PGN (mode=game)
@@ -51,7 +51,7 @@ permissions:
 # One run per game at a time: a repeated request for the same game waits instead of running twice.
 concurrency:
   # Heavy jobs (pack, facts, studies) share one GitHub allowance: one at a time. A game request is never in that queue.
-  group: analyze-${{ inputs.request_id || (github.event_name == 'schedule' && 'backfill') || (contains(fromJSON('["pack","facts","verify","stop","census","count","endgames"]'), inputs.mode) && 'heavy') || github.run_id }}
+  group: analyze-${{ inputs.request_id || (github.event_name == 'schedule' && 'backfill') || (contains(fromJSON('["pack","archive","facts","verify","stop","census","count","endgames"]'), inputs.mode) && 'heavy') || github.run_id }}
   cancel-in-progress: false
 
 env:
@@ -773,9 +773,42 @@ jobs:
             if (require('fs').existsSync('pack/records-archive.json')) await client.uploadArtifact('records-archive', ['pack/records-archive.json'], 'pack', {retentionDays: 90});
             if (require('fs').existsSync('pack/position-facts.json')) await client.uploadArtifact('position-facts', ['pack/position-facts.json'], 'pack', {retentionDays: 90});
 
+  archive:
+    # Every saved result into the archive (lib/archive.mjs), on 4 machines at once; the pack job then merges the parts.
+    if: inputs.mode == 'archive'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund && npm install --no-save --no-audit --no-fund @actions/artifact@2
+      - name: Download the results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHARD: ${{ matrix.shard }}
+        run: node analyze.mjs archive --shard "$SHARD/4"
+      - name: Save the part
+        if: always()
+        uses: actions/github-script@v7
+        env:
+          SHARD: ${{ matrix.shard }}
+        with:
+          script: |
+            if (!require('fs').existsSync('archive/records-archive-part.json')) return core.info('No part');
+            const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
+            await new DefaultArtifactClient().uploadArtifact('records-archive-part-' + process.env.SHARD, ['archive/records-archive-part.json'], 'archive', {retentionDays: 7});
+
   pack:
     # Rebuilds only the training pack from the results already saved (the batch job also builds it).
-    if: inputs.mode == 'pack'
+    # mode=archive: runs after the archive job and merges its parts.
+    needs: archive
+    if: always() && (inputs.mode == 'pack' || inputs.mode == 'archive')
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
