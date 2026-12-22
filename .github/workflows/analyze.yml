@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis); tablebase = rescore with Stockfish the tablebase plies (±10.00) of every stored record; mates = exact mate counts (ChessDB, Lichess tablebase) for every stored engine mate; refresh = analyze every stored record again from ChessDB; recheck = score provisional moves from ChessDB (also daily); endgames = count Endgame trainer positions (read-only); stop = study Taket!cs Stop! windows (read-only); census = Taket!cs positions per level (read-only); deep = deep recheck of the moves that decide grades and training positions (training-pack games)"
+        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis); tablebase = rescore with Stockfish the tablebase plies (±10.00) of every stored record; mates = exact mate counts (ChessDB, Lichess tablebase) for every stored engine mate; refresh = analyze every stored record again from ChessDB; recheck = score provisional moves from ChessDB (also daily); endgames = count Endgame trainer positions (read-only); stop = study Taket!cs Stop! windows (read-only); census = Taket!cs positions per level (read-only); verify = engine check of Level 1 positions (shard i/n in plies); deep = deep recheck of the moves that decide grades and training positions (training-pack games)"
         default: game
       pgn_b64:
         description: Base64 PGN (mode=game)
@@ -275,6 +275,43 @@ jobs:
           set +o pipefail
           curl -fsSL "$url" | zstd -dc | node calibrate.mjs --games 15000 --records r
 
+  verify:
+    # Engine check of Taket!cs Level 1 positions, shard i/n (input plies) of the saved games; the pack merges them.
+    if: inputs.mode == 'verify'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund && npm install --no-save --no-audit --no-fund @actions/artifact@2
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: engine
+          key: stockfish-17.1-avx2
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p engine
+          curl -fsSL "$SF_URL" -o sf.tar || curl -fsSL "$SF_FALLBACK" -o sf.tar
+          tar -xf sf.tar -C engine
+      - name: Check Level 1 positions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHARD: ${{ inputs.plies || '0/1' }}
+        run: export STOCKFISH="$(find "$PWD/engine" -type f -name 'stockfish*' -perm -u+x 2>/dev/null | head -1)"; export THREADS="$(nproc)"; node analyze.mjs verify --shard "$SHARD" --minutes 270
+      - name: Save the results
+        if: always()
+        uses: actions/github-script@v7
+        env:
+          SHARD: ${{ inputs.plies || '0/1' }}
+        with:
+          script: |
+            if (!require('fs').existsSync('verify/tk-verify.json')) return core.info('No results');
+            const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
+            await new DefaultArtifactClient().uploadArtifact('tk-verify-' + process.env.SHARD.replace('/', '-of-'), ['verify/tk-verify.json'], 'verify', {retentionDays: 90});
+
   census:
     # Read-only: Taket!cs positions per level in the store (printed in the log).
     if: inputs.mode == 'census'
@@ -380,7 +417,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           WINDOW: '500'
-        run: node analyze.mjs pack --window "$WINDOW" --records records --out pack/training-pack.json
+        run: export STOCKFISH="$(find "$PWD/engine" -type f -name 'stockfish*' -perm -u+x 2>/dev/null | head -1)"; export THREADS="$(nproc)"; node analyze.mjs pack --window "$WINDOW" --records records --out pack/training-pack.json
       - name: Save the training pack
         if: always()
         uses: actions/github-script@v7
@@ -448,7 +485,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           WINDOW: ${{ inputs.window || '500' }}
-        run: node analyze.mjs pack --window "$WINDOW" --records records --out pack/training-pack.json
+        run: export STOCKFISH="$(find "$PWD/engine" -type f -name 'stockfish*' -perm -u+x 2>/dev/null | head -1)"; export THREADS="$(nproc)"; node analyze.mjs pack --window "$WINDOW" --records records --out pack/training-pack.json
       - name: Save the training pack
         if: always()
         uses: actions/github-script@v7
@@ -688,18 +725,28 @@ jobs:
     # Rebuilds only the training pack from the results already saved (the batch job also builds it).
     if: inputs.mode == 'pack'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund && npm install --no-save --no-audit --no-fund @actions/artifact@2
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: engine
+          key: stockfish-17.1-avx2
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p engine
+          curl -fsSL "$SF_URL" -o sf.tar || curl -fsSL "$SF_FALLBACK" -o sf.tar
+          tar -xf sf.tar -C engine
       - name: Build the training pack
         env:
           GH_TOKEN: ${{ github.token }}
           WINDOW: ${{ inputs.window || '500' }}
-        run: node analyze.mjs pack --window "$WINDOW" --records none --out pack/training-pack.json
+        run: export STOCKFISH="$(find "$PWD/engine" -type f -name 'stockfish*' -perm -u+x 2>/dev/null | head -1)"; export THREADS="$(nproc)"; node analyze.mjs pack --window "$WINDOW" --records none --out pack/training-pack.json
       - name: Save the training pack
         uses: actions/github-script@v7
         with:

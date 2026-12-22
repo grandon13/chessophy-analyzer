@@ -19,6 +19,7 @@ import {inflateRawSync} from 'node:zlib';
 import {mastersBook} from './lib/book.mjs';
 import {endgamePositions, ENDGAME_FROM, KINDS, TYPES} from './lib/endgames.mjs';
 import {stopMoments, emptyWindows, punishDepth} from './lib/stop.mjs';
+import {verifyPrise, VERIFY_VERSION} from './lib/verify.mjs';
 
 // ChessDB scores replace engine scores wherever ChessDB knows the position.
 export async function withChessDB(record) {
@@ -425,6 +426,27 @@ else if (command === 'pack') {
   await Promise.all(Array.from({length: 8}, async () => { while (next < ids.length) { const id = ids[next++]; try { await one(id); } catch (e) { failed++; console.log(`game ${id.slice(0, 12)}: ${e.message}`); } } }));
   // A pack built from a partial read would replace a good one with fewer games: stop, and the last pack stays.
   if (failed > Math.max(5, ids.length * .02)) { console.log(`PACK NOT BUILT: ${failed} of ${ids.length} games could not be read; the previous pack stays`); process.exit(1); }
+  // Level 1 engine check (lib/verify.mjs): results of the verify shards, then the engine for what is left
+  // (when this job has one, for up to VERIFY_MINUTES). A rejected position is dropped; an unchecked one
+  // stays without v, and the phone leaves it out of Level 1.
+  const checks = new Map();
+  for (const [name, a] of artifacts) if (name.startsWith('tk-verify-')) { try { const d = await download(a.id); if (d.version === VERIFY_VERSION) for (const [k, x] of Object.entries(d.results)) checks.set(k, x); } catch (e) { console.log('verify results not read: ' + e.message); } }
+  const vsf = process.env.STOCKFISH ? engine() : null, vEnd = Date.now() + Number(process.env.VERIFY_MINUTES || 30) * 60000;
+  let vFrom = 0, vNow = 0, vDropped = 0, vLeft = 0;
+  for (const g of entries.values()) {
+    if (g.cv !== CARDS_VERSION || !g.cards) continue;
+    const keep = [];
+    for (const c of g.cards) {
+      if (c.k !== 'prise' || c.v != null) { keep.push(c); continue; }
+      const x = checks.get(g.id + ':' + c.p);
+      if (x && x.f === c.f) { vFrom++; if (x.v == null) { vDropped++; continue; } keep.push({...c, v: x.v}); continue; }
+      if (vsf && Date.now() < vEnd) { let v = null; try { v = await verifyPrise(vsf, c); } catch {} vNow++; if (v == null) { vDropped++; continue; } keep.push({...c, v}); continue; }
+      vLeft++; keep.push(c);
+    }
+    g.cards = keep;
+  }
+  const vKept = [...entries.values()].reduce((n, g) => n + (g.cards || []).filter(c => c.k === 'prise' && c.v != null).length, 0);
+  console.log(`VERIFY Level 1: ${vKept} positions checked and kept · from the shards ${vFrom}, checked now ${vNow}, dropped ${vDropped}, not checked yet ${vLeft}`);
   const sorted = [...entries.values()].sort((a, b) => played(b) - played(a));
   // Review's list: the newest `window` blitz and slower games (bullet trains Taket!cs only). A light entry
   // that falls inside it (the window grew) is downloaded in full while its result is still there.
@@ -438,7 +460,7 @@ else if (command === 'pack') {
   for (const g of [...entries.values()]) if (!keptSources[g.id] && !extraSources[g.id]) notKept[g.id] = sources[g.id];
   // The phone gets the best cards of the store: per kind, the top EXTRA_TOP with a target and EXTRA_NONE without.
   const EXTRA_TOP = Number(args['extra-top'] || 1500), EXTRA_NONE = Number(args['extra-none'] || 300), pick = new Set();
-  const all = extra.filter(g => g.cv === CARDS_VERSION).flatMap(g => (g.cards || []).map((c, i) => ({g, c, i})));
+  const all = extra.filter(g => g.cv === CARDS_VERSION).flatMap(g => (g.cards || []).map((c, i) => ({g, c, i}))).filter(x => x.c.k !== 'prise' || x.c.v != null);
   for (const k of new Set(all.map(x => x.c.k))) {
     const of = all.filter(x => x.c.k === k).sort((a, b) => b.c.s - a.c.s);
     for (const x of of.filter(x => x.c.x.length).slice(0, EXTRA_TOP)) pick.add(x.g.id + ':' + x.i);
@@ -551,6 +573,44 @@ else if (command === 'count') {
   const lichess = await getJSON(`https://lichess.org/api/games/user/${OWNER}?since=${from}&moves=false&ongoing=false`, 'application/x-ndjson');
   for (const g of lichess) { const d = new Date(g.createdAt), k = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')} lichess ${g.speed}`; tally[k] = (tally[k] || 0) + 1; }
   for (const k of Object.keys(tally).sort()) console.log('COUNT', k, tally[k]);
+}
+else if (command === 'verify') {
+  // Engine check of Level 1 (en prise) positions for shard i/n of the saved games (lib/verify.mjs). Writes
+  // verify/tk-verify.json: {"<game id>:<ply>": {f, v}} (v null = rejected). The pack merges every shard.
+  const api = path => fetch('https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY + path, {headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json'}});
+  const unzip = buffer => {
+    let at = buffer.length - 22; while (at >= 0 && buffer.readUInt32LE(at) !== 0x06054b50) at--;
+    const central = buffer.readUInt32LE(at + 16), method = buffer.readUInt16LE(central + 10), size = buffer.readUInt32LE(central + 20), local = buffer.readUInt32LE(central + 42);
+    const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28), data = buffer.subarray(start, start + size);
+    return (method === 8 ? inflateRawSync(data) : data).toString('utf8');
+  };
+  const download = async id => { for (let attempt = 0; ; attempt++) { const r = await api('/actions/artifacts/' + id + '/zip'); if (r.ok) return JSON.parse(unzip(Buffer.from(await r.arrayBuffer()))); if (attempt >= 5) throw Error('artifact ' + id + ': ' + r.status); await new Promise(res => setTimeout(res, 15000 * 2 ** attempt)); } };
+  const artifacts = new Map();
+  for (let page = 1; ; page++) {
+    const list = (await (await api(`/actions/artifacts?per_page=100&page=${page}`)).json()).artifacts || [];
+    for (const a of list) if (!a.expired && a.name.startsWith('game-') && (!artifacts.has(a.name) || a.created_at > artifacts.get(a.name).created_at)) artifacts.set(a.name, a);
+    if (list.length < 100) break;
+  }
+  const [i, n] = String(args.shard || '0/1').split('/').map(Number);
+  const mine = [...artifacts.values()].sort((a, b) => a.name.localeCompare(b.name)).filter((a, k) => k % n === i);
+  const deadline = Date.now() + Number(args.minutes || 240) * 60000, repertoire = loadRepertoire(), sf = engine(), out = {};
+  let next = 0, games = 0, kept = 0, rejected = 0, none = 0, failed = 0;
+  const queue = [], fetchOne = () => { if (next < mine.length) { const a = mine[next++]; queue.push(download(a.id).catch(e => { failed++; return null; })); } };
+  for (let k = 0; k < 8; k++) fetchOne();
+  while (queue.length && Date.now() < deadline) {
+    const record = await queue.shift(); fetchOne();
+    if (!record?.playerColor) continue;
+    let entry; try { entry = packEntry(record, repertoire); } catch { failed++; continue; }
+    games++;
+    for (const c of (entry.cards || []).filter(c => c.k === 'prise')) {
+      let v = null; try { v = await verifyPrise(sf, c); } catch { v = null; }
+      out[entry.id + ':' + c.p] = {f: c.f, v};
+      if (v == null) rejected++; else if (c.x.length) kept++; else none++;
+    }
+  }
+  fs.mkdirSync('verify', {recursive: true});
+  fs.writeFileSync('verify/tk-verify.json', JSON.stringify({version: VERIFY_VERSION, shard: `${i}/${n}`, results: out}));
+  console.log(`VERIFY shard ${i}/${n}: ${games} of ${mine.length} games · kept ${kept} with a free piece, ${none} with nothing free · rejected ${rejected} · failed ${failed}${Date.now() >= deadline ? ' · stopped at the time limit' : ''}`);
 }
 else if (command === 'census') {
   // Read-only: Taket!cs positions per level in the store (every analyzed game), as the phone's Rounds would
