@@ -572,6 +572,13 @@ else if (command === 'census') {
   const cards = entries.filter(g => g.cv === CARDS_VERSION).flatMap(g => g.cards || []);
   const suits = (level, c) => kindsOf(level).includes(c.k) && (c.k === 'count' || c.k === 'move' || c.x.length <= (c.k === 'prise' || c.k === 'guard' ? 3 : 4));
   console.log(`CENSUS store ${store.created_at} · ${entries.length} games, ${entries.filter(g => g.cv === CARDS_VERSION).length} with current cards · ${cards.length} cards`);
+  // The cap: per game, kind and side to move (t), the best 4 with a target are kept. How many games reach it?
+  for (const k of ['prise', 'loose', 'count', 'check', 'guard', 'move']) {
+    let full = 0, any = 0, prio = 0;
+    for (const g of entries) for (const t of ['t', 'a']) { const n = (g.cards || []).filter(c => c.k === k && c.t === t && c.x.length).length; if (n) any++; if (n >= 4) full++; }
+    prio = cards.filter(c => c.k === k && c.x.length && c.r).length;
+    console.log(`CENSUS cap ${k}: ${any} game sides with a target, ${full} at the cap of 4 · ${prio} positions from a real blunder (r)`);
+  }
   for (let level = 1; level <= 7; level++) {
     const ok = cards.filter(c => suits(level, c)), games = new Set();
     for (const g of entries) if ((g.cards || []).some(c => suits(level, c))) games.add(g.id);
