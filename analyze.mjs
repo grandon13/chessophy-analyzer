@@ -434,23 +434,29 @@ else if (command === 'pack') {
   const ids = [...artifacts.keys()].filter(n => n.startsWith('game-')).map(n => n.slice(5));
   for (const f of fs.existsSync(args.records || 'records') ? fs.readdirSync(args.records || 'records') : []) { const id = f.replace(/\.json$/, ''); if (!ids.includes(id)) ids.push(id); }
   const known = new Set(ids);for (const id of [...light.keys(), ...Object.keys(archive.z)]) if (!known.has(id)) { known.add(id); ids.push(id); }
+  // packEntry costs ~0.5 s of CPU per game: it runs on every core (lib/pack-worker.mjs).
+  const {Worker} = await import('node:worker_threads'), cores = Math.max(1, (await import('node:os')).availableParallelism());
+  const workers = Array.from({length: cores}, () => new Worker(new URL('./lib/pack-worker.mjs', import.meta.url))), waiting = new Map();
+  let turn = 0, job = 0;
+  for (const w of workers) w.on('message', ({k, entry, error}) => { const p = waiting.get(k); waiting.delete(k); error ? p.reject(Error(error)) : p.resolve(entry); });
+  const build = record => new Promise((resolve, reject) => { const k = ++job; waiting.set(k, {resolve, reject}); workers[turn++ % workers.length].postMessage({k, record}); });
   const one = async id => {
     const file = recordAt(id), artifact = artifacts.get('game-' + id), at = artifact?.created_at || (file ? 'this run' : store.sources?.[id] || archive.at[id] || 'kept');
     const archived = file ? null : archivedOf(id);
     if (!file && !artifact && !archived) { if (light.has(id)) { entries.set(id, light.get(id)); sources[id] = at; kept90++; } return; } // result expired: its positions stay
     if (!file && !archived && skipped[id] === at && (previous.cardsWindow || 0) >= cardsWindow) { notKept[id] = at; return; } // unreadable before: not again
     let entry;
-    if (file) { entry = packEntry(toArchive(id, JSON.parse(fs.readFileSync(file, 'utf8')), at), repertoire); fresh++; }
+    if (file) { entry = await build(toArchive(id, JSON.parse(fs.readFileSync(file, 'utf8')), at)); fresh++; }
     else if (kept.has(id) && previous.sources?.[id] === at && previous.classification === CLASSIFICATION_VERSION && kept.get(id).digest?.v === DIGEST_VERSION && (kept.get(id).line?.v === LINE_VERSION || !kept.get(id).digest?.summary?.complete || played(kept.get(id)) < LINE_FROM) && (kept.get(id).cv === CARDS_VERSION || !kept.get(id).digest?.summary?.complete)) { entry = kept.get(id); reused++; }
     else if (light.has(id) && store.sources?.[id] === at && light.get(id).cv === CARDS_VERSION) { entry = light.get(id); reused++; }
-    else if (archived) { entry = packEntry(archived, repertoire); fromArchive++; }
-    else { entry = packEntry(toArchive(id, await download(artifact.id), at), repertoire); downloaded++; }
+    else if (archived) { entry = await build(archived); fromArchive++; }
+    else { entry = await build(toArchive(id, await download(artifact.id), at)); downloaded++; }
     // A result not in the archive yet is added (the first runs fill it, FILL_MINUTES at a time).
     if (!file && !archived && !archive.z[id] && artifact && Date.now() < fillEnd) { toArchive(id, await download(artifact.id), at); filled++; }
     if (!entry.playerColor) { notKept[id] = at; return; }
     entries.set(id, entry); sources[id] = at;
   };
-  await Promise.all(Array.from({length: 8}, async () => { while (next < ids.length) { const id = ids[next++]; try { await one(id); } catch (e) { failed++; console.log(`game ${id.slice(0, 12)}: ${e.message}`); } } }));
+  await Promise.all(Array.from({length: Math.max(8, cores * 2)}, async () => { while (next < ids.length) { const id = ids[next++]; try { await one(id); } catch (e) { failed++; console.log(`game ${id.slice(0, 12)}: ${e.message}`); } } }));
   // A pack built from a partial read would replace a good one with fewer games: stop, and the last pack stays.
   if (failed > Math.max(5, ids.length * .02)) { console.log(`PACK NOT BUILT: ${failed} of ${ids.length} games could not be read; the previous pack stays`); process.exit(1); }
   {
@@ -505,7 +511,7 @@ else if (command === 'pack') {
   // Review's list: the newest `window` blitz and slower games (bullet trains Taket!cs only). A light entry
   // that falls inside it (the window grew) is downloaded in full while its result is still there.
   const slow = sorted.filter(g => seconds(g.timeControl) >= 180);
-  for (const [i, g] of slow.slice(0, window).entries()) if (g.light && artifacts.has('game-' + g.id)) { slow[i] = packEntry(archivedOf(g.id) || toArchive(g.id, await download(artifacts.get('game-' + g.id).id), artifacts.get('game-' + g.id).created_at), repertoire); downloaded++; }
+  for (const [i, g] of slow.slice(0, window).entries()) if (g.light && artifacts.has('game-' + g.id)) { slow[i] = await build(archivedOf(g.id) || toArchive(g.id, await download(artifacts.get('game-' + g.id).id), artifacts.get('game-' + g.id).created_at)); downloaded++; }
   const list = slow.slice(0, window).filter(g => !g.light), inList = new Set(list.map(g => g.id));
   // Never fewer games than the last pack (a partial read): stop, and the previous pack stays.
   if (list.length < Math.min(window, previous.games.length) * .9) { console.log(`PACK NOT BUILT: ${list.length} games against ${previous.games.length} in the last pack; the previous pack stays`); process.exit(1); }
@@ -532,6 +538,7 @@ else if (command === 'pack') {
   console.log(`CARDS ${list.reduce((n, g) => n + (g.cards?.length || 0), 0)} in ${list.filter(g => g.cards).length} games`);
   console.log(`LINES since ${new Date(LINE_FROM).toISOString().slice(0, 10)}: ${since.length} games, ${since.filter(g => g.digest.summary.complete).length} complete, ${since.filter(g => g.line?.uci).length} with a line`);
   console.log(`PACK ${list.length} analyzed games (newest ${window}, back to ${oldest?.UTCDate || oldest?.Date || '-'}) · ${mistakes} positions · reused ${reused}, downloaded ${downloaded}, this run ${fresh}, left out ${Object.keys(notKept).length}, failed ${failed} · ${(JSON.stringify(pack).length / 1024).toFixed(0)} KB`);
+  for (const w of workers) w.terminate();
   vsf?.fail(new DOMException('Pack finished.', 'AbortError')); // the engine process would keep the job running
   process.exit(0);
 }
