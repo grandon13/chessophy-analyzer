@@ -360,7 +360,7 @@ jobs:
             core.info(`Saved ${files.length} records`);
       - name: Build the training pack
         # Review's "Mistakes to train" and list summaries for the last `window` games, in one small file.
-        # A shard of a split backfill skips it: the deep recheck it starts at the end builds the pack once.
+        # A shard of a split backfill skips it (parallel shards rebuilding it clash): run mode=pack once all shards end.
         if: always() && !(inputs.mode == 'batch' && inputs.plies != '')
         env:
           GH_TOKEN: ${{ github.token }}
