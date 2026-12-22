@@ -375,15 +375,15 @@ else if (command === 'pack') {
     for (let attempt = 0; ; attempt++) {
       const r = await api('/actions/artifacts/' + id + '/zip');
       if (r.ok) return JSON.parse(unzip(Buffer.from(await r.arrayBuffer())));
-      if (![403, 429, 500, 502, 503].includes(r.status) || attempt >= 5) throw Error('artifact ' + id + ': ' + r.status);
-      await new Promise(res => setTimeout(res, 15000 * 2 ** attempt));
+      if (![403, 429, 500, 502, 503].includes(r.status) || attempt >= 7) throw Error('artifact ' + id + ': ' + r.status);
+      await new Promise(res => setTimeout(res, 30000 * 2 ** Math.min(attempt, 5)));
     }
   };
   const window = Number(args.window || 500);
   const artifacts = new Map(); // newest non-expired artifact per name
   for (let page = 1; ; page++) {
     let r;
-    for (let attempt = 0; ; attempt++) { r = await api(`/actions/artifacts?per_page=100&page=${page}`); if (r.ok || attempt >= 5) break; await new Promise(res => setTimeout(res, 15000 * 2 ** attempt)); }
+    for (let attempt = 0; ; attempt++) { r = await api(`/actions/artifacts?per_page=100&page=${page}`); if (r.ok || attempt >= 8) break; await new Promise(res => setTimeout(res, 60000 * 2 ** Math.min(attempt, 3))); }
     if (!r.ok) { console.log(`PACK NOT BUILT: the list of results could not be read (${r.status}); the previous pack stays`); process.exit(1); }
     const list = (await r.json()).artifacts || [];
     for (const a of list) if (!a.expired && (!artifacts.has(a.name) || a.created_at > artifacts.get(a.name).created_at)) artifacts.set(a.name, a);
