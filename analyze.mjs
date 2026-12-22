@@ -20,6 +20,7 @@ import {mastersBook} from './lib/book.mjs';
 import {endgamePositions, ENDGAME_FROM, KINDS, TYPES} from './lib/endgames.mjs';
 import {stopMoments, emptyWindows, punishDepth} from './lib/stop.mjs';
 import {verifyPrise, VERIFY_VERSION} from './lib/verify.mjs';
+import {factOf, factKey, priseOf, FACTS_VERSION} from './lib/facts.mjs';
 
 // ChessDB scores replace engine scores wherever ChessDB knows the position.
 export async function withChessDB(record) {
@@ -402,6 +403,20 @@ else if (command === 'pack') {
   const lastStore = artifacts.get('taketics-store');
   if (lastStore) { try { store = await download(lastStore.id); } catch (e) { console.log('previous store not read: ' + e.message); } }
   const light = new Map(store.entries.map(g => [g.id, g]));
+  // Every saved result in one file (artifact records-archive), so a rebuild reads one file instead of one
+  // download per game, and results outlive the 90-day game-<id> artifacts. Renewed by every pack. A record
+  // is used while it is the one of the newest game-<id> artifact (or that artifact has expired).
+  let archive = {format: 'chessophy-records', version: 1, at: {}, records: {}};
+  if (artifacts.get('records-archive')) { try { archive = await download(artifacts.get('records-archive').id); } catch (e) { console.log('ARCHIVE not read: ' + e.message + '; the games are downloaded one by one'); } }
+  const archived0 = Object.keys(archive.records).length, fillEnd = Date.now() + Number(process.env.FILL_MINUTES ?? 15) * 60000;
+  let fromArchive = 0, filled = 0;
+  const archivedOf = id => { const a = artifacts.get('game-' + id); return archive.records[id] && (!a || archive.at[id] === a.created_at) ? archive.records[id] : null; };
+  const toArchive = (id, record, at) => { if (record?.id === id) { archive.records[id] = record; archive.at[id] = at; } return record; };
+  // Engine facts per position (lib/facts.mjs, artifact position-facts), with the parts the facts job adds.
+  let facts = {version: FACTS_VERSION, facts: {}};
+  if (artifacts.get('position-facts')) { try { const f = await download(artifacts.get('position-facts').id); if (f.version === FACTS_VERSION) facts = f; } catch (e) { console.log('FACTS not read: ' + e.message); } }
+  const facts0 = Object.keys(facts.facts).length;
+  for (const [name, a] of artifacts) if (name.startsWith('facts-part-')) { try { const f = await download(a.id); if (f.version === FACTS_VERSION) Object.assign(facts.facts, f.facts); } catch (e) { console.log(name + ' not read: ' + e.message); } }
   // Level 1 engine check (lib/verify.mjs): the verify shards bring their games' light entries (cards checked)
   // and the result of every check.
   const checks = new Map();
@@ -415,22 +430,33 @@ else if (command === 'pack') {
   let reused = 0, downloaded = 0, fresh = 0, next = 0, failed = 0, kept90 = 0;
   const ids = [...artifacts.keys()].filter(n => n.startsWith('game-')).map(n => n.slice(5));
   for (const f of fs.existsSync(args.records || 'records') ? fs.readdirSync(args.records || 'records') : []) { const id = f.replace(/\.json$/, ''); if (!ids.includes(id)) ids.push(id); }
-  const known = new Set(ids);for (const id of light.keys()) if (!known.has(id)) ids.push(id);
+  const known = new Set(ids);for (const id of [...light.keys(), ...Object.keys(archive.records)]) if (!known.has(id)) { known.add(id); ids.push(id); }
   const one = async id => {
-    const file = recordAt(id), artifact = artifacts.get('game-' + id), at = artifact?.created_at || (file ? 'this run' : store.sources?.[id] || 'kept');
-    if (!file && !artifact) { if (light.has(id)) { entries.set(id, light.get(id)); sources[id] = at; kept90++; } return; } // result expired: its positions stay
-    if (!file && skipped[id] === at && (previous.cardsWindow || 0) >= cardsWindow) { notKept[id] = at; return; } // unreadable before: not again
+    const file = recordAt(id), artifact = artifacts.get('game-' + id), at = artifact?.created_at || (file ? 'this run' : store.sources?.[id] || archive.at[id] || 'kept');
+    const archived = file ? null : archivedOf(id);
+    if (!file && !artifact && !archived) { if (light.has(id)) { entries.set(id, light.get(id)); sources[id] = at; kept90++; } return; } // result expired: its positions stay
+    if (!file && !archived && skipped[id] === at && (previous.cardsWindow || 0) >= cardsWindow) { notKept[id] = at; return; } // unreadable before: not again
     let entry;
-    if (file) { entry = packEntry(JSON.parse(fs.readFileSync(file, 'utf8')), repertoire); fresh++; }
+    if (file) { entry = packEntry(toArchive(id, JSON.parse(fs.readFileSync(file, 'utf8')), at), repertoire); fresh++; }
     else if (kept.has(id) && previous.sources?.[id] === at && previous.classification === CLASSIFICATION_VERSION && kept.get(id).digest?.v === DIGEST_VERSION && (kept.get(id).line?.v === LINE_VERSION || !kept.get(id).digest?.summary?.complete || played(kept.get(id)) < LINE_FROM) && (kept.get(id).cv === CARDS_VERSION || !kept.get(id).digest?.summary?.complete)) { entry = kept.get(id); reused++; }
     else if (light.has(id) && store.sources?.[id] === at && light.get(id).cv === CARDS_VERSION) { entry = light.get(id); reused++; }
-    else { entry = packEntry(await download(artifact.id), repertoire); downloaded++; }
+    else if (archived) { entry = packEntry(archived, repertoire); fromArchive++; }
+    else { entry = packEntry(toArchive(id, await download(artifact.id), at), repertoire); downloaded++; }
+    // A result not in the archive yet is added (the first runs fill it, FILL_MINUTES at a time).
+    if (!file && !archived && !archive.records[id] && artifact && Date.now() < fillEnd) { toArchive(id, await download(artifact.id), at); filled++; }
     if (!entry.playerColor) { notKept[id] = at; return; }
     entries.set(id, entry); sources[id] = at;
   };
   await Promise.all(Array.from({length: 8}, async () => { while (next < ids.length) { const id = ids[next++]; try { await one(id); } catch (e) { failed++; console.log(`game ${id.slice(0, 12)}: ${e.message}`); } } }));
   // A pack built from a partial read would replace a good one with fewer games: stop, and the last pack stays.
   if (failed > Math.max(5, ids.length * .02)) { console.log(`PACK NOT BUILT: ${failed} of ${ids.length} games could not be read; the previous pack stays`); process.exit(1); }
+  {
+    // Never an archive with fewer games than the last one (a partial read): then the last one stays.
+    const n = Object.keys(archive.records).length, missing = ids.filter(id => artifacts.has('game-' + id) && !archive.records[id]).length;
+    fs.mkdirSync('pack', {recursive: true});
+    if (n >= archived0) fs.writeFileSync('pack/records-archive.json', JSON.stringify(archive));
+    console.log(`ARCHIVE ${n} games${n < archived0 ? ' (fewer than the last one: not saved)' : ''} · read from it ${fromArchive}, added ${n - archived0} (filled ${filled}), not in it yet ${missing}`);
+  }
   // Level 1 engine check (lib/verify.mjs): results of the verify shards, then the engine for what is left
   // (when this job has one, for up to VERIFY_MINUTES). A rejected position is dropped; an unchecked one
   // stays without v, and the phone leaves it out of Level 1.
@@ -453,11 +479,22 @@ else if (command === 'pack') {
   for (let i = 0; i < Math.max(withTarget.length, without.length); i++) { if (i < withTarget.length) order.push(withTarget[i]); if (i % 4 === 0 && i / 4 < without.length) order.push(without[i / 4]); }
   for (const t of without.slice(Math.ceil(withTarget.length / 4))) order.push(t);
   const dropped = new Set();
+  let vFacts = 0, factsNew = 0;
   for (const t of order) {
-    if (!vsf || Date.now() >= vEnd) { vLeft++; continue; }
-    let v = null; try { v = await verifyPrise(vsf, t.c); } catch {} vNow++;
+    // The position's engine facts: kept from before, or computed now while the time lasts.
+    const k = factKey(t.c.f);
+    let f = facts.facts[k];
+    if (f === undefined) {
+      if (!vsf || Date.now() >= vEnd) { vLeft++; continue; }
+      try { f = facts.facts[k] = await factOf(vsf, t.c.f); factsNew++; } catch { vLeft++; continue; }
+    } else vFacts++;
+    let v; try { v = await priseOf(vsf, t.c, f); } catch { vLeft++; continue; } // needs one more search and there is no engine
+    vNow++;
     if (v == null) { vDropped++; dropped.add(t.c); } else t.c.v = v;
   }
+  // Written every time, so the artifact is renewed (90 days) even when nothing changed.
+  if (Object.keys(facts.facts).length >= facts0) fs.writeFileSync((fs.mkdirSync('pack', {recursive: true}), 'pack/position-facts.json'), JSON.stringify(facts));
+  console.log(`FACTS ${Object.keys(facts.facts).length} positions (${factsNew} computed now) · Level 1 decided from saved facts ${vFacts}`);
   if (dropped.size) for (const g of entries.values()) if (g.cards) g.cards = g.cards.filter(c => !dropped.has(c));
   const vKept = [...entries.values()].reduce((n, g) => n + (g.cards || []).filter(c => c.k === 'prise' && c.v != null).length, 0);
   console.log(`VERIFY Level 1: ${vKept} positions checked and kept · from the shards ${vFrom}, checked now ${vNow}, dropped ${vDropped}, not checked yet ${vLeft}`);
@@ -465,7 +502,7 @@ else if (command === 'pack') {
   // Review's list: the newest `window` blitz and slower games (bullet trains Taket!cs only). A light entry
   // that falls inside it (the window grew) is downloaded in full while its result is still there.
   const slow = sorted.filter(g => seconds(g.timeControl) >= 180);
-  for (const [i, g] of slow.slice(0, window).entries()) if (g.light && artifacts.has('game-' + g.id)) { slow[i] = packEntry(await download(artifacts.get('game-' + g.id).id), repertoire); downloaded++; }
+  for (const [i, g] of slow.slice(0, window).entries()) if (g.light && artifacts.has('game-' + g.id)) { slow[i] = packEntry(archivedOf(g.id) || toArchive(g.id, await download(artifacts.get('game-' + g.id).id), artifacts.get('game-' + g.id).created_at), repertoire); downloaded++; }
   const list = slow.slice(0, window).filter(g => !g.light), inList = new Set(list.map(g => g.id));
   // Never fewer games than the last pack (a partial read): stop, and the previous pack stays.
   if (list.length < Math.min(window, previous.games.length) * .9) { console.log(`PACK NOT BUILT: ${list.length} games against ${previous.games.length} in the last pack; the previous pack stays`); process.exit(1); }
@@ -492,6 +529,8 @@ else if (command === 'pack') {
   console.log(`CARDS ${list.reduce((n, g) => n + (g.cards?.length || 0), 0)} in ${list.filter(g => g.cards).length} games`);
   console.log(`LINES since ${new Date(LINE_FROM).toISOString().slice(0, 10)}: ${since.length} games, ${since.filter(g => g.digest.summary.complete).length} complete, ${since.filter(g => g.line?.uci).length} with a line`);
   console.log(`PACK ${list.length} analyzed games (newest ${window}, back to ${oldest?.UTCDate || oldest?.Date || '-'}) · ${mistakes} positions · reused ${reused}, downloaded ${downloaded}, this run ${fresh}, left out ${Object.keys(notKept).length}, failed ${failed} · ${(JSON.stringify(pack).length / 1024).toFixed(0)} KB`);
+  vsf?.fail(new DOMException('Pack finished.', 'AbortError')); // the engine process would keep the job running
+  process.exit(0);
 }
 else if (command === 'stop') {
   // Read-only study for Taket!cs Stop!: the mistakes of every saved game, how their punishment wins
@@ -635,6 +674,54 @@ else if (command === 'verify') {
   fs.mkdirSync('verify', {recursive: true});
   fs.writeFileSync('verify/tk-verify.json', JSON.stringify({version: VERIFY_VERSION, cv: CARDS_VERSION, shard: `${i}/${n}`, results: out, entries, sources}));
   console.log(`VERIFY shard ${i}/${n}: ${games} of ${mine.length} games · kept ${kept} with a free piece, ${none} with nothing free · rejected ${rejected} · failed ${failed}${Date.now() >= deadline ? ' · stopped at the time limit' : ''}`);
+}
+else if (command === 'facts') {
+  // Engine facts (lib/facts.mjs) for the Taket!cs positions of every game that need the engine (en prise,
+  // blunder check, defended still falls, winning move), shard i/n, best positions first, for --minutes.
+  // Reads only the taketics-store (every game's cards) and position-facts: no game is downloaded.
+  // Writes facts/facts-part.json; the pack merges every part into position-facts.
+  const api = path => fetch('https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY + path, {headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json'}});
+  const unzip = buffer => {
+    let at = buffer.length - 22; while (at >= 0 && buffer.readUInt32LE(at) !== 0x06054b50) at--;
+    const central = buffer.readUInt32LE(at + 16), method = buffer.readUInt16LE(central + 10), size = buffer.readUInt32LE(central + 20), local = buffer.readUInt32LE(central + 42);
+    const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28), data = buffer.subarray(start, start + size);
+    return (method === 8 ? inflateRawSync(data) : data).toString('utf8');
+  };
+  const latest = async name => {
+    for (let attempt = 0; ; attempt++) {
+      const r = await api('/actions/artifacts?per_page=10&name=' + name);
+      if (r.ok) { const a = ((await r.json()).artifacts || []).filter(x => !x.expired).sort((x, y) => y.created_at.localeCompare(x.created_at))[0]; if (!a) return null;
+        const z = await api('/actions/artifacts/' + a.id + '/zip'); if (z.ok) return JSON.parse(unzip(Buffer.from(await z.arrayBuffer()))); }
+      if (attempt >= 6) throw Error(name + ' could not be read');
+      await new Promise(res => setTimeout(res, 30000 * 2 ** Math.min(attempt, 4)));
+    }
+  };
+  const store = args.store ? JSON.parse(fs.readFileSync(args.store, 'utf8')) : await latest('taketics-store');
+  if (!store) { console.log('FACTS NOT RUN: no taketics-store'); process.exit(1); }
+  const have = args.facts ? fs.existsSync(args.facts) && JSON.parse(fs.readFileSync(args.facts, 'utf8')) : await latest('position-facts');
+  const known = have?.version === FACTS_VERSION ? have.facts : {};
+  // Best first: en prise with something to take, en prise with nothing, then the winning move, defended still
+  // falls and blunder check, each by score. One search per position, whatever kinds share it.
+  const RANK = {prise: 0, move: 2, guard: 3, check: 4}, seen = new Set(), list = [];
+  for (const g of store.entries || []) if (g.cv === CARDS_VERSION) for (const c of g.cards || []) {
+    if (!(c.k in RANK)) continue;
+    const k = factKey(c.f); if (known[k] !== undefined || seen.has(k)) continue; seen.add(k);
+    list.push({k, c, r: RANK[c.k] + (c.k === 'prise' && !c.x.length ? 1 : 0)});
+  }
+  list.sort((a, b) => a.r - b.r || b.c.s - a.c.s || a.k.localeCompare(b.k));
+  const [i, n] = String(args.shard || '0/1').split('/').map(Number), mine = list.filter((_, j) => j % n === i);
+  const deadline = Date.now() + Number(args.minutes || 60) * 60000, sf = engine(), out = {};
+  let done = 0, failed = 0;
+  for (const t of mine) {
+    if (Date.now() >= deadline) break;
+    try { const f = await factOf(sf, t.c.f); if (f && t.c.k === 'prise') await priseOf(sf, t.c, f); out[t.k] = f; done++; } catch { failed++; sf.rootKey = null; }
+  }
+  sf.fail(new DOMException('Facts finished.', 'AbortError'));
+  fs.mkdirSync('facts', {recursive: true});
+  fs.writeFileSync('facts/facts-part.json', JSON.stringify({version: FACTS_VERSION, shard: `${i}/${n}`, facts: out}));
+  const by = k => mine.filter(t => t.c.k === k).length;
+  console.log(`FACTS shard ${i}/${n}: ${done} of ${mine.length} positions (all shards ${list.length} without facts; en prise ${by('prise')}, winning move ${by('move')}, defended ${by('guard')}, blunder check ${by('check')}) · failed ${failed}${done + failed < mine.length ? ' · stopped at the time limit' : ''}`);
+  process.exit(0);
 }
 else if (command === 'census') {
   // Read-only: Taket!cs positions per level in the store (every analyzed game), as the phone's Rounds would
