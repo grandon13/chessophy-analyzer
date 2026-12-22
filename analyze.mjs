@@ -436,18 +436,29 @@ else if (command === 'pack') {
   // stays without v, and the phone leaves it out of Level 1.
   const vsf = process.env.STOCKFISH ? engine() : null, vEnd = Date.now() + Number(process.env.VERIFY_MINUTES || 30) * 60000;
   let vFrom = 0, vNow = 0, vDropped = 0, vLeft = 0;
+  const todo = [];
   for (const g of entries.values()) {
     if (g.cv !== CARDS_VERSION || !g.cards) continue;
-    const keep = [];
-    for (const c of g.cards) {
-      if (c.k !== 'prise' || c.v != null) { keep.push(c); continue; }
+    g.cards = g.cards.flatMap(c => {
+      if (c.k !== 'prise' || c.v != null) return [c];
       const x = checks.get(g.id + ':' + c.p);
-      if (x && x.f === c.f) { vFrom++; if (x.v == null) { vDropped++; continue; } keep.push({...c, v: x.v}); continue; }
-      if (vsf && Date.now() < vEnd) { let v = null; try { v = await verifyPrise(vsf, c); } catch {} vNow++; if (v == null) { vDropped++; continue; } keep.push({...c, v}); continue; }
-      vLeft++; keep.push(c);
-    }
-    g.cards = keep;
+      if (x && x.f === c.f) { vFrom++; if (x.v == null) { vDropped++; return []; } return [{...c, v: x.v}]; }
+      const copy = {...c}; todo.push({g, c: copy}); return [copy];
+    });
   }
+  // The engine checks the best first (with something to take by score, then the best "nothing free"), so the
+  // positions the phone uses are checked first; what time leaves is checked by later runs.
+  const withTarget = todo.filter(t => t.c.x.length).sort((a, b) => b.c.s - a.c.s), without = todo.filter(t => !t.c.x.length).sort((a, b) => b.c.s - a.c.s);
+  const order = [];
+  for (let i = 0; i < Math.max(withTarget.length, without.length); i++) { if (i < withTarget.length) order.push(withTarget[i]); if (i % 4 === 0 && i / 4 < without.length) order.push(without[i / 4]); }
+  for (const t of without.slice(Math.ceil(withTarget.length / 4))) order.push(t);
+  const dropped = new Set();
+  for (const t of order) {
+    if (!vsf || Date.now() >= vEnd) { vLeft++; continue; }
+    let v = null; try { v = await verifyPrise(vsf, t.c); } catch {} vNow++;
+    if (v == null) { vDropped++; dropped.add(t.c); } else t.c.v = v;
+  }
+  if (dropped.size) for (const g of entries.values()) if (g.cards) g.cards = g.cards.filter(c => !dropped.has(c));
   const vKept = [...entries.values()].reduce((n, g) => n + (g.cards || []).filter(c => c.k === 'prise' && c.v != null).length, 0);
   console.log(`VERIFY Level 1: ${vKept} positions checked and kept · from the shards ${vFrom}, checked now ${vNow}, dropped ${vDropped}, not checked yet ${vLeft}`);
   const sorted = [...entries.values()].sort((a, b) => played(b) - played(a));

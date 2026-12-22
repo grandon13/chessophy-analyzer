@@ -746,6 +746,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           WINDOW: ${{ inputs.window || '500' }}
+          VERIFY_MINUTES: '75'
         run: export STOCKFISH="$(find "$PWD/engine" -type f -name 'stockfish*' -perm -u+x 2>/dev/null | head -1)"; export THREADS="$(nproc)"; node analyze.mjs pack --window "$WINDOW" --records none --out pack/training-pack.json
       - name: Save the training pack
         uses: actions/github-script@v7
