@@ -123,7 +123,7 @@ export function loadRepertoire() {
 }
 
 export async function parseOwnerGame(pgn) {
-  // The owner's second Chess.com account (SECOND) is analyzed on request too; it is not in the pack.
+  // The owner's second Chess.com account (SECOND) is analyzed like the main one: on request, in the daily run and in the pack.
   for (const handle of [OWNER, SECOND]) {
     const {games, errors} = await importPGNs(pgn, handle);
     if (!games.length) throw Error('Invalid PGN: ' + (errors[0]?.message || 'no game'));
@@ -194,13 +194,17 @@ export const KEEP_SPEEDS = ['blitz', 'rapid', 'classical', 'daily'];
 const lichessSpeed = s => s === 'daily' ? 'correspondence' : s, fromLichess = s => s === 'correspondence' ? 'daily' : s;
 export async function ownerGamesSince(since, {until = null, speeds = KEEP_SPEEDS} = {}) {
   const from = Date.parse(since + 'T00:00:00Z'), to = until ? Date.parse(until + 'T00:00:00Z') : Infinity, pgns = [];
-  const index = await getJSON(`https://api.chess.com/pub/player/${OWNER}/games/archives`);
-  for (const archive of index.archives) {
-    const [y, m] = archive.split('/').slice(-2).map(Number);
-    if (Date.UTC(y, m, 1) <= from || Date.UTC(y, m - 1, 1) >= to) continue; // month outside the range
-    const data = await getJSON(archive);
-    pgns.push(...data.games.filter(g => g.rules === 'chess' && speeds.includes(g.time_class) && g.end_time * 1000 >= from && g.end_time * 1000 < to && g.pgn).map(g => g.pgn));
-  }
+  // Both Chess.com accounts. The second one failing never stops the main account's daily run.
+  for (const user of [OWNER, SECOND]) try {
+    const index = await getJSON(`https://api.chess.com/pub/player/${user}/games/archives`);
+    for (const archive of index.archives) {
+      const [y, m] = archive.split('/').slice(-2).map(Number);
+      if (Date.UTC(y, m, 1) <= from || Date.UTC(y, m - 1, 1) >= to) continue; // month outside the range
+      const data = await getJSON(archive), before = pgns.length;
+      pgns.push(...data.games.filter(g => g.rules === 'chess' && speeds.includes(g.time_class) && g.end_time * 1000 >= from && g.end_time * 1000 < to && g.pgn).map(g => g.pgn));
+      if (user === SECOND) console.log(`${SECOND} ${y}-${String(m).padStart(2, '0')}: ${pgns.length - before} games`);
+    }
+  } catch (e) { if (user === OWNER) throw e; console.log(`${SECOND} not read: ${e.message}`); }
   const range = `since=${from}` + (until ? `&until=${to}` : '');
   const lichess = await getJSON(`https://lichess.org/api/games/user/${OWNER}?${range}&perfType=${speeds.map(lichessSpeed).join(',')}&pgnInJson=true&clocks=true&evals=false&opening=true&ongoing=false`, 'application/x-ndjson');
   pgns.push(...lichess.filter(g => !['created', 'started'].includes(g.status) && speeds.includes(fromLichess(g.speed)) && g.pgn).map(g => g.pgn));
