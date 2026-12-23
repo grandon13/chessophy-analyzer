@@ -643,7 +643,7 @@ else if (command === 'pick') {
     let g; try { g = getRecord(archive, id); } catch { continue; }
     if (!/chess\.com/i.test(g.platform || g.headers?.Site || '') || !g.playerColor || !Array.isArray(g.results)) continue;
     const n = {mine: {}, theirs: {}};
-    g.results.forEach((r, i) => { if (!r?.grade) return; const side = (i % 2 === 0) === (g.playerColor === 'w') ? 'mine' : 'theirs'; n[side][r.grade] = (n[side][r.grade] || 0) + 1; });
+    g.results.forEach((r, i) => { let label; try { label = classifyMove(g, i, r).label; } catch { return; } if (!label || label === 'Not analyzed') return; const side = (i % 2 === 0) === (g.playerColor === 'w') ? 'mine' : 'theirs'; n[side][label] = (n[side][label] || 0) + 1; });
     const c = (k, s) => (n.mine[k] || 0) * (s === 'theirs' ? 0 : 1) + (s === 'mine' ? 0 : (n.theirs[k] || 0));
     const h = g.headers || {};
     rows.push({id, date: h.UTCDate || h.Date, tc: h.TimeControl, color: g.playerColor, opp: g.playerColor === 'w' ? h.Black : h.White, res: h.Result, plies: g.moves?.length || 0, link: h.Link || '',
