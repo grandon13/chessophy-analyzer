@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis); tablebase = rescore with Stockfish the tablebase plies (±10.00) of every stored record; mates = exact mate counts (ChessDB, Lichess tablebase) for every stored engine mate; refresh = analyze every stored record again from ChessDB; recheck = score provisional moves from ChessDB (also daily); endgames = count Endgame trainer positions (read-only); stop = study Taket!cs Stop! windows (read-only); census = Taket!cs positions per level (read-only); archive = every saved result into one archive on 4 machines, then the pack; facts = engine facts for Taket!cs positions on 8 machines (limit = minutes per machine), then mode=pack merges them; verify = engine check of Level 1 positions (shard i/n in plies); friend = print every rapid game of the Chess.com player named in request_id, last 5 months (read-only); deep = deep recheck of the moves that decide grades and training positions (training-pack games)"
+        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis); tablebase = rescore with Stockfish the tablebase plies (±10.00) of every stored record; mates = exact mate counts (ChessDB, Lichess tablebase) for every stored engine mate; refresh = analyze every stored record again from ChessDB; recheck = score provisional moves from ChessDB (also daily); endgames = count Endgame trainer positions (read-only); stop = study Taket!cs Stop! windows (read-only); census = Taket!cs positions per level (read-only); archive = every saved result into one archive on 4 machines, then the pack; facts = engine facts for Taket!cs positions on 8 machines (limit = minutes per machine), then mode=pack merges them; verify = engine check of Level 1 positions (shard i/n in plies); friend = print every rapid game of the Chess.com player named in request_id, every month (read-only); deep = deep recheck of the moves that decide grades and training positions (training-pack games)"
         default: game
       pgn_b64:
         description: Base64 PGN (mode=game)
@@ -381,7 +381,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - run: node analyze.mjs friend --user "${{ inputs.request_id }}" --months 5
+      - run: node analyze.mjs friend --user "${{ inputs.request_id }}" --months 120
 
   pick:
     if: inputs.mode == 'pick'
