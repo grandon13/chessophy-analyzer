@@ -651,7 +651,9 @@ else if (command === 'pick') {
     const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28), data = buffer.subarray(start, start + size);
     return (method === 8 ? inflateRawSync(data) : data).toString('utf8');
   };
-  const a = ((await (await api('/actions/artifacts?per_page=10&name=records-archive')).json()).artifacts || []).filter(x => !x.expired).sort((x, y) => y.created_at.localeCompare(x.created_at))[0];
+  const listing = await (await api('/actions/artifacts?per_page=10&name=records-archive')).json();
+  const a = (listing.artifacts || []).filter(x => !x.expired).sort((x, y) => y.created_at.localeCompare(x.created_at))[0];
+  if (!a) throw Error('records-archive not listed: ' + JSON.stringify(listing).slice(0, 300));
   const archive = JSON.parse(unzip(Buffer.from(await (await api('/actions/artifacts/' + a.id + '/zip')).arrayBuffer())));
   const rows = [];
   const [si, sn] = String(args.shard || '0/1').split('/').map(Number);
