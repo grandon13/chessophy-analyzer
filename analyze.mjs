@@ -626,6 +626,36 @@ else if (command === 'endgames') {
     console.log(`ENDGAMES ${k}: ${of.length} · ` + TYPES.map(t => `${t} ${of.filter(p => p.type === t).length}`).join(', ') + ` · goals ` + ['win', 'draw', 'mate'].map(g => `${g} ${of.filter(p => p.goal === g).length}`).join(', ') + ` · 7 pieces or fewer ${of.filter(p => p.pieces <= 7).length}`);
   }
 }
+else if (command === 'pick') {
+  // Read-only: from the records archive (one download), the chess.com games most useful to calibrate
+  // Review against chess.com's Game Review: our Brilliant and Great moves, Misses, and close calls. Writes nothing.
+  const api = (path, opts = {}) => fetch('https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY + path, {...opts, headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json', ...(opts.headers || {})}});
+  const unzip = buffer => {
+    let at = buffer.length - 22; while (at >= 0 && buffer.readUInt32LE(at) !== 0x06054b50) at--;
+    const central = buffer.readUInt32LE(at + 16), method = buffer.readUInt16LE(central + 10), size = buffer.readUInt32LE(central + 20), local = buffer.readUInt32LE(central + 42);
+    const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28), data = buffer.subarray(start, start + size);
+    return (method === 8 ? inflateRawSync(data) : data).toString('utf8');
+  };
+  const a = ((await (await api('/actions/artifacts?per_page=10&name=records-archive')).json()).artifacts || []).filter(x => !x.expired).sort((x, y) => y.created_at.localeCompare(x.created_at))[0];
+  const archive = JSON.parse(unzip(Buffer.from(await (await api('/actions/artifacts/' + a.id + '/zip')).arrayBuffer())));
+  const rows = [];
+  for (const id of Object.keys(archive.z)) {
+    let g; try { g = getRecord(archive, id); } catch { continue; }
+    if (!/chess\.com/i.test(g.platform || g.headers?.Site || '') || !g.playerColor || !Array.isArray(g.results)) continue;
+    const n = {mine: {}, theirs: {}};
+    g.results.forEach((r, i) => { if (!r?.grade) return; const side = (i % 2 === 0) === (g.playerColor === 'w') ? 'mine' : 'theirs'; n[side][r.grade] = (n[side][r.grade] || 0) + 1; });
+    const c = (k, s) => (n.mine[k] || 0) * (s === 'theirs' ? 0 : 1) + (s === 'mine' ? 0 : (n.theirs[k] || 0));
+    const h = g.headers || {};
+    rows.push({id, date: h.UTCDate || h.Date, tc: h.TimeControl, color: g.playerColor, opp: g.playerColor === 'w' ? h.Black : h.White, res: h.Result, plies: g.moves?.length || 0, link: h.Link || '',
+      br: c('Brilliant'), brMine: n.mine.Brilliant || 0, gr: c('Great'), miss: c('Miss'), bl: c('Blunder'), mi: c('Mistake'), inn: c('Inaccuracy'), tricky: c('Tricky')});
+  }
+  const show = (title, list) => { console.log('PICK ' + title); for (const r of list.slice(0, 12)) console.log('PICK  ' + [r.date, r.tc, r.color === 'w' ? 'White' : 'Black', 'vs ' + r.opp, r.res, r.plies + ' plies', `!!${r.br}(mine ${r.brMine}) !${r.gr} miss${r.miss} ??${r.bl} ?${r.mi} ?!${r.inn} !?${r.tricky}`, r.link].join(' | ')); };
+  console.log(`PICK ${rows.length} chess.com games in the archive`);
+  show('Brilliant (ours), yours first', rows.filter(r => r.br).sort((x, y) => y.brMine - x.brMine || y.br - x.br || y.gr - x.gr));
+  show('Great moves and Misses', rows.filter(r => r.plies >= 40).sort((x, y) => (y.gr + y.miss) - (x.gr + x.miss)));
+  show('Every grade present (Great, Miss, Blunder, Mistake, Inaccuracy)', rows.filter(r => r.gr && r.miss && r.bl && r.mi && r.inn && r.plies >= 50 && r.plies <= 110).sort((x, y) => (y.gr + y.miss + y.mi + y.inn) - (x.gr + x.miss + x.mi + x.inn)));
+  process.exit(0);
+}
 else if (command === 'count') {
   // Counts owner games per month and time class since a date; starts nothing.
   const from = Date.parse((args.since || '2024-12-01') + 'T00:00:00Z'), tally = {};

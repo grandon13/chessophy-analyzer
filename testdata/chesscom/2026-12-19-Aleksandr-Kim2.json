@@ -1,0 +1,334 @@
+{
+ "game": {
+  "white": "grandon13",
+  "black": "Aleksandr-Kim2",
+  "result": "0-1",
+  "date": "2026-12-19",
+  "url": "https://www.chess.com/game/live/3eaf217c-fbab-11f1-901b-3441de01000f",
+  "recordId": "6820d17260c02aa87d058686eb9e8b7bd927ec1c1860f7b8147fc1331eacae42"
+ },
+ "summary": {
+  "accuracy": {
+   "white": 82.6,
+   "black": 91
+  },
+  "gameRating": {
+   "white": 1950,
+   "black": 2250
+  },
+  "counts": {
+   "white": {
+    "Brilliant": 0,
+    "Great": 0,
+    "Best": 5,
+    "Excellent": 6,
+    "Good": 1,
+    "Book": 6,
+    "Inaccuracy": 1,
+    "Mistake": 2,
+    "Miss": 1,
+    "Blunder": 1
+   },
+   "black": {
+    "Brilliant": 0,
+    "Great": 1,
+    "Best": 6,
+    "Excellent": 5,
+    "Good": 4,
+    "Book": 5,
+    "Inaccuracy": 1,
+    "Mistake": 0,
+    "Miss": 1,
+    "Blunder": 0
+   }
+  },
+  "phases": {
+   "white": {
+    "Opening": "Best",
+    "Tactics": "Good",
+    "Strategy": "Excellent"
+   }
+  }
+ },
+ "source": "chess.com Game Review (screen recording, 23 Dec 2026, read frame by frame); evals in pawns from White perspective",
+ "coverage": "complete: all 46 plies with label and eval",
+ "notes": "20.Rae1 is the decisive Blunder (20...Rxf3 Great). 15.f3 and 14...fxe4 are both Miss.",
+ "moves": [
+  {
+   "ply": 1,
+   "move": "d4",
+   "label": "Book",
+   "eval": "+0.21"
+  },
+  {
+   "ply": 2,
+   "move": "d5",
+   "label": "Book",
+   "eval": "+0.23"
+  },
+  {
+   "ply": 3,
+   "move": "c4",
+   "label": "Book",
+   "eval": "+0.23"
+  },
+  {
+   "ply": 4,
+   "move": "e6",
+   "label": "Book",
+   "eval": "+0.23"
+  },
+  {
+   "ply": 5,
+   "move": "Nf3",
+   "label": "Book",
+   "eval": "+0.23"
+  },
+  {
+   "ply": 6,
+   "move": "Nf6",
+   "label": "Book",
+   "eval": "+0.25"
+  },
+  {
+   "ply": 7,
+   "move": "Nc3",
+   "label": "Book",
+   "eval": "+0.25"
+  },
+  {
+   "ply": 8,
+   "move": "Bb4",
+   "label": "Book",
+   "eval": "+0.25"
+  },
+  {
+   "ply": 9,
+   "move": "a3",
+   "label": "Book",
+   "eval": "+0.03"
+  },
+  {
+   "ply": 10,
+   "move": "Bxc3+",
+   "label": "Book",
+   "eval": "+0.03"
+  },
+  {
+   "ply": 11,
+   "move": "bxc3",
+   "label": "Book",
+   "eval": "+0.03"
+  },
+  {
+   "ply": 12,
+   "move": "O-O",
+   "label": "Best",
+   "eval": "+0.03"
+  },
+  {
+   "ply": 13,
+   "move": "Bg5",
+   "label": "Excellent",
+   "eval": "0.00"
+  },
+  {
+   "ply": 14,
+   "move": "b6",
+   "label": "Good",
+   "eval": "+0.27"
+  },
+  {
+   "ply": 15,
+   "move": "e3",
+   "label": "Excellent",
+   "eval": "+0.18"
+  },
+  {
+   "ply": 16,
+   "move": "Bb7",
+   "label": "Good",
+   "eval": "+0.45"
+  },
+  {
+   "ply": 17,
+   "move": "Be2",
+   "label": "Excellent",
+   "eval": "+0.30"
+  },
+  {
+   "ply": 18,
+   "move": "Nbd7",
+   "label": "Excellent",
+   "eval": "+0.40"
+  },
+  {
+   "ply": 19,
+   "move": "O-O",
+   "label": "Excellent",
+   "eval": "+0.38"
+  },
+  {
+   "ply": 20,
+   "move": "h6",
+   "label": "Excellent",
+   "eval": "+0.44"
+  },
+  {
+   "ply": 21,
+   "move": "Bh4",
+   "label": "Best",
+   "eval": "+0.44"
+  },
+  {
+   "ply": 22,
+   "move": "Qe8",
+   "label": "Excellent",
+   "eval": "+0.57"
+  },
+  {
+   "ply": 23,
+   "move": "Qc2",
+   "label": "Excellent",
+   "eval": "+0.48"
+  },
+  {
+   "ply": 24,
+   "move": "Ne4",
+   "label": "Excellent",
+   "eval": "+0.62"
+  },
+  {
+   "ply": 25,
+   "move": "Nd2",
+   "label": "Good",
+   "eval": "+0.14"
+  },
+  {
+   "ply": 26,
+   "move": "f5",
+   "label": "Inaccuracy",
+   "eval": "+0.85"
+  },
+  {
+   "ply": 27,
+   "move": "Nxe4",
+   "label": "Mistake",
+   "eval": "-0.29"
+  },
+  {
+   "ply": 28,
+   "move": "fxe4",
+   "label": "Miss",
+   "eval": "+1.37"
+  },
+  {
+   "ply": 29,
+   "move": "f3",
+   "label": "Miss",
+   "eval": "0.00"
+  },
+  {
+   "ply": 30,
+   "move": "exf3",
+   "label": "Good",
+   "eval": "+0.23"
+  },
+  {
+   "ply": 31,
+   "move": "Bxf3",
+   "label": "Best",
+   "eval": "+0.23"
+  },
+  {
+   "ply": 32,
+   "move": "c5",
+   "label": "Good",
+   "eval": "+0.62"
+  },
+  {
+   "ply": 33,
+   "move": "cxd5",
+   "label": "Best",
+   "eval": "+0.62"
+  },
+  {
+   "ply": 34,
+   "move": "exd5",
+   "label": "Best",
+   "eval": "+0.62"
+  },
+  {
+   "ply": 35,
+   "move": "Bg3",
+   "label": "Inaccuracy",
+   "eval": "+0.02"
+  },
+  {
+   "ply": 36,
+   "move": "Qxe3+",
+   "label": "Best",
+   "eval": "+0.02"
+  },
+  {
+   "ply": 37,
+   "move": "Bf2",
+   "label": "Best",
+   "eval": "+0.02"
+  },
+  {
+   "ply": 38,
+   "move": "Qg5",
+   "label": "Best",
+   "eval": "+0.02"
+  },
+  {
+   "ply": 39,
+   "move": "Rae1",
+   "label": "Blunder",
+   "eval": "-8.27"
+  },
+  {
+   "ply": 40,
+   "move": "Rxf3",
+   "label": "Great",
+   "eval": "-8.27"
+  },
+  {
+   "ply": 41,
+   "move": "Be3",
+   "label": "Mistake",
+   "eval": "-9.14"
+  },
+  {
+   "ply": 42,
+   "move": "Rxe3",
+   "label": "Best",
+   "eval": "-9.14"
+  },
+  {
+   "ply": 43,
+   "move": "Rxe3",
+   "label": "Excellent",
+   "eval": "-9.78"
+  },
+  {
+   "ply": 44,
+   "move": "Qxe3+",
+   "label": "Best",
+   "eval": "-9.78"
+  },
+  {
+   "ply": 45,
+   "move": "Kh1",
+   "label": "Best",
+   "eval": "-9.78"
+  },
+  {
+   "ply": 46,
+   "move": "Rf8",
+   "label": "Excellent",
+   "eval": "-9.28"
+  }
+ ]
+}

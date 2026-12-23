@@ -371,6 +371,20 @@ jobs:
             const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
             await new DefaultArtifactClient().uploadArtifact('facts-part-' + process.env.SHARD, ['facts/facts-part.json'], 'facts', {retentionDays: 7});
 
+  pick:
+    if: inputs.mode == 'pick'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: node analyze.mjs pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   count:
     if: inputs.mode == 'count'
     runs-on: ubuntu-latest
