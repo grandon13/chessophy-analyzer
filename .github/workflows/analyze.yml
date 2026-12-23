@@ -313,6 +313,20 @@ jobs:
             const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
             await new DefaultArtifactClient().uploadArtifact('tk-verify-' + process.env.SHARD.replace('/', '-of-'), ['verify/tk-verify.json'], 'verify', {retentionDays: 90});
 
+  peek:
+    # Read-only: the last 5 games each Chess.com account shows in the public API (time, speed, link).
+    if: inputs.mode == 'peek'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for u in grandon13 blunderdasein; do
+            m=$(curl -s -A "chessophy-analyzer" https://api.chess.com/pub/player/$u/games/archives | python3 -c "import sys,json;print(json.load(sys.stdin)['archives'][-1])")
+            curl -s -A "chessophy-analyzer" -D - "$m" -o g.json | grep -i "last-modified\|cache-control\|age:"
+            python3 -c "import json,datetime;d=json.load(open('g.json'))['games'];[print('$u',(datetime.datetime.utcfromtimestamp(g['end_time'])-datetime.timedelta(hours=3)).strftime('%d %H:%M'),g['time_class'],g['time_control'],g['white']['username'],g['black']['username'],g['url']) for g in sorted(d,key=lambda g:g['end_time'])[-5:]]"
+          done
+
   census:
     # Read-only: Taket!cs positions per level in the store (printed in the log).
     if: inputs.mode == 'census'
