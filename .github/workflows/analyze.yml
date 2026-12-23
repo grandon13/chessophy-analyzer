@@ -374,14 +374,17 @@ jobs:
   pick:
     if: inputs.mode == 'pick'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - run: node analyze.mjs pick
+      - run: node analyze.mjs pick --shard "${{ matrix.shard }}/4"
         env:
           GH_TOKEN: ${{ github.token }}
 

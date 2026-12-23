@@ -639,7 +639,8 @@ else if (command === 'pick') {
   const a = ((await (await api('/actions/artifacts?per_page=10&name=records-archive')).json()).artifacts || []).filter(x => !x.expired).sort((x, y) => y.created_at.localeCompare(x.created_at))[0];
   const archive = JSON.parse(unzip(Buffer.from(await (await api('/actions/artifacts/' + a.id + '/zip')).arrayBuffer())));
   const rows = [];
-  for (const id of Object.keys(archive.z)) {
+  const [si, sn] = String(args.shard || '0/1').split('/').map(Number);
+  for (const id of Object.keys(archive.z).filter((_, j) => j % sn === si)) {
     let g; try { g = getRecord(archive, id); } catch { continue; }
     if (!/chess\.com/i.test(g.platform || g.headers?.Site || '') || !g.playerColor || !Array.isArray(g.results)) continue;
     const n = {mine: {}, theirs: {}};
