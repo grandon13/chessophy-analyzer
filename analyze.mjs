@@ -14,7 +14,7 @@ import {Chess} from 'chess.js';
 import {NativeWorker} from './lib/native-worker.mjs';
 import {refineRecord, analyzeWithChessDB, attachTablebase, chessdbResult, pieceCount, queue as queueChessDB, CHESSDB_POLICY} from './lib/chessdb.mjs';
 import {exactMate} from './lib/lichess-tb.mjs';
-import {packEntry, PACK_FORMAT, DIGEST_VERSION, LINE_VERSION, LINE_FROM, CARDS_VERSION} from './lib/library.mjs';
+import {packEntry, PACK_FORMAT, DIGEST_VERSION, LINE_VERSION, LINE_FROM, CARDS_VERSION, mistakePlies} from './lib/library.mjs';
 import {inflateRawSync} from 'node:zlib';
 import {mastersBook} from './lib/book.mjs';
 import {endgamePositions, ENDGAME_FROM, KINDS, TYPES} from './lib/endgames.mjs';
@@ -729,7 +729,8 @@ else if (command === 'pick') {
       const swings = g.results.map((r, i) => { if (i % 2 !== mine || !r?.best?.score || !r?.played?.score) return null; const d = E(r.best.score) - E(r.played.score); return Number.isFinite(d) ? {i, d} : null; }).filter(Boolean).sort((x, y) => y.d - x.d).slice(0, 3).sort((x, y) => x.i - y.i);
       const moments = swings.map(({i, d}) => { const r = g.results[i], m = g.moves[i]; return {ply: i, san: m.san, uci: m.uci, before: m.before, clock: m.clock ?? null, drop: Math.round(d), best: {score: r.best.score, pv: r.best.pv?.slice(0, 10)}, played: {score: r.played.score, pv: r.played.pv?.slice(0, 10)}, lines: (r.lines || []).slice(0, 3).map(l => ({pv: l.pv?.slice(0, 8), score: l.score}))}; });
       const h = g.headers;
-      console.log('LEARNGAME ' + Buffer.from(JSON.stringify({id, link, date: h.UTCDate, time: h.UTCTime, tc: h.TimeControl, white: h.White, black: h.Black, whiteElo: h.WhiteElo, blackElo: h.BlackElo, result: h.Result, color: g.playerColor, san: g.moves.map(m => m.san), moments})).toString('base64'));
+      let appPlies = null; try { appPlies = mistakePlies(g).map(m => m.ply); } catch (e) { appPlies = 'error ' + e.message; }
+      console.log('LEARNGAME ' + Buffer.from(JSON.stringify({id, link, appPlies, date: h.UTCDate, time: h.UTCTime, tc: h.TimeControl, white: h.White, black: h.Black, whiteElo: h.WhiteElo, blackElo: h.BlackElo, result: h.Result, color: g.playerColor, san: g.moves.map(m => m.san), moments})).toString('base64'));
     }
     process.exit(0);
   }
