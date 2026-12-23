@@ -1,0 +1,15 @@
+{
+ "source": "chess.com game-over screens of the owner's games (24 Dec 2026): the owner's three highlighted counts only. These come from chess.com's quick analysis, which can differ from the full Game Review (Thralk: end screen Best 18, Excellent 21, Miss 1; Game Review Best 15, Excellent 22, Miss 0). Use for Brilliant and Great rates, not for exact thresholds. A grade absent from the three shown is 0 only for Brilliant (shown first when present).",
+ "games": [
+  {"url": "https://www.chess.com/game/live/aa044c1f-05d4-11f1-8baf-cf8b0601000f", "opponent": "Thralk", "shown": {"Best": 18, "Excellent": 21, "Miss": 1}, "Brilliant": 0},
+  {"url": "https://www.chess.com/game/live/2072b157-2c70-11ed-81d0-78ac4409ff3c", "opponent": "Carlos_Alva", "shown": {"Great": 1, "Best": 16, "Excellent": 10}, "Brilliant": 0},
+  {"url": "https://www.chess.com/game/live/c9368e5d-eb0e-11ef-9d1b-917b0f01000f", "opponent": "atoma72", "shown": {"Brilliant": 2, "Great": 3, "Best": 12}, "Brilliant": 2},
+  {"url": "https://www.chess.com/game/live/245588ef-d1d1-11ef-bcbd-6cfe544c0428", "opponent": "ProchaineMove", "shown": {"Brilliant": 1, "Great": 3, "Best": 9}, "Brilliant": 1},
+  {"url": "https://www.chess.com/game/live/621e805f-f701-11f1-8ab3-4dd61901000f", "opponent": "atulpittie", "shown": {"Great": 3, "Best": 42, "Excellent": 24}, "Brilliant": 0},
+  {"url": "https://www.chess.com/game/live/b809e314-8316-11f0-ba0b-e33dec01000f", "opponent": "R_U_Barzan_Mor", "shown": {"Brilliant": 1, "Great": 2, "Best": 13}, "Brilliant": 1},
+  {"url": "https://www.chess.com/game/live/8a730043-83bf-11f0-9add-613c5201000f", "opponent": "striker1089", "shown": {"Brilliant": 1, "Great": 3, "Best": 10}, "Brilliant": 1},
+  {"url": "https://www.chess.com/game/live/c80c27f9-eb22-11ef-92f0-5a89ff01000f", "opponent": "dpose", "shown": {"Great": 2, "Best": 33, "Excellent": 18}, "Brilliant": 0},
+  {"url": "https://www.chess.com/game/live/bf962bfa-1241-11f1-a192-f22e4601000f", "opponent": "Jmx777", "shown": {"Great": 2, "Best": 28, "Excellent": 5}, "Brilliant": 0},
+  {"url": "https://www.chess.com/game/live/590b8402-130f-11f1-9ec0-05047b01000f", "opponent": "YBernstein", "shown": {"Brilliant": 1, "Great": 1, "Best": 31}, "Brilliant": 1}
+ ]
+}
