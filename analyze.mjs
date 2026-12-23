@@ -8,7 +8,7 @@ import {UciEngine, PROFILES} from './lib/uci.mjs';
 import {analyzeMove, practiceSet, compareCandidates} from './lib/pipeline.mjs';
 import {createRepertoire} from './lib/repertoire.mjs';
 import {summary, isUsableResult, formatScore, expected, loss as lossOf, grade as gradeOf} from './lib/scoring.mjs';
-import {classifyMove, setBook, CLASSIFICATION_VERSION} from './lib/classification.mjs';
+import {classifyMove, setBook, CLASSIFICATION_VERSION, lineGap} from './lib/classification.mjs';
 import {compareOpening} from './lib/repertoire.mjs';
 import {Chess} from 'chess.js';
 import {NativeWorker} from './lib/native-worker.mjs';
@@ -628,6 +628,41 @@ else if (command === 'endgames') {
     const of = all.filter(p => p.kind === k);
     console.log(`ENDGAMES ${k}: ${of.length} · ` + TYPES.map(t => `${t} ${of.filter(p => p.type === t).length}`).join(', ') + ` · goals ` + ['win', 'draw', 'mate'].map(g => `${g} ${of.filter(p => p.goal === g).length}`).join(', ') + ` · 7 pieces or fewer ${of.filter(p => p.pieces <= 7).length}`);
   }
+}
+else if (command === 'lines') {
+  // Brilliant moves whose record keeps no second engine line (so the 0.50 gap rule cannot be checked):
+  // one full MultiPV 3 search at that position, stored as the move's lines. Records from the archive
+  // (shard i/n); each changed record is written to --out for upload. Nothing else changes.
+  const api = (path, opts = {}) => fetch('https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY + path, {...opts, headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json', ...(opts.headers || {})}});
+  const unzip = buffer => {
+    let at = buffer.length - 22; while (at >= 0 && buffer.readUInt32LE(at) !== 0x06054b50) at--;
+    const central = buffer.readUInt32LE(at + 16), method = buffer.readUInt16LE(central + 10), size = buffer.readUInt32LE(central + 20), local = buffer.readUInt32LE(central + 42);
+    const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28), data = buffer.subarray(start, start + size);
+    return (method === 8 ? inflateRawSync(data) : data).toString('utf8');
+  };
+  const listing = await (await api('/actions/artifacts?per_page=10&name=records-archive')).json();
+  const a = (listing.artifacts || []).filter(x => !x.expired).sort((x, y) => y.created_at.localeCompare(x.created_at))[0];
+  if (!a) throw Error('records-archive not listed: ' + JSON.stringify(listing).slice(0, 300));
+  const archive = JSON.parse(unzip(Buffer.from(await (await api('/actions/artifacts/' + a.id + '/zip')).arrayBuffer())));
+  const [si, sn] = String(args.shard || '0/1').split('/').map(Number), out = args.out || 'records', nodes = Number(args.nodes || 5e6);
+  fs.mkdirSync(out, {recursive: true});
+  const sf = engine(); let games = 0, plies = 0, dropped = 0;
+  try {
+    for (const id of Object.keys(archive.z).filter((_, j) => j % sn === si)) {
+      let g; try { g = getRecord(archive, id); } catch { continue; }
+      if (!Array.isArray(g.results)) continue;
+      const todo = g.results.map((r, i) => i).filter(i => { const r = g.results[i]; try { return r?.best && classifyMove(g, i, r).label === 'Brilliant' && lineGap(r.lines, g.moves[i].uci) === null && r.best.score?.type === 'cp'; } catch { return false; } });
+      if (!todo.length) continue;
+      for (const i of todo) {
+        let s; try { s = await sf.search(g, i, {nodes, multiPV: 3}); } catch (e) { console.log(`lines ${id} ply ${i + 1}: ${e.message}`); sf.rootKey = null; continue; }
+        g.results[i] = {...g.results[i], lines: s.lines.map(l => ({...l, engine: s.engine, budget: s.budget, timestamp: s.timestamp})), linesFilled: {nodes, at: new Date().toISOString()}};
+        const now = classifyMove(g, i, g.results[i]).label; plies++; if (now !== 'Brilliant') dropped++;
+        console.log(`LINE ${g.headers?.White} - ${g.headers?.Black} ${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'}${g.moves[i].san}: gap ${lineGap(g.results[i].lines, g.moves[i].uci)} -> ${now}`);
+      }
+      games++; fs.writeFileSync(`${out}/${g.id || id}.json`, JSON.stringify(g));
+    }
+  } finally { sf.fail(new DOMException('done', 'AbortError')); }
+  console.log(`LINES ${games} records, ${plies} moves searched, ${dropped} no longer Brilliant`);
 }
 else if (command === 'friend') {
   // Read-only: every rapid game of another Chess.com player in the latest N monthly archives, one

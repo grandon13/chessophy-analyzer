@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis); tablebase = rescore with Stockfish the tablebase plies (±10.00) of every stored record; mates = exact mate counts (ChessDB, Lichess tablebase) for every stored engine mate; refresh = analyze every stored record again from ChessDB; recheck = score provisional moves from ChessDB (also daily); endgames = count Endgame trainer positions (read-only); stop = study Taket!cs Stop! windows (read-only); census = Taket!cs positions per level (read-only); archive = every saved result into one archive on 4 machines, then the pack; facts = engine facts for Taket!cs positions on 8 machines (limit = minutes per machine), then mode=pack merges them; verify = engine check of Level 1 positions (shard i/n in plies); friend = print every rapid game of the Chess.com player named in request_id, every month (read-only); deep = deep recheck of the moves that decide grades and training positions (training-pack games)"
+        description: "game = analyze one PGN; report = print a stored record (request_id = artifact name); pending = queue every owner game since a date without a cloud record; calibrate = level calibration; chessdb = replace engine scores of every stored record with ChessDB scores where known; pack = rebuild the training pack only (no analysis); tablebase = rescore with Stockfish the tablebase plies (±10.00) of every stored record; mates = exact mate counts (ChessDB, Lichess tablebase) for every stored engine mate; refresh = analyze every stored record again from ChessDB; recheck = score provisional moves from ChessDB (also daily); endgames = count Endgame trainer positions (read-only); stop = study Taket!cs Stop! windows (read-only); census = Taket!cs positions per level (read-only); archive = every saved result into one archive on 4 machines, then the pack; facts = engine facts for Taket!cs positions on 8 machines (limit = minutes per machine), then mode=pack merges them; verify = engine check of Level 1 positions (shard i/n in plies); lines = add the missing second engine line to stored Brilliant moves (then run archive); friend = print every rapid game of the Chess.com player named in request_id, every month (read-only); deep = deep recheck of the moves that decide grades and training positions (training-pack games)"
         default: game
       pgn_b64:
         description: Base64 PGN (mode=game)
@@ -370,6 +370,55 @@ jobs:
             if (!require('fs').existsSync('facts/facts-part.json')) return core.info('No facts');
             const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
             await new DefaultArtifactClient().uploadArtifact('facts-part-' + process.env.SHARD, ['facts/facts-part.json'], 'facts', {retentionDays: 7});
+
+  lines:
+    # analyze.mjs lines: Brilliant moves stored without a second engine line get a MultiPV 3 search;
+    # each changed record is saved again (then run mode=archive to refresh the archive and the pack).
+    if: inputs.mode == 'lines'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund && npm install --no-save --no-audit --no-fund @actions/artifact@2
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: engine
+          key: stockfish-17.1-avx2
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p engine
+          curl -fsSL "$SF_URL" -o sf.tar || curl -fsSL "$SF_FALLBACK" -o sf.tar
+          tar -xf sf.tar -C engine
+      - name: Fill the missing lines
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export STOCKFISH="$(find "$PWD/engine" -type f -name 'stockfish*' -perm -u+x | head -1)"
+          export THREADS="$(nproc)"
+          node analyze.mjs lines --shard "${{ matrix.part }}/8" --out records
+      - name: Save the changed records
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const {DefaultArtifactClient} = require(process.cwd() + '/node_modules/@actions/artifact');
+            const client = new DefaultArtifactClient();
+            const files = fs.existsSync('records') ? fs.readdirSync('records').filter(f => f.endsWith('.json')) : [];
+            for (const f of files) {
+              const dir = 'records/' + f.slice(0, -5);
+              fs.mkdirSync(dir, {recursive: true}); fs.renameSync('records/' + f, dir + '/record.json');
+              await client.uploadArtifact('game-' + f.slice(0, -5), [dir + '/record.json'], dir, {retentionDays: 90});
+            }
+            core.info(`Saved ${files.length} records`);
 
   friend:
     if: inputs.mode == 'friend'
