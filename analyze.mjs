@@ -642,10 +642,12 @@ else if (command === 'pick') {
   const [si, sn] = String(args.shard || '0/1').split('/').map(Number);
   for (const id of Object.keys(archive.z).filter((_, j) => j % sn === si)) {
     let g; try { g = getRecord(archive, id); } catch { continue; }
-    if (args.links) { if (String(args.links).split(',').some(k => (g.headers?.Link || '').includes(k))) console.log('PICKGAME ' + JSON.stringify({id, link: g.headers.Link, white: g.headers.White, black: g.headers.Black, date: g.headers.UTCDate || g.headers.Date, result: g.headers.Result, san: g.moves.map(m => m.san)})); continue; }
+    const wantLink = args.links && String(args.links).split(',').some(k => (g.headers?.Link || '').includes(k));
+    if (args.links && !wantLink) continue;
     if (!/chess\.com/i.test(g.platform || g.headers?.Site || '') || !g.playerColor || !Array.isArray(g.results)) continue;
     const n = {mine: {}, theirs: {}};
     g.results.forEach((r, i) => { let label; try { label = classifyMove(g, i, r).label; } catch { return; } if (!label || label === 'Not analyzed') return; const side = (i % 2 === 0) === (g.playerColor === 'w') ? 'mine' : 'theirs'; n[side][label] = (n[side][label] || 0) + 1; });
+    if (wantLink) { console.log('PICKGAME ' + JSON.stringify({id, link: g.headers.Link, white: g.headers.White, black: g.headers.Black, date: g.headers.UTCDate || g.headers.Date, result: g.headers.Result, counts: n, san: g.moves.map(m => m.san)})); continue; }
     const c = (k, s) => (n.mine[k] || 0) * (s === 'theirs' ? 0 : 1) + (s === 'mine' ? 0 : (n.theirs[k] || 0));
     const h = g.headers || {};
     rows.push({id, date: h.UTCDate || h.Date, tc: h.TimeControl, color: g.playerColor, opp: g.playerColor === 'w' ? h.Black : h.White, res: h.Result, plies: g.moves?.length || 0, link: h.Link || '',
