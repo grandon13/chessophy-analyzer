@@ -697,10 +697,18 @@ else if (command === 'pick') {
   const a = (listing.artifacts || []).filter(x => !x.expired).sort((x, y) => y.created_at.localeCompare(x.created_at))[0];
   if (!a) throw Error('records-archive not listed: ' + JSON.stringify(listing).slice(0, 300));
   const archive = JSON.parse(unzip(Buffer.from(await (await api('/actions/artifacts/' + a.id + '/zip')).arrayBuffer())));
-  const rows = [];
+  const rows = [], latest = [];
   const [si, sn] = String(args.shard || '0/1').split('/').map(Number);
   for (const id of Object.keys(archive.z).filter((_, j) => j % sn === si)) {
     let g; try { g = getRecord(archive, id); } catch { continue; }
+    // --links latest: the owner's most recent games with their 3 biggest swings (explanation pilot, read only).
+    if (args.links === 'latest') {
+      if (!/chess\.com/i.test(g.platform || '') || !g.playerColor || !Array.isArray(g.results) || g.drill) continue;
+      const h = g.headers || {}, at = Date.parse(String(h.UTCDate || '').replace(/\./g, '-') + 'T' + (h.UTCTime || '00:00:00') + 'Z') || 0;
+      if (/^(60|120|30)(\+|$)/.test(String(h.TimeControl))) continue;
+      latest.push({at, g, id});
+      continue;
+    }
     const wantLink = args.links && String(args.links).split(',').some(k => (g.headers?.Link || '').includes(k));
     if (args.links && !wantLink) continue;
     if (!/chess\.com/i.test(g.platform || g.headers?.Site || '') || !g.playerColor || !Array.isArray(g.results)) continue;
@@ -711,6 +719,19 @@ else if (command === 'pick') {
     const h = g.headers || {};
     rows.push({id, date: h.UTCDate || h.Date, tc: h.TimeControl, color: g.playerColor, opp: g.playerColor === 'w' ? h.Black : h.White, res: h.Result, plies: g.moves?.length || 0, link: h.Link || '',
       br: c('Brilliant'), brMine: n.mine.Brilliant || 0, gr: c('Great'), miss: c('Miss'), bl: c('Blunder'), mi: c('Mistake'), inn: c('Inaccuracy'), tricky: c('Tricky')});
+  }
+  if (args.links === 'latest') {
+    const E = sc => !sc ? null : sc.type === 'mate' ? (sc.value > 0 ? 100 : 0) : sc.type === 'cp' ? 100 / (1 + Math.exp(-0.00368208 * Math.max(-1000, Math.min(1000, sc.value)))) : null;
+    const seen = new Set();
+    for (const {g, id} of latest.sort((x, y) => y.at - x.at)) {
+      const link = g.headers.Link || id; if (seen.has(link)) continue; seen.add(link); if (seen.size > 6) break;
+      const mine = (g.playerColor === 'w') ? 0 : 1;
+      const swings = g.results.map((r, i) => { if (i % 2 !== mine || !r?.best?.score || !r?.played?.score) return null; const d = E(r.best.score) - E(r.played.score); return Number.isFinite(d) ? {i, d} : null; }).filter(Boolean).sort((x, y) => y.d - x.d).slice(0, 3).sort((x, y) => x.i - y.i);
+      const moments = swings.map(({i, d}) => { const r = g.results[i], m = g.moves[i]; return {ply: i, san: m.san, uci: m.uci, before: m.before, clock: m.clock ?? null, drop: Math.round(d), best: {score: r.best.score, pv: r.best.pv?.slice(0, 10)}, played: {score: r.played.score, pv: r.played.pv?.slice(0, 10)}, lines: (r.lines || []).slice(0, 3).map(l => ({pv: l.pv?.slice(0, 8), score: l.score}))}; });
+      const h = g.headers;
+      console.log('LEARNGAME ' + Buffer.from(JSON.stringify({id, link, date: h.UTCDate, time: h.UTCTime, tc: h.TimeControl, white: h.White, black: h.Black, whiteElo: h.WhiteElo, blackElo: h.BlackElo, result: h.Result, color: g.playerColor, san: g.moves.map(m => m.san), moments})).toString('base64'));
+    }
+    process.exit(0);
   }
   if (args.links) process.exit(0);
   const show = (title, list) => { console.log('PICK ' + title); for (const r of list.slice(0, 12)) console.log('PICK  ' + [r.date, r.tc, r.color === 'w' ? 'White' : 'Black', 'vs ' + r.opp, r.res, r.plies + ' plies', `!!${r.br}(mine ${r.brMine}) !${r.gr} miss${r.miss} ??${r.bl} ?${r.mi} ?!${r.inn} !?${r.tricky}`, r.link].join(' | ')); };
