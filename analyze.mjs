@@ -629,6 +629,18 @@ else if (command === 'endgames') {
     console.log(`ENDGAMES ${k}: ${of.length} · ` + TYPES.map(t => `${t} ${of.filter(p => p.type === t).length}`).join(', ') + ` · goals ` + ['win', 'draw', 'mate'].map(g => `${g} ${of.filter(p => p.goal === g).length}`).join(', ') + ` · 7 pieces or fewer ${of.filter(p => p.pieces <= 7).length}`);
   }
 }
+else if (command === 'friend') {
+  // Read-only: every rapid game of another Chess.com player in the latest N monthly archives, one
+  // FRIENDGAME line each (base64 PGN), for offline Brilliant calibration. Used for the owner's friend.
+  const user = String(args.user || '').toLowerCase(), months = Number(args.months || 5);
+  if (!/^[a-z0-9_-]{2,40}$/.test(user)) throw Error('friend: --user required');
+  const index = await getJSON(`https://api.chess.com/pub/player/${user}/games/archives`);
+  for (const url of index.archives.slice(-months)) {
+    const data = await getJSON(url);
+    for (const g of data.games) if (g.rules === 'chess' && g.time_class === 'rapid' && g.pgn) console.log('FRIENDGAME ' + Buffer.from(g.pgn).toString('base64'));
+  }
+  process.exit(0);
+}
 else if (command === 'pick') {
   // Read-only: from the records archive (one download), the chess.com games most useful to calibrate
   // Review against chess.com's Game Review: our Brilliant and Great moves, Misses, and close calls. Writes nothing.
