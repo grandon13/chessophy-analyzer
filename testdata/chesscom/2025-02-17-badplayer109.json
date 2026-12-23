@@ -1,0 +1,503 @@
+{
+ "game": {
+  "white": "badplayer109",
+  "black": "grandon13",
+  "result": "0-1",
+  "date": "2025-02-17",
+  "url": "https://www.chess.com/game/live/a39ee2f5-ecd6-11ef-ba22-022ae001000f",
+  "recordId": "f7603209a1065896ab4c10e80c55a79e1e55554f483bb176cfb40567ee81a4ba"
+ },
+ "summary": {
+  "accuracy": {
+   "white": 72.8,
+   "black": 82.0
+  },
+  "counts": {
+   "white": {
+    "Brilliant": 0,
+    "Great": 1,
+    "Best": 10,
+    "Excellent": 7,
+    "Good": 4,
+    "Book": 6,
+    "Inaccuracy": 3,
+    "Mistake": 5,
+    "Miss": 1,
+    "Blunder": 1
+   },
+   "black": {
+    "Brilliant": 0,
+    "Great": 1,
+    "Best": 15,
+    "Excellent": 10,
+    "Good": 1,
+    "Book": 6,
+    "Inaccuracy": 2,
+    "Mistake": 0,
+    "Miss": 2,
+    "Blunder": 1
+   }
+  }
+ },
+ "source": "chess.com Game Review (screen recording, 23 Dec 2026, read frame by frame); evals in pawns from White perspective as read from the screen (a few minus signs may be lost)",
+ "coverage": "complete: all 76 plies labelled; per-side label counts equal the summary screen",
+ "notes": "No Brilliant (ours flagged 4). 38...Rh2 was not shown in the video; Best is inferred from the summary counts.",
+ "moves": [
+  {
+   "ply": 1,
+   "move": "e4",
+   "label": "Book",
+   "eval": "+0.32"
+  },
+  {
+   "ply": 2,
+   "move": "c6",
+   "label": "Book",
+   "eval": "+0.37"
+  },
+  {
+   "ply": 3,
+   "move": "d4",
+   "label": "Book",
+   "eval": "+0.33"
+  },
+  {
+   "ply": 4,
+   "move": "d5",
+   "label": "Book",
+   "eval": "+0.33"
+  },
+  {
+   "ply": 5,
+   "move": "Nc3",
+   "label": "Book",
+   "eval": "+0.33"
+  },
+  {
+   "ply": 6,
+   "move": "dxe4",
+   "label": "Book",
+   "eval": "+0.33"
+  },
+  {
+   "ply": 7,
+   "move": "Nxe4",
+   "label": "Book",
+   "eval": "+0.33"
+  },
+  {
+   "ply": 8,
+   "move": "Nf6",
+   "label": "Book",
+   "eval": "+0.33"
+  },
+  {
+   "ply": 9,
+   "move": "Nxf6+",
+   "label": "Book",
+   "eval": "+0.33"
+  },
+  {
+   "ply": 10,
+   "move": "exf6",
+   "label": "Book",
+   "eval": "+0.33"
+  },
+  {
+   "ply": 11,
+   "move": "Bc4",
+   "label": "Book",
+   "eval": "+0.20"
+  },
+  {
+   "ply": 12,
+   "move": "Bd6",
+   "label": "Book",
+   "eval": "+0.20"
+  },
+  {
+   "ply": 13,
+   "move": "Nf3",
+   "label": "Best",
+   "eval": "+0.20"
+  },
+  {
+   "ply": 14,
+   "move": "O-O",
+   "label": "Excellent",
+   "eval": "+0.31"
+  },
+  {
+   "ply": 15,
+   "move": "Be3",
+   "label": "Good",
+   "eval": "-0.03"
+  },
+  {
+   "ply": 16,
+   "move": "Re8",
+   "label": "Excellent",
+   "eval": "+0.05"
+  },
+  {
+   "ply": 17,
+   "move": "Qd2",
+   "label": "Good",
+   "eval": "-0.35"
+  },
+  {
+   "ply": 18,
+   "move": "Bg4",
+   "label": "Excellent",
+   "eval": "-0.22"
+  },
+  {
+   "ply": 19,
+   "move": "O-O-O",
+   "label": "Good",
+   "eval": "-0.52"
+  },
+  {
+   "ply": 20,
+   "move": "b5",
+   "label": "Best",
+   "eval": "-0.52"
+  },
+  {
+   "ply": 21,
+   "move": "Bb3",
+   "label": "Inaccuracy",
+   "eval": null
+  },
+  {
+   "ply": 22,
+   "move": "Nd7",
+   "label": "Inaccuracy",
+   "eval": null
+  },
+  {
+   "ply": 23,
+   "move": "h3",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 24,
+   "move": "Bh5",
+   "label": "Excellent",
+   "eval": "-0.52"
+  },
+  {
+   "ply": 25,
+   "move": "g4",
+   "label": "Best",
+   "eval": "-0.52"
+  },
+  {
+   "ply": 26,
+   "move": "Bg6",
+   "label": "Best",
+   "eval": "-0.52"
+  },
+  {
+   "ply": 27,
+   "move": "h4",
+   "label": "Mistake",
+   "eval": "-3.34"
+  },
+  {
+   "ply": 28,
+   "move": "h6",
+   "label": "Miss",
+   "eval": "-0.36"
+  },
+  {
+   "ply": 29,
+   "move": "h5",
+   "label": "Miss",
+   "eval": "-2.27"
+  },
+  {
+   "ply": 30,
+   "move": "Be4",
+   "label": "Great",
+   "eval": null
+  },
+  {
+   "ply": 31,
+   "move": "Rh3",
+   "label": "Inaccuracy",
+   "eval": "-3.13"
+  },
+  {
+   "ply": 32,
+   "move": "Kh7",
+   "label": "Blunder",
+   "eval": "+1.84"
+  },
+  {
+   "ply": 33,
+   "move": "Bxf7",
+   "label": "Great",
+   "eval": "+1.84"
+  },
+  {
+   "ply": 34,
+   "move": "Re7",
+   "label": "Inaccuracy",
+   "eval": "+2.45"
+  },
+  {
+   "ply": 35,
+   "move": "Bb3",
+   "label": "Mistake",
+   "eval": "+0.86"
+  },
+  {
+   "ply": 36,
+   "move": "Qc7",
+   "label": "Excellent",
+   "eval": "+0.98"
+  },
+  {
+   "ply": 37,
+   "move": "g5",
+   "label": "Mistake",
+   "eval": "-1.16"
+  },
+  {
+   "ply": 38,
+   "move": "Bxf3",
+   "label": "Miss",
+   "eval": "+6.78"
+  },
+  {
+   "ply": 39,
+   "move": "gxh6",
+   "label": "Blunder",
+   "eval": null
+  },
+  {
+   "ply": 40,
+   "move": "Bxd1",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 41,
+   "move": "Qd3+",
+   "label": "Inaccuracy",
+   "eval": "-6.38"
+  },
+  {
+   "ply": 42,
+   "move": "Kh8",
+   "label": "Best",
+   "eval": "-6.38"
+  },
+  {
+   "ply": 43,
+   "move": "Qg6",
+   "label": "Good",
+   "eval": null
+  },
+  {
+   "ply": 44,
+   "move": "Nf8",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 45,
+   "move": "hxg7+",
+   "label": "Mistake",
+   "eval": "-8.91"
+  },
+  {
+   "ply": 46,
+   "move": "Rxg7",
+   "label": "Forced",
+   "eval": "-8.91"
+  },
+  {
+   "ply": 47,
+   "move": "Qxf6",
+   "label": "Excellent",
+   "eval": "-9.31"
+  },
+  {
+   "ply": 48,
+   "move": "Qe7",
+   "label": "Good",
+   "eval": "-6.91"
+  },
+  {
+   "ply": 49,
+   "move": "Qh6+",
+   "label": "Mistake",
+   "eval": "-9.50"
+  },
+  {
+   "ply": 50,
+   "move": "Rh7",
+   "label": "Best",
+   "eval": "-9.50"
+  },
+  {
+   "ply": 51,
+   "move": "Qg5",
+   "label": "Best",
+   "eval": "-9.50"
+  },
+  {
+   "ply": 52,
+   "move": "Qxg5",
+   "label": "Best",
+   "eval": "-9.50"
+  },
+  {
+   "ply": 53,
+   "move": "Bxg5",
+   "label": "Best",
+   "eval": "-9.50"
+  },
+  {
+   "ply": 54,
+   "move": "Nd7",
+   "label": "Excellent",
+   "eval": null
+  },
+  {
+   "ply": 55,
+   "move": "Kxd1",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 56,
+   "move": "Rf8",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 57,
+   "move": "f4",
+   "label": "Excellent",
+   "eval": "-9.10"
+  },
+  {
+   "ply": 58,
+   "move": "Bxf4",
+   "label": "Best",
+   "eval": "-9.10"
+  },
+  {
+   "ply": 59,
+   "move": "Bxf4",
+   "label": "Best",
+   "eval": "-9.10"
+  },
+  {
+   "ply": 60,
+   "move": "Rxf4",
+   "label": "Best",
+   "eval": "-9.10"
+  },
+  {
+   "ply": 61,
+   "move": "Ke2",
+   "label": "Excellent",
+   "eval": "-9.49"
+  },
+  {
+   "ply": 62,
+   "move": "Nf6",
+   "label": "Excellent",
+   "eval": "-9.29"
+  },
+  {
+   "ply": 63,
+   "move": "h6",
+   "label": "Excellent",
+   "eval": null
+  },
+  {
+   "ply": 64,
+   "move": "Nd5",
+   "label": "Excellent",
+   "eval": "-9.00"
+  },
+  {
+   "ply": 65,
+   "move": "Bxd5",
+   "label": "Best",
+   "eval": "-9.00"
+  },
+  {
+   "ply": 66,
+   "move": "cxd5",
+   "label": "Best",
+   "eval": "-9.00"
+  },
+  {
+   "ply": 67,
+   "move": "Kd3",
+   "label": "Best",
+   "eval": "-9.00"
+  },
+  {
+   "ply": 68,
+   "move": "Rf6",
+   "label": "Excellent",
+   "eval": null
+  },
+  {
+   "ply": 69,
+   "move": "Kc3",
+   "label": "Excellent",
+   "eval": null
+  },
+  {
+   "ply": 70,
+   "move": "Rhxh6",
+   "label": "Excellent",
+   "eval": null
+  },
+  {
+   "ply": 71,
+   "move": "Rxh6+",
+   "label": "Excellent",
+   "eval": null
+  },
+  {
+   "ply": 72,
+   "move": "Rxh6",
+   "label": "Best",
+   "eval": "-8.76"
+  },
+  {
+   "ply": 73,
+   "move": "Kb4",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 74,
+   "move": "a6",
+   "label": "Best",
+   "eval": null
+  },
+  {
+   "ply": 75,
+   "move": "c3",
+   "label": "Excellent",
+   "eval": "-9.13"
+  },
+  {
+   "ply": 76,
+   "move": "Rh2",
+   "label": "Best",
+   "eval": null
+  }
+ ]
+}
