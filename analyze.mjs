@@ -68,6 +68,7 @@ export function markProvisional(record) {
 }
 
 export const OWNER = 'grandon13';
+export const SECOND = 'blunderdasein';
 
 // ---------- Deep recheck: the few moves that decide a grade or a training position are searched again
 // far deeper (DEEP_NODES per candidate, about depth 30) and that result replaces the quick one (engine or
@@ -122,11 +123,13 @@ export function loadRepertoire() {
 }
 
 export async function parseOwnerGame(pgn) {
-  const {games, errors} = await importPGNs(pgn, OWNER);
-  if (!games.length) throw Error('Invalid PGN: ' + (errors[0]?.message || 'no game'));
-  const game = games[0];
-  if (!game.playerColor) throw Error('Only games played by ' + OWNER + ' are analyzed.');
-  return game;
+  // The owner's second Chess.com account (SECOND) is analyzed on request too; it is not in the pack.
+  for (const handle of [OWNER, SECOND]) {
+    const {games, errors} = await importPGNs(pgn, handle);
+    if (!games.length) throw Error('Invalid PGN: ' + (errors[0]?.message || 'no game'));
+    if (games[0].playerColor) return games[0];
+  }
+  throw Error('Only games played by ' + OWNER + ' or ' + SECOND + ' are analyzed.');
 }
 
 export function engine() {
