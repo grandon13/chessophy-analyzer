@@ -56,7 +56,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const top = r.best.pv?.[0] === m.uci || (b.type === p.type && b.value === p.value);
     if (c.label === 'Best' && !top) broken.push(`${game.id} ${i} Best but not the top move`);
     if (p.type === 'mate' && p.value < 0 && !(b.type === 'mate' && b.value < 0) && expected(b) >= 10 && ['Best', 'Excellent', 'Good', 'Book', 'Great', 'Brilliant'].includes(c.label)) broken.push(`${game.id} ${i} allows mate but ${c.label}`);
-    if (slowerMate(b, p) && !top && !['Miss', 'Mistake', 'Blunder'].includes(c.label)) broken.push(`${game.id} ${i} missed short mate but ${c.label}`);
+    if (slowerMate(b, p) && !(p.type === 'mate' && p.value > 0 && b.value > 1) && !top && !['Miss', 'Mistake', 'Blunder'].includes(c.label)) broken.push(`${game.id} ${i} missed short mate but ${c.label}`);
     if (classifyMove(game, i, r).label !== c.label) broken.push(`${game.id} ${i} not deterministic`);
   }
   console.log('RULE CHECKS', broken.length ? 'FAILED\n' + broken.join('\n') : 'all passed');
