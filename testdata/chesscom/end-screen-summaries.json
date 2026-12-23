@@ -1,15 +1,305 @@
 {
- "source": "chess.com game-over screens of the owner's games (24 Dec 2026): the owner's three highlighted counts only. These come from chess.com's quick analysis, which can differ from the full Game Review (Thralk: end screen Best 18, Excellent 21, Miss 1; Game Review Best 15, Excellent 22, Miss 0). Use for Brilliant and Great rates, not for exact thresholds. A grade absent from the three shown is 0 only for Brilliant (shown first when present).",
+ "source": "chess.com game-over screens of the owner's games (24 Dec 2026): the owner's three highlighted counts only. These come from chess.com's quick analysis, which can differ from the full Game Review (Thralk: end screen Best 18, Excellent 21, Miss 1; Game Review Best 15, Excellent 22, Miss 0). Use for Brilliant and Great rates, not for exact thresholds. A grade absent from the three shown is 0 only for Brilliant (the screen shows it whenever there is one, in any of the three places).",
  "games": [
-  {"url": "https://www.chess.com/game/live/aa044c1f-05d4-11f1-8baf-cf8b0601000f", "opponent": "Thralk", "shown": {"Best": 18, "Excellent": 21, "Miss": 1}, "Brilliant": 0},
-  {"url": "https://www.chess.com/game/live/2072b157-2c70-11ed-81d0-78ac4409ff3c", "opponent": "Carlos_Alva", "shown": {"Great": 1, "Best": 16, "Excellent": 10}, "Brilliant": 0},
-  {"url": "https://www.chess.com/game/live/c9368e5d-eb0e-11ef-9d1b-917b0f01000f", "opponent": "atoma72", "shown": {"Brilliant": 2, "Great": 3, "Best": 12}, "Brilliant": 2},
-  {"url": "https://www.chess.com/game/live/245588ef-d1d1-11ef-bcbd-6cfe544c0428", "opponent": "ProchaineMove", "shown": {"Brilliant": 1, "Great": 3, "Best": 9}, "Brilliant": 1},
-  {"url": "https://www.chess.com/game/live/621e805f-f701-11f1-8ab3-4dd61901000f", "opponent": "atulpittie", "shown": {"Great": 3, "Best": 42, "Excellent": 24}, "Brilliant": 0},
-  {"url": "https://www.chess.com/game/live/b809e314-8316-11f0-ba0b-e33dec01000f", "opponent": "R_U_Barzan_Mor", "shown": {"Brilliant": 1, "Great": 2, "Best": 13}, "Brilliant": 1},
-  {"url": "https://www.chess.com/game/live/8a730043-83bf-11f0-9add-613c5201000f", "opponent": "striker1089", "shown": {"Brilliant": 1, "Great": 3, "Best": 10}, "Brilliant": 1},
-  {"url": "https://www.chess.com/game/live/c80c27f9-eb22-11ef-92f0-5a89ff01000f", "opponent": "dpose", "shown": {"Great": 2, "Best": 33, "Excellent": 18}, "Brilliant": 0},
-  {"url": "https://www.chess.com/game/live/bf962bfa-1241-11f1-a192-f22e4601000f", "opponent": "Jmx777", "shown": {"Great": 2, "Best": 28, "Excellent": 5}, "Brilliant": 0},
-  {"url": "https://www.chess.com/game/live/590b8402-130f-11f1-9ec0-05047b01000f", "opponent": "YBernstein", "shown": {"Brilliant": 1, "Great": 1, "Best": 31}, "Brilliant": 1}
+  {
+   "url": "https://www.chess.com/game/live/aa044c1f-05d4-11f1-8baf-cf8b0601000f",
+   "opponent": "Thralk",
+   "shown": {
+    "Best": 18,
+    "Excellent": 21,
+    "Miss": 1
+   },
+   "Brilliant": 0
+  },
+  {
+   "url": "https://www.chess.com/game/live/2072b157-2c70-11ed-81d0-78ac4409ff3c",
+   "opponent": "Carlos_Alva",
+   "shown": {
+    "Great": 1,
+    "Best": 16,
+    "Excellent": 10
+   },
+   "Brilliant": 0
+  },
+  {
+   "url": "https://www.chess.com/game/live/c9368e5d-eb0e-11ef-9d1b-917b0f01000f",
+   "opponent": "atoma72",
+   "shown": {
+    "Brilliant": 2,
+    "Great": 3,
+    "Best": 12
+   },
+   "Brilliant": 2
+  },
+  {
+   "url": "https://www.chess.com/game/live/245588ef-d1d1-11ef-bcbd-6cfe544c0428",
+   "opponent": "ProchaineMove",
+   "shown": {
+    "Brilliant": 1,
+    "Great": 3,
+    "Best": 9
+   },
+   "Brilliant": 1
+  },
+  {
+   "url": "https://www.chess.com/game/live/621e805f-f701-11f1-8ab3-4dd61901000f",
+   "opponent": "atulpittie",
+   "shown": {
+    "Great": 3,
+    "Best": 42,
+    "Excellent": 24
+   },
+   "Brilliant": 0
+  },
+  {
+   "url": "https://www.chess.com/game/live/b809e314-8316-11f0-ba0b-e33dec01000f",
+   "opponent": "R_U_Barzan_Mor",
+   "shown": {
+    "Brilliant": 1,
+    "Great": 2,
+    "Best": 13
+   },
+   "Brilliant": 1
+  },
+  {
+   "url": "https://www.chess.com/game/live/8a730043-83bf-11f0-9add-613c5201000f",
+   "opponent": "striker1089",
+   "shown": {
+    "Brilliant": 1,
+    "Great": 3,
+    "Best": 10
+   },
+   "Brilliant": 1
+  },
+  {
+   "url": "https://www.chess.com/game/live/c80c27f9-eb22-11ef-92f0-5a89ff01000f",
+   "opponent": "dpose",
+   "shown": {
+    "Great": 2,
+    "Best": 33,
+    "Excellent": 18
+   },
+   "Brilliant": 0
+  },
+  {
+   "url": "https://www.chess.com/game/live/bf962bfa-1241-11f1-a192-f22e4601000f",
+   "opponent": "Jmx777",
+   "shown": {
+    "Great": 2,
+    "Best": 28,
+    "Excellent": 5
+   },
+   "Brilliant": 0
+  },
+  {
+   "url": "https://www.chess.com/game/live/590b8402-130f-11f1-9ec0-05047b01000f",
+   "opponent": "YBernstein",
+   "shown": {
+    "Brilliant": 1,
+    "Great": 1,
+    "Best": 31
+   },
+   "Brilliant": 1
+  },
+  {
+   "url": "https://www.chess.com/game/live/7c54de71-aa13-11ec-aec7-78ac4409ff3c",
+   "opponent": "BMathews19",
+   "shown": {
+    "Great": 1,
+    "Best": 17,
+    "Excellent": 20
+   },
+   "Brilliant": 0
+  },
+  {
+   "url": "https://www.chess.com/game/live/e19c1ed9-ffd4-11f0-81fd-129ed601000f",
+   "opponent": "eisaathab",
+   "shown": {
+    "Great": 2,
+    "Best": 16,
+    "Excellent": 23
+   },
+   "Brilliant": 0
+  },
+  {
+   "url": "https://www.chess.com/game/live/75bc8bb1-aa57-11ec-aec7-78ac4409ff3c",
+   "opponent": "axaybhandari",
+   "shown": {
+    "Great": 3,
+    "Best": 10,
+    "Brilliant": 1
+   },
+   "Brilliant": 1
+  },
+  {
+   "url": "https://www.chess.com/game/live/697ba43c-28dc-11ed-9098-78ac4409ff3c",
+   "opponent": "TUURI",
+   "shown": {
+    "Best": 20,
+    "Excellent": 17,
+    "Miss": 1
+   },
+   "Brilliant": 0
+  },
+  {
+   "url": "https://www.chess.com/game/live/35e2c0a7-2e44-11ed-81d0-78ac4409ff3c",
+   "opponent": "galajambo",
+   "shown": {
+    "Great": 2,
+    "Best": 17,
+    "Brilliant": 2
+   },
+   "Brilliant": 2
+  },
+  {
+   "url": "https://www.chess.com/game/live/4e686a12-5d3c-11ed-843a-78ac4409ff3c",
+   "opponent": "jcole1971",
+   "shown": {
+    "Great": 1,
+    "Best": 25,
+    "Excellent": 13
+   },
+   "Brilliant": 0
+  },
+  {
+   "url": "https://www.chess.com/game/live/ef03aacb-d5d5-11ef-b2e1-6cfe544c0428",
+   "opponent": "lago2022",
+   "shown": {
+    "Great": 1,
+    "Best": 9,
+    "Brilliant": 1
+   },
+   "Brilliant": 1
+  },
+  {
+   "url": "https://www.chess.com/game/live/fcfd0cc3-d737-11ef-b2e1-6cfe544c0428",
+   "opponent": "alexandrumanea1",
+   "shown": {
+    "Great": 2,
+    "Best": 21,
+    "Excellent": 11
+   },
+   "Brilliant": 0
+  },
+  {
+   "url": "https://www.chess.com/game/live/79e475bc-dad1-11ef-b596-6cfe544c0428",
+   "opponent": "Helroyy",
+   "shown": {
+    "Great": 1,
+    "Best": 3,
+    "Excellent": 3
+   },
+   "Brilliant": 0
+  },
+  {
+   "url": "https://www.chess.com/game/live/26d3f20e-e280-11ef-9baf-6cfe544c0428",
+   "opponent": "mazenaljomaily2022",
+   "shown": {
+    "Great": 2,
+    "Best": 30,
+    "Excellent": 14
+   },
+   "Brilliant": 0
+  },
+  {
+   "url": "https://www.chess.com/game/live/a78725e7-ebd8-11ef-9240-fea36701000f",
+   "opponent": "frapageo",
+   "shown": {
+    "Great": 3,
+    "Best": 18,
+    "Excellent": 15
+   },
+   "Brilliant": 0
+  },
+  {
+   "url": "https://www.chess.com/game/live/efcb38b7-ecc5-11ef-88a8-45c1d801000f",
+   "opponent": "manuelsierrajimenez",
+   "shown": {
+    "Great": 4,
+    "Best": 18,
+    "Excellent": 7
+   },
+   "Brilliant": 0
+  },
+  {
+   "url": "https://www.chess.com/game/live/42615b2f-edb3-11ef-b2f1-db2e2701000f",
+   "opponent": "Jameswillbuyit",
+   "shown": {
+    "Best": 11,
+    "Excellent": 13,
+    "Brilliant": 1
+   },
+   "Brilliant": 1
+  },
+  {
+   "url": "https://www.chess.com/game/live/812ff084-f6b9-11ef-b4f8-403b8201000f",
+   "opponent": "coolman88thehelper",
+   "shown": {
+    "Great": 2,
+    "Best": 6,
+    "Brilliant": 2
+   },
+   "Brilliant": 2
+  },
+  {
+   "url": "https://www.chess.com/game/live/31c3eb21-f7b1-11ef-b4f8-403b8201000f",
+   "opponent": "kokokon",
+   "shown": {
+    "Great": 1,
+    "Best": 18,
+    "Brilliant": 1
+   },
+   "Brilliant": 1
+  },
+  {
+   "url": "https://www.chess.com/game/live/c2c0c734-0223-11f0-a8a0-2985d301000f",
+   "opponent": "aliipatrick",
+   "shown": {
+    "Great": 1,
+    "Best": 14,
+    "Brilliant": 2
+   },
+   "Brilliant": 2
+  },
+  {
+   "url": "https://www.chess.com/game/live/dc604ef2-1cb6-11f0-9b60-a9124701000f",
+   "opponent": "fellahst",
+   "shown": {
+    "Great": 4,
+    "Best": 22,
+    "Excellent": 14
+   },
+   "Brilliant": 0
+  },
+  {
+   "url": "https://www.chess.com/game/live/3ac05e59-1fc1-11f0-b908-aa784b01000f",
+   "opponent": "matkorobochka",
+   "shown": {
+    "Great": 4,
+    "Best": 25,
+    "Excellent": 17
+   },
+   "Brilliant": 0
+  },
+  {
+   "url": "https://www.chess.com/game/live/e27ceff6-210f-11f0-bdba-b4bfae01000f",
+   "opponent": "Resty0529",
+   "shown": {
+    "Best": 8,
+    "Excellent": 10,
+    "Brilliant": 1
+   },
+   "Brilliant": 1
+  },
+  {
+   "url": "https://www.chess.com/game/live/ab65cb3b-210a-11f0-bd1f-18e62d01000f",
+   "opponent": "fanis2005",
+   "shown": {
+    "Great": 5,
+    "Best": 35,
+    "Excellent": 18
+   },
+   "Brilliant": 0
+  }
  ]
 }
