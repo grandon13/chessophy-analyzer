@@ -542,6 +542,9 @@ else if (command === 'pack') {
   console.log(`STORE ${extra.length} games (bullet ${extra.filter(g => seconds(g.timeControl) < 180).length}, kept after their result expired ${kept90}) · ${extra.reduce((n, g) => n + (g.cards?.length || 0), 0)} cards · phone gets ${pick.size} cards from ${phoneExtra.length} games, ${(JSON.stringify(phoneExtra).length / 1024).toFixed(0)} KB`);
   fs.mkdirSync(args.out ? args.out.replace(/\/[^/]*$/, '') || '.' : '.', {recursive: true});
   fs.writeFileSync(args.out || 'training-pack.json', JSON.stringify(pack));
+  // The second account's share, to see in the log that both accounts feed Taket!cs.
+  const theirs = gs => gs.filter(g => [g.headers.White, g.headers.Black].some(n => String(n).toLowerCase() === SECOND)), cardsIn = gs => gs.reduce((n, g) => n + (g.cards?.length || 0), 0);
+  console.log(`SECOND ${SECOND}: ${theirs(sorted).length} games (bullet ${theirs(sorted).filter(g => seconds(g.timeControl) < 180).length}), ${cardsIn(theirs(sorted))} cards · phone gets ${cardsIn(theirs(list))} from Review's list and ${cardsIn(theirs(phoneExtra))} from the store`);
   const mistakes = list.reduce((n, g) => n + g.digest.mistakes.length, 0), oldest = list.at(-1)?.headers;
   const since = list.filter(g => played(g) >= LINE_FROM);
   console.log(`CARDS ${list.reduce((n, g) => n + (g.cards?.length || 0), 0)} in ${list.filter(g => g.cards).length} games`);
