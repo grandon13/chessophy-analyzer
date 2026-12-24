@@ -15,7 +15,7 @@ import {NativeWorker} from './lib/native-worker.mjs';
 import {refineRecord, analyzeWithChessDB, attachTablebase, chessdbResult, pieceCount, queue as queueChessDB, CHESSDB_POLICY} from './lib/chessdb.mjs';
 import {exactMate} from './lib/lichess-tb.mjs';
 import {packEntry, PACK_FORMAT, DIGEST_VERSION, LINE_VERSION, LINE_FROM, CARDS_VERSION, mistakePlies} from './lib/library.mjs';
-import {inflateRawSync, gzipSync} from 'node:zlib';
+import {inflateRawSync, gzipSync, gunzipSync} from 'node:zlib';
 import {mastersBook} from './lib/book.mjs';
 import {endgamePositions, ENDGAME_FROM, KINDS, TYPES} from './lib/endgames.mjs';
 import {stopMoments, emptyWindows, punishDepth} from './lib/stop.mjs';
@@ -686,6 +686,33 @@ else if (command === 'friend') {
     }
     for (const g of data.games) if (g.rules === 'chess' && g.time_class === 'rapid' && g.pgn) console.log('FRIENDGAME ' + Buffer.from(g.pgn).toString('base64'));
   }
+  process.exit(0);
+}
+else if (command === 'study') {
+  // Research only: engine results for chosen plies of another player's public games, printed as STUDY lines
+  // (gzip+base64). Saves no artifact, so nothing reaches the pack. --list: gzip+base64 of
+  // [[chess.com game number, [plies]], ...]; --shard i/n.
+  const user = String(args.user || '').toLowerCase();if (!/^[a-z0-9_-]{2,40}$/.test(user)) throw Error('study: --user required');
+  const [si, sn] = String(args.shard || '0/1').split('/').map(Number), want = new Map(JSON.parse(gunzipSync(Buffer.from(fs.readFileSync(args.list, 'utf8').trim(), 'base64'))).filter((_, j) => j % sn === si).map(([id, p]) => [String(id), p]));
+  const total = want.size, found = [], index = await getJSON(`https://api.chess.com/pub/player/${user}/games/archives`);
+  for (const url of index.archives) for (const g of (await getJSON(url)).games) { const id = String(g.url).split('/').pop(); if (want.has(id)) { found.push([id, g.pgn, want.get(id)]); want.delete(id); } }
+  console.log(`STUDY games ${found.length}/${total}`);
+  const sf = engine(), end = Date.now() + Number(args.minutes || 280) * 60000, slim = l => l && {s: l.score, d: l.depth, pv: l.pv.slice(0, 14)};let n = 0, bad = 0;
+  try {
+    for (const [id, pgn, plies] of found) {
+      if (Date.now() > end) { console.log('STUDY out of time'); break; }
+      const game = (await importPGNs(pgn, user)).games[0], out = {};
+      for (const p of [...new Set(plies.flatMap(p => [p, p + 1]))].filter(p => p < game.moves.length)) {
+        try {
+          const own = plies.includes(p), r = await analyzeMove(sf, game, p, null, PROFILES.cloud, game.playerColor);
+          out[p] = {best: slim(r.best), played: slim(r.played), loss: r.loss, stable: r.stable, forced: r.forced, lines: own ? r.lines.map(slim) : undefined,
+            searches: own ? r.searches.map(x => ({n: x.budget.nodes, m: x.budget.multiPV, l: x.lines.map(l => [l.pv[0], l.score.type, l.score.value, l.depth])})) : undefined};
+        } catch (e) { bad++; sf.rootKey = null; console.log(`game ${id} ply ${p}: ${e.message}`); }
+      }
+      console.log('STUDY1 ' + gzipSync(JSON.stringify({id, out})).toString('base64')); n++;
+    }
+  } finally { sf.fail(new DOMException('done', 'AbortError')); }
+  console.log(`STUDY done ${n}/${found.length}, ${bad} plies failed`);
   process.exit(0);
 }
 else if (command === 'pick') {
