@@ -693,10 +693,15 @@ else if (command === 'study') {
   // (gzip+base64). Saves no artifact, so nothing reaches the pack. --list: gzip+base64 of
   // [[chess.com game number, [plies]], ...]; --shard i/n.
   const user = String(args.user || '').toLowerCase();if (!/^[a-z0-9_-]{2,40}$/.test(user)) throw Error('study: --user required');
-  const [si, sn] = String(args.shard || '0/1').split('/').map(Number), want = new Map(JSON.parse(gunzipSync(Buffer.from(fs.readFileSync(args.list, 'utf8').trim(), 'base64'))).filter((_, j) => j % sn === si).map(([id, p]) => [String(id), p]));
-  const total = want.size, found = [], index = await getJSON(`https://api.chess.com/pub/player/${user}/games/archives`);
-  for (const url of index.archives) for (const g of (await getJSON(url)).games) { const id = String(g.url).split('/').pop(); if (want.has(id)) { found.push([id, g.pgn, want.get(id)]); want.delete(id); } }
+  const [si, sn] = String(args.shard || '0/1').split('/').map(Number), want = new Map(JSON.parse(gunzipSync(Buffer.from(fs.readFileSync(args.list, 'utf8').trim(), 'base64'))).filter((_, j) => j % sn === si).map(([id, p, pgn]) => [String(id), pgn ? {p, pgn} : p]));
+  const total = want.size, found = [], given = [...want].filter(([, v]) => v.pgn); // an entry may bring its own PGN
+  for (const [id, v] of given) { found.push([id, v.pgn, v.p]); want.delete(id); }
+  const index = want.size ? await getJSON(`https://api.chess.com/pub/player/${user}/games/archives`) : {archives: []};
+  for (const url of index.archives) for (const g of (await getJSON(url)).games) { const id = [String(g.url).split('/').pop(), g.uuid].find(x => want.has(x)); if (id) { found.push([id, g.pgn, want.get(id)]); want.delete(id); } }
   console.log(`STUDY games ${found.length}/${total}`);
+  // An entry without plies: print its public PGN only (to choose the plies for a second run).
+  for (const [id, pgn] of found.filter(f => !f[2].length)) console.log('STUDYPGN ' + gzipSync(JSON.stringify({id, pgn})).toString('base64'));
+  found.splice(0, found.length, ...found.filter(f => f[2].length));
   const sf = engine(), end = Date.now() + Number(args.minutes || 280) * 60000, slim = l => l && {s: l.score, d: l.depth, pv: l.pv.slice(0, 14)};let n = 0, bad = 0;
   try {
     for (const [id, pgn, plies] of found) {
