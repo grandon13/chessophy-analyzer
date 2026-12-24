@@ -15,7 +15,7 @@ import {NativeWorker} from './lib/native-worker.mjs';
 import {refineRecord, analyzeWithChessDB, attachTablebase, chessdbResult, pieceCount, queue as queueChessDB, CHESSDB_POLICY} from './lib/chessdb.mjs';
 import {exactMate} from './lib/lichess-tb.mjs';
 import {packEntry, PACK_FORMAT, DIGEST_VERSION, LINE_VERSION, LINE_FROM, CARDS_VERSION, mistakePlies} from './lib/library.mjs';
-import {inflateRawSync} from 'node:zlib';
+import {inflateRawSync, gzipSync} from 'node:zlib';
 import {mastersBook} from './lib/book.mjs';
 import {endgamePositions, ENDGAME_FROM, KINDS, TYPES} from './lib/endgames.mjs';
 import {stopMoments, emptyWindows, punishDepth} from './lib/stop.mjs';
@@ -679,6 +679,11 @@ else if (command === 'friend') {
   const index = await getJSON(`https://api.chess.com/pub/player/${user}/games/archives`);
   for (const url of index.archives.slice(-months)) {
     const data = await getJSON(url);
+    if (args.speeds === 'all') { // every time class, 40 games per line: FRIENDPACK <gzip+base64 of a JSON list>
+      const list = data.games.filter(g => g.pgn).map(g => ({url: g.url, tc: g.time_class, rules: g.rules, rated: g.rated, end: g.end_time, acc: g.accuracies, pgn: g.pgn}));
+      for (let i = 0; i < list.length; i += 40) console.log('FRIENDPACK ' + gzipSync(JSON.stringify(list.slice(i, i + 40))).toString('base64'));
+      continue;
+    }
     for (const g of data.games) if (g.rules === 'chess' && g.time_class === 'rapid' && g.pgn) console.log('FRIENDGAME ' + Buffer.from(g.pgn).toString('base64'));
   }
   process.exit(0);

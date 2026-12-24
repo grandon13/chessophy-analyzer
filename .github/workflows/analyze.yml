@@ -444,7 +444,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - run: node analyze.mjs friend --user "${{ inputs.request_id }}" --months 120
+      - run: node analyze.mjs friend --user "${{ inputs.request_id }}" --months 120 --speeds "${{ inputs.plies || 'rapid' }}"
 
   pick:
     if: inputs.mode == 'pick'
