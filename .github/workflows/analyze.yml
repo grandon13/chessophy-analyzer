@@ -509,9 +509,11 @@ jobs:
           tar -xf sf.tar -C engine
       - env:
           PLAYER: ${{ inputs.request_id }}
+          LIST: ${{ inputs.pgn_b64 }}
         run: |
           export STOCKFISH="$(find "$PWD/engine" -type f -name 'stockfish*' -perm -u+x | head -1)"
-          node probe.mjs --user "$PLAYER" --shard "${{ matrix.part }}/14"
+          printf '%s' "$LIST" > list.txt
+          node probe.mjs --user "$PLAYER" --shard "${{ matrix.part }}/14" ${LIST:+--plies list.txt}
 
   pick:
     if: inputs.mode == 'pick'

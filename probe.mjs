@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import {spawn} from 'node:child_process';
-import {gzipSync} from 'node:zlib';
+import {gzipSync, gunzipSync} from 'node:zlib';
 import {importPGNs, Chess, moveObject} from './lib/game.mjs';
 const args = {}; for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].slice(2)] = process.argv[i + 1];
 const V = {p: 1, n: 3, b: 3, r: 5, q: 9, k: 100}, DEPTH = Number(args.depth || 20), user = String(args.user || '').toLowerCase();
@@ -55,14 +55,18 @@ class Engine {
 const score = x => !x ? 0 : x[1] === 'm' ? (x[2] > 0 ? 10000 : -10000) : x[2];
 const trim = by => Object.fromEntries(Object.entries(by).filter(([d]) => d >= 6));
 async function json(url) { for (let t = 0; ; t++) { try { const r = await fetch(url, {headers: {'User-Agent': 'chessophy-review-analyzer'}}); if (r.ok) return await r.json(); throw Error(r.status); } catch (e) { if (t > 4) throw e; await new Promise(r => setTimeout(r, 3000 * (t + 1))); } } }
+// --plies list.txt (gzip+base64 of [[game id, [plies]], ...]): only those moves, looked at closely: the position
+// before (4 lines) and after at --deep, the position before the opponent's last move, and every way to accept.
+const wanted = args.plies ? new Map(JSON.parse(gunzipSync(Buffer.from(fs.readFileSync(args.plies, 'utf8').trim(), 'base64'))).map(([a, b]) => [String(a), b])) : null, DEEP = Number(args.deep || 22);
 let games = [];
 if (args.file) games = JSON.parse(fs.readFileSync(args.file, 'utf8'));
 else for (const url of (await json(`https://api.chess.com/pub/player/${user}/games/archives`)).archives) for (const g of (await json(url)).games) if (g.rules === 'chess' && g.pgn) games.push([String(g.url).split('/').pop(), g.pgn]);
+if (wanted) games = games.filter(g => wanted.has(g[0]));
 const all = games.length; games = games.filter((_, i) => i % sn === si);
 const work = []; let unread = 0;
 for (const [id, pgn] of games) {
   let g; try { g = (await importPGNs(pgn, user)).games[0]; } catch {} if (!g?.playerColor) { unread++; continue; }
-  g.moves.forEach((m, i) => { if (m.color !== g.playerColor) return; const o = offers(m); if (o) work.push([id, i, o, m, g.moves[i - 1]]); });
+  g.moves.forEach((m, i) => { if (m.color !== g.playerColor) return; if (wanted && !wanted.get(id).includes(i)) return; const o = offers(m); if (o) work.push([id, i, o, m, g.moves[i - 1]]); });
 }
 console.log(`PROBE games ${games.length}/${all}, unreadable ${unread}, offers ${work.length}`);
 let next = 0, done = 0, batch = [];
@@ -72,6 +76,15 @@ await Promise.all(Array.from({length: Number(args.procs || os.cpus().length)}, a
   while (next < work.length) {
     const [id, i, o, m, prev] = work[next++], row = {id, i, o};
     const over = new Chess(m.after).isGameOver();
+    if (wanted) {
+      const full = r => ({by: trim(r.by), pv: r.pv});
+      row.B = full(await e.go(m.before, DEEP, 4)); row.A = full(await e.go(m.after, DEEP, 3)); if (prev) row.P = full(await e.go(prev.before, 18, 2));
+      const c = new Chess(m.after), sq = new Set(o.map(x => x[1])); row.T = {};
+      for (const mv of c.moves({verbose: true}).filter(x => sq.has(x.to) && x.captured && (!x.promotion || x.promotion === 'q')).slice(0, 6)) {
+        c.move(mv); if (!c.isGameOver()) { const r = await e.go(c.fen(), 18, 2); row.T[mv.from + mv.to] = {l: r.by[Math.max(...Object.keys(r.by))], pv: r.pv}; } else row.T[mv.from + mv.to] = {over: 1}; c.undo();
+      }
+      batch.push(row); if (batch.length >= 25) flush(); done++; if (done % 100 === 0) console.log(`PROBE at ${done}/${work.length}`); continue;
+    }
     if (!over) { const q = await e.go(m.after, 10, 1); row.q = -score(q.by[Math.max(...Object.keys(q.by))]?.[0]); }
     if (over) row.over = 1;
     else if (row.q > -300) { const a = await e.go(m.before, DEPTH, 3), b = await e.go(m.after, DEPTH, 2); row.b = trim(a.by); row.bp = a.pv; row.a = trim(b.by); row.ap = b.pv; }
