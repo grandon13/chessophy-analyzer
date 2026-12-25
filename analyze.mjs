@@ -526,12 +526,19 @@ else if (command === 'pack') {
   const keptSources = Object.fromEntries(list.map(g => [g.id, sources[g.id]])), extraSources = Object.fromEntries(extra.map(g => [g.id, sources[g.id]]));
   for (const g of [...entries.values()]) if (!keptSources[g.id] && !extraSources[g.id]) notKept[g.id] = sources[g.id];
   // The phone gets the best cards of the store: per kind, the top EXTRA_TOP with a target and EXTRA_NONE without.
-  const EXTRA_TOP = Number(args['extra-top'] || 1500), EXTRA_NONE = Number(args['extra-none'] || 300), EXTRA_TRAPS = 600, pick = new Set();
+  const EXTRA_TOP = Number(args['extra-top'] || 1500), EXTRA_NONE = Number(args['extra-none'] || 300), EXTRA_TRAPS = 600, PRISE_TOP = {1: 5200, 2: 4800}, PRISE_NONE = 2400, pick = new Set();
   const all = extra.filter(g => g.cv === CARDS_VERSION).flatMap(g => (g.cards || []).map((c, i) => ({g, c, i}))).filter(x => x.c.k !== 'prise' || x.c.v != null);
   for (const k of new Set(all.map(x => x.c.k))) {
     const of = all.filter(x => x.c.k === k).sort((a, b) => b.c.s - a.c.s);
-    for (const x of of.filter(x => x.c.x.length).slice(0, EXTRA_TOP)) pick.add(x.g.id + ':' + x.i);
-    for (const x of of.filter(x => !x.c.x.length && !x.c.y).slice(0, EXTRA_NONE)) pick.add(x.g.id + ':' + x.i);
+    // Taket!cs World 1 (owner, 25 Dec): its stages and boss share out many en prise positions, so the phone
+    // gets far more of them: the best PRISE_TOP of each step (1 visible, 2 hidden) and PRISE_NONE without a target.
+    if (k === 'prise') {
+      for (const st of [1, 2]) for (const x of of.filter(x => x.c.x.length && !x.c.y && (x.c.st || 1) === st).slice(0, PRISE_TOP[st])) pick.add(x.g.id + ':' + x.i);
+      for (const x of of.filter(x => !x.c.x.length && !x.c.y).slice(0, PRISE_NONE)) pick.add(x.g.id + ':' + x.i);
+    } else {
+      for (const x of of.filter(x => x.c.x.length).slice(0, EXTRA_TOP)) pick.add(x.g.id + ':' + x.i);
+      for (const x of of.filter(x => !x.c.x.length && !x.c.y).slice(0, EXTRA_NONE)) pick.add(x.g.id + ':' + x.i);
+    }
     // Level 1 Traps (pieces that look free, taking loses): their own share.
     for (const x of of.filter(x => x.c.y).slice(0, EXTRA_TRAPS)) pick.add(x.g.id + ':' + x.i);
   }
