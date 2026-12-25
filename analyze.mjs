@@ -14,13 +14,14 @@ import {Chess} from 'chess.js';
 import {NativeWorker} from './lib/native-worker.mjs';
 import {refineRecord, analyzeWithChessDB, attachTablebase, chessdbResult, pieceCount, queue as queueChessDB, CHESSDB_POLICY} from './lib/chessdb.mjs';
 import {exactMate} from './lib/lichess-tb.mjs';
+import {priseStep} from './lib/taketics.mjs';
 import {packEntry, PACK_FORMAT, DIGEST_VERSION, LINE_VERSION, LINE_FROM, CARDS_VERSION, mistakePlies} from './lib/library.mjs';
 import {inflateRawSync, gzipSync, gunzipSync} from 'node:zlib';
 import {mastersBook} from './lib/book.mjs';
 import {endgamePositions, ENDGAME_FROM, KINDS, TYPES} from './lib/endgames.mjs';
 import {stopMoments, emptyWindows, punishDepth} from './lib/stop.mjs';
 import {verifyPrise, VERIFY_VERSION} from './lib/verify.mjs';
-import {factOf, factKey, priseOf, FACTS_VERSION} from './lib/facts.mjs';
+import {factOf, factKey, priseOf, FACTS_VERSION, GAP} from './lib/facts.mjs';
 import {emptyArchive, isArchive, putRecord, getRecord, archiveSize, mergeArchive} from './lib/archive.mjs';
 
 // ChessDB scores replace engine scores wherever ChessDB knows the position.
@@ -512,6 +513,26 @@ else if (command === 'pack') {
   if (Object.keys(facts.facts).length >= facts0) fs.writeFileSync((fs.mkdirSync('pack', {recursive: true}), 'pack/position-facts.json'), JSON.stringify(facts));
   console.log(`FACTS ${Object.keys(facts.facts).length} positions (${factsNew} computed now) · Level 1 decided from saved facts ${vFacts}`);
   if (dropped.size) for (const g of entries.values()) if (g.cards) g.cards = g.cards.filter(c => !dropped.has(c));
+  // One answer only (owner, 25 Dec 2026): an en prise position with something to take has exactly one correct
+  // move, the engine's best, and it must be GAP or more better than the second best move of any kind (a capture
+  // included). Taking another "free" piece that loses (a poisoned one) is then simply wrong. Positions with two
+  // good moves are dropped; so are those with several captures and no saved engine facts to decide them.
+  let oneKept = 0, oneNarrowed = 0, oneDropped = 0;
+  for (const g of entries.values()) if (g.cards) g.cards = g.cards.filter(c => {
+    if (c.k !== 'prise' || !c.x?.length || c.v == null) return true;
+    const f = facts.facts[factKey(c.f)], top = f?.t;
+    let best;
+    if (top?.length) {
+      best = top[0][0];
+      if (!(c.m || []).includes(best) || (top.length > 1 && top[0][1] - top[1][1] < GAP)) { oneDropped++; return false; }
+    } else if ((c.m || []).length === 1) best = c.m[0];
+    else { oneDropped++; return false; }
+    let mv; try { mv = new Chess(c.f).move({from: best.slice(0, 2), to: best.slice(2, 4), promotion: best[4]}); } catch { oneDropped++; return false; }
+    const target = mv.flags.includes('e') ? mv.to[0] + mv.from[1] : mv.to;
+    if ((c.m || []).length > 1 || c.x.length > 1) { oneNarrowed++; c.m = [best]; c.x = [target]; c.st = priseStep(c.f, c.x); }
+    oneKept++; return true;
+  });
+  console.log(`ONE ANSWER: ${oneKept} en prise positions kept (${oneNarrowed} narrowed to their one answer) · ${oneDropped} dropped (two good moves, or not decided)`);
   const vKept = [...entries.values()].reduce((n, g) => n + (g.cards || []).filter(c => c.k === 'prise' && c.v != null).length, 0);
   console.log(`VERIFY Level 1: ${vKept} positions checked and kept · from the shards ${vFrom}, checked now ${vNow}, dropped ${vDropped}, not checked yet ${vLeft}`);
   const sorted = [...entries.values()].sort((a, b) => played(b) - played(a));
