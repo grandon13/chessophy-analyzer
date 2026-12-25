@@ -72,7 +72,7 @@ export function brilliantCheck() {
   for (const p of read('brilliant-galoubilla.json')) (by.get(p.opponent) || by.set(p.opponent, []).get(p.opponent)).push({before: p.fenBefore, uci: p.uci, best: p.chessdb.bestCp, played: p.chessdb.playedCp});
   for (const p of read('brilliant-galoubilla-queen.json')) for (const v of p.beforeVariants) (by.get(p.opponent) || by.set(p.opponent, []).get(p.opponent)).push({before: v.fenBefore, uci: p.uci, best: v.bestCp, played: v.playedCp});
   const missed = [];
-  for (const [name, vs] of by) if (!vs.some(v => brilliantSacrifice({before: v.before, uci: v.uci, playedValue: expected(sc(v.played)), delta: Math.max(0, expected(sc(v.best)) - expected(sc(v.played)))}))) missed.push(name);
+  for (const [name, vs] of by) if (!vs.some(v => brilliantSacrifice({before: v.before, uci: v.uci, best: sc(v.best), played: sc(v.played)}))) missed.push(name);
   return {total: by.size, found: by.size - missed.length, missed};
 }
 if (import.meta.url === `file://${process.argv[1]}`) { const b = brilliantCheck(); console.log(`BRILLIANT ${b.found}/${b.total} chess.com Brilliant moves recognized; not: ${b.missed.join(', ')}`); }
