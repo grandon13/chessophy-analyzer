@@ -510,10 +510,18 @@ jobs:
       - env:
           PLAYER: ${{ inputs.request_id }}
           LIST: ${{ inputs.pgn_b64 }}
+          ENGINE: ${{ inputs.engine }}
         run: |
           export STOCKFISH="$(find "$PWD/engine" -type f -name 'stockfish*' -perm -u+x | head -1)"
+          # engine=stockfish19: the build whose scores follow Chess.com's Game Review most closely (this research job only).
+          if [ "$ENGINE" = stockfish19 ]; then
+            npm install --no-save --no-audit --no-fund stockfish@19.0.2
+            export STOCKFISH="$PWD/node_modules/stockfish/bin/stockfish-19-single.js"
+            DEEP=25
+          fi
+          echo "engine $STOCKFISH"
           printf '%s' "$LIST" > list.txt
-          node probe.mjs --user "$PLAYER" --shard "${{ matrix.part }}/14" ${LIST:+--plies list.txt}
+          node probe.mjs --user "$PLAYER" --shard "${{ matrix.part }}/14" ${LIST:+--plies list.txt} ${DEEP:+--deep "$DEEP"}
 
   pick:
     if: inputs.mode == 'pick'
