@@ -8,7 +8,7 @@ import {UciEngine, PROFILES} from './lib/uci.mjs';
 import {analyzeMove, practiceSet, compareCandidates} from './lib/pipeline.mjs';
 import {createRepertoire} from './lib/repertoire.mjs';
 import {summary, isUsableResult, formatScore, expected, loss as lossOf, grade as gradeOf} from './lib/scoring.mjs';
-import {gameHabits, habitRun, HABITS} from './lib/habits.mjs';
+import {gameHabits, habitsOf, habitRun, HABITS} from './lib/habits.mjs';
 import {exitOf} from './lib/exits.mjs';
 import {classifyMove, setBook, CLASSIFICATION_VERSION, lineGap} from './lib/classification.mjs';
 import {compareOpening} from './lib/repertoire.mjs';
@@ -798,6 +798,15 @@ else if (command === 'pick') {
       latest.push({at, g, id});
       continue;
     }
+    // --links slips: the two repeated mistakes of the last 365 days with their position, the reply and the result.
+    if (args.links === 'slips') {
+      const h = g.headers || {}, name = String(g.playerColor === 'w' ? h.White : h.Black).toLowerCase(), date = String(h.UTCDate || h.Date || '').replace(/\./g, '-');
+      if (![OWNER, SECOND].includes(name) || g.drill || !g.moves?.length || !(Date.parse(date) > Date.now() - 365 * 86400000)) continue;
+      const val = x => x ? (x.type === 'mate' ? '#' : '') + x.value : null;
+      let slips = []; try { slips = habitsOf(g); } catch {}
+      console.log('SLIP ' + JSON.stringify({d: date, t: h.UTCTime || h.EndTime, l: String(h.Link || id).split('/').pop(), tc: h.TimeControl, c: g.playerColor, res: h.Result, n: g.moves.length, end: String(h.Termination || '').replace(/^\S+ won/, 'won'), s: slips.map(x => { const m = g.moves[x.ply], r = g.results[x.ply], q = g.results[x.ply + 1]; return {i: x.ply, k: x.kind, fen: m.before, san: m.san, uci: m.uci, best: r.best.pv?.slice(0, 7), bs: val(r.best.score), ps: val(r.played.score), pv: r.played.pv?.slice(0, 7), reply: q?.best?.pv?.slice(0, 6), opp: g.moves[x.ply + 1]?.san}; })}));
+      continue;
+    }
     // --links exits: where the owner's games of the last 150 days leave the repertoire (lib/exits.mjs), every speed.
     if (args.links === 'exits') {
       const h = g.headers || {}, name = String(g.playerColor === 'w' ? h.White : h.Black).toLowerCase(), date = String(h.UTCDate || h.Date || '').replace(/\./g, '-');
@@ -832,7 +841,7 @@ else if (command === 'pick') {
     rows.push({id, date: h.UTCDate || h.Date, tc: h.TimeControl, color: g.playerColor, opp: g.playerColor === 'w' ? h.Black : h.White, res: h.Result, plies: g.moves?.length || 0, link: h.Link || '',
       br: c('Brilliant'), brMine: n.mine.Brilliant || 0, gr: c('Great'), miss: c('Miss'), bl: c('Blunder'), mi: c('Mistake'), inn: c('Inaccuracy'), tricky: c('Tricky')});
   }
-  if (args.links === 'habits' || args.links === 'exits') process.exit(0);
+  if (['habits', 'exits', 'slips'].includes(args.links)) process.exit(0);
   if (args.links === 'lost') { for (const x of lost.sort((p, q) => q.n - p.n).slice(0, 25)) console.log('LOSTGAME ' + JSON.stringify(x)); process.exit(0); }
   if (args.links === 'latest') {
     const E = sc => !sc ? null : sc.type === 'mate' ? (sc.value > 0 ? 100 : 0) : sc.type === 'cp' ? 100 / (1 + Math.exp(-0.00368208 * Math.max(-1000, Math.min(1000, sc.value)))) : null;
