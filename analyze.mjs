@@ -8,6 +8,7 @@ import {UciEngine, PROFILES} from './lib/uci.mjs';
 import {analyzeMove, practiceSet, compareCandidates} from './lib/pipeline.mjs';
 import {createRepertoire} from './lib/repertoire.mjs';
 import {summary, isUsableResult, formatScore, expected, loss as lossOf, grade as gradeOf} from './lib/scoring.mjs';
+import {gameHabits, HABITS} from './lib/habits.mjs';
 import {classifyMove, setBook, CLASSIFICATION_VERSION, lineGap} from './lib/classification.mjs';
 import {compareOpening} from './lib/repertoire.mjs';
 import {Chess} from 'chess.js';
@@ -792,6 +793,19 @@ else if (command === 'pick') {
       latest.push({at, g, id});
       continue;
     }
+    // --links habits: the owner's repeated mistakes (lib/habits.mjs), both accounts, no bullet; one line per game.
+    if (args.links === 'habits') {
+      const h = g.headers || {}, name = String(g.playerColor === 'w' ? h.White : h.Black).toLowerCase(), secs = String(h.TimeControl || '').split('+').map(Number);
+      if (![OWNER, SECOND].includes(name) || g.drill || !Array.isArray(g.results) || !g.moves?.length || !(secs[0] + 40 * (secs[1] || 0) >= 180)) continue;
+      try {
+        const x = gameHabits(g), S = {};
+        for (const q of x) { const k = q.mine ? 'm' : 'o', s = S[k] ??= {n: 0, live: 0, e: []}; s.n++; if (q.live) s.live++; if (q.err) s.e.push([q.i, HABITS.indexOf(q.kind), q.n || 0, Math.round(q.lost), q.live ? 1 : 0, q.used, q.left, q.phase[0], q.piece]); }
+        const t = q => q.used === null ? null : q.used < 4 ? 0 : q.used < 10 ? 1 : q.used < 30 ? 2 : 3, T = [[0, 0], [0, 0], [0, 0], [0, 0]];
+        for (const q of x) if (q.mine && q.live && q.i >= 16 && t(q) !== null) { T[t(q)][0]++; if (q.err) T[t(q)][1]++; }
+        console.log('HABIT ' + JSON.stringify({d: h.UTCDate || h.Date, l: String(h.Link || id).split('/').pop(), tc: h.TimeControl, a: name === OWNER ? 1 : 2, m: S.m, o: S.o, T}));
+      } catch (error) { console.log('HABITSKIP ' + error.message); }
+      continue;
+    }
     // --links lost: games to review on Chess.com for calibration (read only): big drops in decided positions.
     if (args.links === 'lost') { try { const x = decidedDrops(g); if (x) lost.push(x); } catch {} continue; }
     const wantLink = args.links && String(args.links).split(',').some(k => (g.headers?.Link || '').includes(k));
@@ -805,6 +819,7 @@ else if (command === 'pick') {
     rows.push({id, date: h.UTCDate || h.Date, tc: h.TimeControl, color: g.playerColor, opp: g.playerColor === 'w' ? h.Black : h.White, res: h.Result, plies: g.moves?.length || 0, link: h.Link || '',
       br: c('Brilliant'), brMine: n.mine.Brilliant || 0, gr: c('Great'), miss: c('Miss'), bl: c('Blunder'), mi: c('Mistake'), inn: c('Inaccuracy'), tricky: c('Tricky')});
   }
+  if (args.links === 'habits') process.exit(0);
   if (args.links === 'lost') { for (const x of lost.sort((p, q) => q.n - p.n).slice(0, 25)) console.log('LOSTGAME ' + JSON.stringify(x)); process.exit(0); }
   if (args.links === 'latest') {
     const E = sc => !sc ? null : sc.type === 'mate' ? (sc.value > 0 ? 100 : 0) : sc.type === 'cp' ? 100 / (1 + Math.exp(-0.00368208 * Math.max(-1000, Math.min(1000, sc.value)))) : null;
