@@ -8,7 +8,7 @@ import {UciEngine, PROFILES} from './lib/uci.mjs';
 import {analyzeMove, practiceSet, compareCandidates} from './lib/pipeline.mjs';
 import {createRepertoire} from './lib/repertoire.mjs';
 import {summary, isUsableResult, formatScore, expected, loss as lossOf, grade as gradeOf} from './lib/scoring.mjs';
-import {gameHabits, HABITS} from './lib/habits.mjs';
+import {gameHabits, habitRun, HABITS} from './lib/habits.mjs';
 import {classifyMove, setBook, CLASSIFICATION_VERSION, lineGap} from './lib/classification.mjs';
 import {compareOpening} from './lib/repertoire.mjs';
 import {Chess} from 'chess.js';
@@ -16,7 +16,7 @@ import {NativeWorker} from './lib/native-worker.mjs';
 import {refineRecord, analyzeWithChessDB, attachTablebase, chessdbResult, pieceCount, queue as queueChessDB, CHESSDB_POLICY} from './lib/chessdb.mjs';
 import {exactMate} from './lib/lichess-tb.mjs';
 import {priseStep} from './lib/taketics.mjs';
-import {packEntry, PACK_FORMAT, DIGEST_VERSION, LINE_VERSION, LINE_FROM, CARDS_VERSION, mistakePlies} from './lib/library.mjs';
+import {packEntry, PACK_FORMAT, HABIT_VERSION, DIGEST_VERSION, LINE_VERSION, LINE_FROM, CARDS_VERSION, mistakePlies} from './lib/library.mjs';
 import {inflateRawSync, gzipSync, gunzipSync} from 'node:zlib';
 import {mastersBook} from './lib/book.mjs';
 import {endgamePositions, ENDGAME_FROM, KINDS, TYPES} from './lib/endgames.mjs';
@@ -473,7 +473,7 @@ else if (command === 'pack') {
     if (!file && !archived && skipped[id] === at && (previous.cardsWindow || 0) >= cardsWindow) { notKept[id] = at; return; } // unreadable before: not again
     let entry;
     if (file) { entry = await build(toArchive(id, JSON.parse(fs.readFileSync(file, 'utf8')), at)); fresh++; }
-    else if (kept.has(id) && previous.sources?.[id] === at && previous.classification === CLASSIFICATION_VERSION && kept.get(id).digest?.v === DIGEST_VERSION && (kept.get(id).line?.v === LINE_VERSION || !kept.get(id).digest?.summary?.complete || played(kept.get(id)) < LINE_FROM) && (kept.get(id).cv === CARDS_VERSION || !kept.get(id).digest?.summary?.complete)) { entry = kept.get(id); reused++; }
+    else if (kept.has(id) && previous.sources?.[id] === at && previous.classification === CLASSIFICATION_VERSION && kept.get(id).digest?.v === DIGEST_VERSION && kept.get(id).digest?.hv === HABIT_VERSION && (kept.get(id).line?.v === LINE_VERSION || !kept.get(id).digest?.summary?.complete || played(kept.get(id)) < LINE_FROM) && (kept.get(id).cv === CARDS_VERSION || !kept.get(id).digest?.summary?.complete)) { entry = kept.get(id); reused++; }
     else if (light.has(id) && store.sources?.[id] === at && light.get(id).cv === CARDS_VERSION) { entry = light.get(id); reused++; }
     else if (archived) { entry = await build(archived); fromArchive++; }
     else { entry = await build(toArchive(id, await download(artifact.id), at)); downloaded++; }
@@ -582,6 +582,9 @@ else if (command === 'pack') {
     for (const x of of.filter(x => x.c.y).slice(0, EXTRA_TRAPS)) pick.add(x.g.id + ':' + x.i);
   }
   const phoneExtra = extra.map(g => ({...g, cards: (g.cards || []).filter((c, i) => pick.has(g.id + ':' + i))})).filter(g => g.cards.length);
+  // Repeated mistakes (lib/habits.mjs): what Review will count over the last games.
+  { const h = list.filter(g => g.digest?.hv === HABIT_VERSION).map(g => ({id: g.id, at: played(g), habits: g.digest.habits}));
+    console.log(`HABITS ${h.length} of ${list.length} games read · ` + ['piece', 'mate'].map(k => { const r = habitRun(h, k); return `${k} ${r.items.length} in ${r.games} games`; }).join(' · ') + ' · without a drill ' + list.flatMap(g => (g.digest?.habits || []).filter(x => !x.drill && !g.digest.mistakes.some(m => m.ply === x.ply && m.drill))).length); }
   const pack = {format: PACK_FORMAT, version: 1, builtAt: new Date().toISOString(), classification: CLASSIFICATION_VERSION, window, sources: keptSources, skipped: notKept, games: list, cardsWindow, extra: phoneExtra};
   fs.mkdirSync((args.out || 'training-pack.json').replace(/\/[^/]*$/, '') || '.', {recursive: true});
   fs.writeFileSync((args.out || 'training-pack.json').replace(/[^/]*$/, '') + 'taketics-store.json', JSON.stringify({builtAt: pack.builtAt, sources, entries: sorted.map(g => g.light ? g : lightOf(g))}));
