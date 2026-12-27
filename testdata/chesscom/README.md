@@ -22,3 +22,12 @@ chess.com's Retry, not played in the game).
 | Juanpablo037 | all 99 plies, labels and evals; first Brilliant (!!) example, 29.Rg8+ |
 | brilliant-galoubilla | 27 Brilliant (!!) positions from a friend's (GaloUbilla) chess.com Insights page, transcribed from screenshots; before/after FENs and ChessDB evaluations; captured pieces inferred where noted |
 | brilliant-galoubilla-queen | 22 more Brilliant positions from the same page, Queen Sacrifice filter; every possible captured piece evaluated separately |
+
+## Engine and strength
+
+Chess.com's Game Review has two settings that change its labels: Chess Engine (Torch Human by default, or
+Stockfish) and Strength (Fast, Standard; Deep and Maximum need Diamond). The files here are taken as Torch
+Human at Standard (the owner's settings on 27 Dec 2026; not confirmed for the older videos). New reviews: keep
+those settings. Reviews with Stockfish go in `../chesscom-stockfish/`, which the harness does not read.
+Same game with both engines (183jsj2i, 80 plies, grades 0.20): the two chess.com engines agree with each other
+on 46 labels; we agree with Torch Human on 45 and with Stockfish on 38. Our scores were fitted to Torch Human's.

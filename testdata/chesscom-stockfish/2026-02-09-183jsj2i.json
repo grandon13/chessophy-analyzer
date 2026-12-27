@@ -1,0 +1,531 @@
+{
+ "game": {
+  "white": "grandon13",
+  "black": "183jsj2i",
+  "result": "0-1",
+  "date": "2026-02-09",
+  "url": "https://www.chess.com/game/live/b1128c98-0563-11f1-8ac0-61c67401000f",
+  "recordId": "0951b40496307ddd2637b4a76ac0a90e45ad9289a6cf59c6cc20ae17031aa304"
+ },
+ "summary": {
+  "accuracy": {
+   "white": 47.4,
+   "black": 49.9
+  },
+  "gameRating": {
+   "white": 550,
+   "black": 600
+  },
+  "counts": {
+   "white": {
+    "Brilliant": 0,
+    "Great": 0,
+    "Best": 6,
+    "Excellent": 4,
+    "Good": 5,
+    "Book": 2,
+    "Inaccuracy": 8,
+    "Mistake": 7,
+    "Miss": 7,
+    "Blunder": 1
+   },
+   "black": {
+    "Brilliant": 0,
+    "Great": 1,
+    "Best": 9,
+    "Excellent": 6,
+    "Good": 10,
+    "Book": 1,
+    "Inaccuracy": 4,
+    "Mistake": 5,
+    "Miss": 2,
+    "Blunder": 2
+   }
+  }
+ },
+ "source": "chess.com Game Review, engine Stockfish, strength Standard (screen recording, 27 Dec 2026, read frame by frame); evals in pawns from White perspective",
+ "coverage": "complete: all 80 plies with label and eval",
+ "notes": "The same game with Torch Human is in ../chesscom/. Keep the two engines apart.",
+ "moves": [
+  {
+   "ply": 1,
+   "move": "d4",
+   "label": "Book",
+   "eval": "+0.29"
+  },
+  {
+   "ply": 2,
+   "move": "d5",
+   "label": "Book",
+   "eval": "+0.29"
+  },
+  {
+   "ply": 3,
+   "move": "Nc3",
+   "label": "Book",
+   "eval": "+0.00"
+  },
+  {
+   "ply": 4,
+   "move": "Bg4",
+   "label": "Inaccuracy",
+   "eval": "+0.89"
+  },
+  {
+   "ply": 5,
+   "move": "f3",
+   "label": "Best",
+   "eval": "+0.89"
+  },
+  {
+   "ply": 6,
+   "move": "Bh5",
+   "label": "Good",
+   "eval": "+1.13"
+  },
+  {
+   "ply": 7,
+   "move": "g4",
+   "label": "Inaccuracy",
+   "eval": "+0.16"
+  },
+  {
+   "ply": 8,
+   "move": "Bg6",
+   "label": "Best",
+   "eval": "+0.16"
+  },
+  {
+   "ply": 9,
+   "move": "h4",
+   "label": "Excellent",
+   "eval": "+0.00"
+  },
+  {
+   "ply": 10,
+   "move": "h5",
+   "label": "Best",
+   "eval": "+0.00"
+  },
+  {
+   "ply": 11,
+   "move": "g5",
+   "label": "Good",
+   "eval": "-0.52"
+  },
+  {
+   "ply": 12,
+   "move": "f6",
+   "label": "Mistake",
+   "eval": "+1.79"
+  },
+  {
+   "ply": 13,
+   "move": "e3",
+   "label": "Miss",
+   "eval": "+0.81"
+  },
+  {
+   "ply": 14,
+   "move": "fxg5",
+   "label": "Inaccuracy",
+   "eval": "+1.33"
+  },
+  {
+   "ply": 15,
+   "move": "hxg5",
+   "label": "Inaccuracy",
+   "eval": "+0.93"
+  },
+  {
+   "ply": 16,
+   "move": "h4",
+   "label": "Mistake",
+   "eval": "+1.90"
+  },
+  {
+   "ply": 17,
+   "move": "Bd3",
+   "label": "Inaccuracy",
+   "eval": "+1.20"
+  },
+  {
+   "ply": 18,
+   "move": "Bh5",
+   "label": "Mistake",
+   "eval": "+2.86"
+  },
+  {
+   "ply": 19,
+   "move": "Qe2",
+   "label": "Good",
+   "eval": "+2.45"
+  },
+  {
+   "ply": 20,
+   "move": "Nc6",
+   "label": "Good",
+   "eval": "+3.07"
+  },
+  {
+   "ply": 21,
+   "move": "Bd2",
+   "label": "Miss",
+   "eval": "+1.53"
+  },
+  {
+   "ply": 22,
+   "move": "e5",
+   "label": "Best",
+   "eval": "+1.53"
+  },
+  {
+   "ply": 23,
+   "move": "O-O-O",
+   "label": "Miss",
+   "eval": "+0.56"
+  },
+  {
+   "ply": 24,
+   "move": "exd4",
+   "label": "Blunder",
+   "eval": "+3.65"
+  },
+  {
+   "ply": 25,
+   "move": "exd4+",
+   "label": "Best",
+   "eval": "+3.65"
+  },
+  {
+   "ply": 26,
+   "move": "Be7",
+   "label": "Inaccuracy",
+   "eval": "+4.77"
+  },
+  {
+   "ply": 27,
+   "move": "Qg2",
+   "label": "Miss",
+   "eval": "+2.17"
+  },
+  {
+   "ply": 28,
+   "move": "Nxd4",
+   "label": "Mistake",
+   "eval": "+4.75"
+  },
+  {
+   "ply": 29,
+   "move": "Be3",
+   "label": "Good",
+   "eval": "+3.72"
+  },
+  {
+   "ply": 30,
+   "move": "Ne6",
+   "label": "Best",
+   "eval": "+3.72"
+  },
+  {
+   "ply": 31,
+   "move": "Re1",
+   "label": "Mistake",
+   "eval": "+0.58"
+  },
+  {
+   "ply": 32,
+   "move": "d4",
+   "label": "Great",
+   "eval": "+0.58"
+  },
+  {
+   "ply": 33,
+   "move": "Bxd4",
+   "label": "Inaccuracy",
+   "eval": "-0.01"
+  },
+  {
+   "ply": 34,
+   "move": "Nxd4",
+   "label": "Good",
+   "eval": "+0.39"
+  },
+  {
+   "ply": 35,
+   "move": "Qf2",
+   "label": "Miss",
+   "eval": "-2.34"
+  },
+  {
+   "ply": 36,
+   "move": "Qd7",
+   "label": "Good",
+   "eval": "-1.98"
+  },
+  {
+   "ply": 37,
+   "move": "f4",
+   "label": "Inaccuracy",
+   "eval": "-2.67"
+  },
+  {
+   "ply": 38,
+   "move": "O-O-O",
+   "label": "Best",
+   "eval": "-2.67"
+  },
+  {
+   "ply": 39,
+   "move": "Rxh4",
+   "label": "Best",
+   "eval": "-2.67"
+  },
+  {
+   "ply": 40,
+   "move": "Nf5",
+   "label": "Blunder",
+   "eval": "+1.17"
+  },
+  {
+   "ply": 41,
+   "move": "Rh1",
+   "label": "Miss",
+   "eval": "-2.26"
+  },
+  {
+   "ply": 42,
+   "move": "Nd4",
+   "label": "Excellent",
+   "eval": "-2.18"
+  },
+  {
+   "ply": 43,
+   "move": "Nf3",
+   "label": "Good",
+   "eval": "-2.73"
+  },
+  {
+   "ply": 44,
+   "move": "Nxf3",
+   "label": "Inaccuracy",
+   "eval": "-1.87"
+  },
+  {
+   "ply": 45,
+   "move": "Re4",
+   "label": "Miss",
+   "eval": "-3.92"
+  },
+  {
+   "ply": 46,
+   "move": "Ne5",
+   "label": "Mistake",
+   "eval": "-1.41"
+  },
+  {
+   "ply": 47,
+   "move": "b3",
+   "label": "Blunder",
+   "eval": "-8.47"
+  },
+  {
+   "ply": 48,
+   "move": "Nxd3+",
+   "label": "Best",
+   "eval": "-8.47"
+  },
+  {
+   "ply": 49,
+   "move": "Kb1",
+   "label": "Mistake",
+   "eval": "-9.87"
+  },
+  {
+   "ply": 50,
+   "move": "Ba3",
+   "label": "Miss",
+   "eval": "-4.42"
+  },
+  {
+   "ply": 51,
+   "move": "Rf1",
+   "label": "Mistake",
+   "eval": "-9.54"
+  },
+  {
+   "ply": 52,
+   "move": "Bb2",
+   "label": "Miss",
+   "eval": "-4.04"
+  },
+  {
+   "ply": 53,
+   "move": "Rd1",
+   "label": "Mistake",
+   "eval": "-9.22"
+  },
+  {
+   "ply": 54,
+   "move": "Bxc3",
+   "label": "Good",
+   "eval": "-6.69"
+  },
+  {
+   "ply": 55,
+   "move": "Rxd3",
+   "label": "Best",
+   "eval": "-6.69"
+  },
+  {
+   "ply": 56,
+   "move": "Qxd3",
+   "label": "Good",
+   "eval": "-5.95"
+  },
+  {
+   "ply": 57,
+   "move": "cxd3",
+   "label": "Best",
+   "eval": "-5.95"
+  },
+  {
+   "ply": 58,
+   "move": "Rxd3",
+   "label": "Best",
+   "eval": "-5.95"
+  },
+  {
+   "ply": 59,
+   "move": "Kc2",
+   "label": "Excellent",
+   "eval": "-6.16"
+  },
+  {
+   "ply": 60,
+   "move": "Rd2+",
+   "label": "Best",
+   "eval": "-6.16"
+  },
+  {
+   "ply": 61,
+   "move": "Kxc3",
+   "label": "Mistake",
+   "eval": "-8.35"
+  },
+  {
+   "ply": 62,
+   "move": "Rxf2",
+   "label": "Best",
+   "eval": "-8.35"
+  },
+  {
+   "ply": 63,
+   "move": "Re8+",
+   "label": "Inaccuracy",
+   "eval": "-M6"
+  },
+  {
+   "ply": 64,
+   "move": "Kd7",
+   "label": "Good",
+   "eval": "-8.43"
+  },
+  {
+   "ply": 65,
+   "move": "Re4",
+   "label": "Excellent",
+   "eval": "-9.37"
+  },
+  {
+   "ply": 66,
+   "move": "Rc2+",
+   "label": "Excellent",
+   "eval": "-8.66"
+  },
+  {
+   "ply": 67,
+   "move": "Kb4",
+   "label": "Excellent",
+   "eval": "-9.10"
+  },
+  {
+   "ply": 68,
+   "move": "Bg6",
+   "label": "Excellent",
+   "eval": "-8.99"
+  },
+  {
+   "ply": 69,
+   "move": "Ka3",
+   "label": "Inaccuracy",
+   "eval": "-M6"
+  },
+  {
+   "ply": 70,
+   "move": "Ne7",
+   "label": "Good",
+   "eval": "-9.34"
+  },
+  {
+   "ply": 71,
+   "move": "Ka4",
+   "label": "Good",
+   "eval": "-M5"
+  },
+  {
+   "ply": 72,
+   "move": "Nd5",
+   "label": "Excellent",
+   "eval": "-M7"
+  },
+  {
+   "ply": 73,
+   "move": "b4",
+   "label": "Mistake",
+   "eval": "-M5"
+  },
+  {
+   "ply": 74,
+   "move": "Nb6+",
+   "label": "Excellent",
+   "eval": "-M5"
+  },
+  {
+   "ply": 75,
+   "move": "Ka5",
+   "label": "Best",
+   "eval": "-M5"
+  },
+  {
+   "ply": 76,
+   "move": "Nc4+",
+   "label": "Excellent",
+   "eval": "-M6"
+  },
+  {
+   "ply": 77,
+   "move": "Kb5",
+   "label": "Mistake",
+   "eval": "-M4"
+  },
+  {
+   "ply": 78,
+   "move": "Rxa2",
+   "label": "Good",
+   "eval": "-9.18"
+  },
+  {
+   "ply": 79,
+   "move": "Kxc4",
+   "label": "Inaccuracy",
+   "eval": "-M7"
+  },
+  {
+   "ply": 80,
+   "move": "Ra5",
+   "label": "Good",
+   "eval": "-5.58"
+  }
+ ]
+}
