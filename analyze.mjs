@@ -8,7 +8,7 @@ import {UciEngine, PROFILES} from './lib/uci.mjs';
 import {analyzeMove, practiceSet, compareCandidates} from './lib/pipeline.mjs';
 import {createRepertoire} from './lib/repertoire.mjs';
 import {summary, isUsableResult, formatScore, expected, loss as lossOf, grade as gradeOf} from './lib/scoring.mjs';
-import {gameHabits, habitsOf, habitRun, HABITS} from './lib/habits.mjs';
+import {gameHabits, habitsOf, habitRun, costly, HABITS} from './lib/habits.mjs';
 import {exitOf} from './lib/exits.mjs';
 import {classifyMove, setBook, CLASSIFICATION_VERSION, lineGap} from './lib/classification.mjs';
 import {compareOpening} from './lib/repertoire.mjs';
@@ -584,7 +584,7 @@ else if (command === 'pack') {
   }
   const phoneExtra = extra.map(g => ({...g, cards: (g.cards || []).filter((c, i) => pick.has(g.id + ':' + i))})).filter(g => g.cards.length);
   // Repeated mistakes (lib/habits.mjs): what Review will count over the last games.
-  { const h = list.filter(g => g.digest?.hv === HABIT_VERSION).map(g => ({id: g.id, at: played(g), habits: g.digest.habits}));
+  { const h = list.filter(g => g.digest?.hv === HABIT_VERSION).map(g => ({id: g.id, at: played(g), habits: g.digest.habits.filter(x => costly(g, x))}));
     console.log(`HABITS ${h.length} of ${list.length} games read · ` + ['piece', 'mate'].map(k => { const r = habitRun(h, k); return `${k} ${r.items.length} in ${r.games} games`; }).join(' · ') + ' · without a drill ' + list.flatMap(g => (g.digest?.habits || []).filter(x => !x.drill && !g.digest.mistakes.some(m => m.ply === x.ply && m.drill))).length); }
   const pack = {format: PACK_FORMAT, version: 1, builtAt: new Date().toISOString(), classification: CLASSIFICATION_VERSION, window, sources: keptSources, skipped: notKept, games: list, cardsWindow, extra: phoneExtra};
   fs.mkdirSync((args.out || 'training-pack.json').replace(/\/[^/]*$/, '') || '.', {recursive: true});
