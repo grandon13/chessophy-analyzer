@@ -114,6 +114,23 @@ export async function deepRecheck(record, {sf, nodes = DEEP_NODES, log = console
   record.deep = {v: DEEP_VERSION, at: new Date().toISOString(), nodes, plies: plies.length};
   return {done: true, changes};
 }
+// Moves in a decided position (5.00 or more either way) that lose 2.00 or more, and whether they leave a piece
+// to be taken for nothing. For choosing calibration games only.
+export function decidedDrops(g) {
+  const V = {p: 1, n: 3, b: 3, r: 5, q: 9, k: 100}, h = g.headers || {}, moves = [];
+  if (!/chess\.com/i.test(g.platform || h.Site || '') || !g.playerColor || !Array.isArray(g.results) || g.moves.length < 30 || g.moves.length > 90) return null;
+  const swap = (b, s) => { const c = b.moves({verbose: true}).filter(m => m.to === s && m.captured); if (!c.length) return 0; c.sort((x, y) => V[x.piece] - V[y.piece]); b.move(c[0]); const k = swap(b, s); b.undo(); return V[c[0].captured] - Math.max(0, k); };
+  g.moves.forEach((m, i) => {
+    const r = g.results[i]; if (r?.best?.score?.type !== 'cp' || !r.played?.score) return;
+    const b = r.best.score.value, p = r.played.score.type === 'mate' ? Math.sign(r.played.score.value) * 3000 : r.played.score.value;
+    if (Math.abs(b) < 500 || b - p < 200) return;
+    const c = new Chess(m.after), taken = new Chess(m.before).get(m.uci.slice(2, 4)); let hangs = 0;
+    for (const row of c.board()) for (const q of row) if (q && q.color === m.color && !'pk'.includes(q.type)) hangs = Math.max(hangs, swap(c, q.square) - (taken ? V[taken.type] : 0));
+    moves.push([`${(i >> 1) + 1}${i % 2 ? '...' : '.'}${m.san}`, b < 0 ? 'losing' : 'winning', b / 100, r.played.score.type === 'mate' ? 'M' + r.played.score.value : p / 100, hangs, classifyMove(g, i, r).label]);
+  });
+  const n = moves.reduce((s, m) => s + (m[4] >= 2 ? (m[1] === 'losing' ? 3 : 2) : 0) + 0.3, 0);
+  return moves.length ? {n: +n.toFixed(1), date: h.UTCDate || h.Date, tc: h.TimeControl, white: h.White, black: h.Black, plies: g.moves.length, link: h.Link, moves} : null;
+}
 export const PRACTICE_THRESHOLD = 5; // Inaccuracy or worse by the owner.
 const args = Object.fromEntries(process.argv.slice(3).map((a, i, all) => a.startsWith('--') ? [a.slice(2), all[i + 1]] : null).filter(Boolean));
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -763,6 +780,7 @@ else if (command === 'pick') {
   if (!a) throw Error('records-archive not listed: ' + JSON.stringify(listing).slice(0, 300));
   const archive = JSON.parse(unzip(Buffer.from(await (await api('/actions/artifacts/' + a.id + '/zip')).arrayBuffer())));
   const rows = [], latest = [];
+  const lost = [];
   const [si, sn] = String(args.shard || '0/1').split('/').map(Number);
   for (const id of Object.keys(archive.z).filter((_, j) => j % sn === si)) {
     let g; try { g = getRecord(archive, id); } catch { continue; }
@@ -774,6 +792,8 @@ else if (command === 'pick') {
       latest.push({at, g, id});
       continue;
     }
+    // --links lost: games to review on Chess.com for calibration (read only): big drops in decided positions.
+    if (args.links === 'lost') { try { const x = decidedDrops(g); if (x) lost.push(x); } catch {} continue; }
     const wantLink = args.links && String(args.links).split(',').some(k => (g.headers?.Link || '').includes(k));
     if (args.links && !wantLink) continue;
     if (!/chess\.com/i.test(g.platform || g.headers?.Site || '') || !g.playerColor || !Array.isArray(g.results)) continue;
@@ -785,6 +805,7 @@ else if (command === 'pick') {
     rows.push({id, date: h.UTCDate || h.Date, tc: h.TimeControl, color: g.playerColor, opp: g.playerColor === 'w' ? h.Black : h.White, res: h.Result, plies: g.moves?.length || 0, link: h.Link || '',
       br: c('Brilliant'), brMine: n.mine.Brilliant || 0, gr: c('Great'), miss: c('Miss'), bl: c('Blunder'), mi: c('Mistake'), inn: c('Inaccuracy'), tricky: c('Tricky')});
   }
+  if (args.links === 'lost') { for (const x of lost.sort((p, q) => q.n - p.n).slice(0, 25)) console.log('LOSTGAME ' + JSON.stringify(x)); process.exit(0); }
   if (args.links === 'latest') {
     const E = sc => !sc ? null : sc.type === 'mate' ? (sc.value > 0 ? 100 : 0) : sc.type === 'cp' ? 100 / (1 + Math.exp(-0.00368208 * Math.max(-1000, Math.min(1000, sc.value)))) : null;
     const seen = new Set();
