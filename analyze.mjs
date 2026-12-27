@@ -9,6 +9,7 @@ import {analyzeMove, practiceSet, compareCandidates} from './lib/pipeline.mjs';
 import {createRepertoire} from './lib/repertoire.mjs';
 import {summary, isUsableResult, formatScore, expected, loss as lossOf, grade as gradeOf} from './lib/scoring.mjs';
 import {gameHabits, habitRun, HABITS} from './lib/habits.mjs';
+import {exitOf} from './lib/exits.mjs';
 import {classifyMove, setBook, CLASSIFICATION_VERSION, lineGap} from './lib/classification.mjs';
 import {compareOpening} from './lib/repertoire.mjs';
 import {Chess} from 'chess.js';
@@ -785,6 +786,7 @@ else if (command === 'pick') {
   const archive = JSON.parse(unzip(Buffer.from(await (await api('/actions/artifacts/' + a.id + '/zip')).arrayBuffer())));
   const rows = [], latest = [];
   const lost = [];
+  let exitRepertoire = null;
   const [si, sn] = String(args.shard || '0/1').split('/').map(Number);
   for (const id of Object.keys(archive.z).filter((_, j) => j % sn === si)) {
     let g; try { g = getRecord(archive, id); } catch { continue; }
@@ -794,6 +796,14 @@ else if (command === 'pick') {
       const h = g.headers || {}, at = Date.parse(String(h.UTCDate || '').replace(/\./g, '-') + 'T' + (h.UTCTime || '00:00:00') + 'Z') || 0;
       if (/^(60|120|30)(\+|$)/.test(String(h.TimeControl))) continue;
       latest.push({at, g, id});
+      continue;
+    }
+    // --links exits: where the owner's games of the last 150 days leave the repertoire (lib/exits.mjs), every speed.
+    if (args.links === 'exits') {
+      const h = g.headers || {}, name = String(g.playerColor === 'w' ? h.White : h.Black).toLowerCase(), date = String(h.UTCDate || h.Date || '').replace(/\./g, '-');
+      if (![OWNER, SECOND].includes(name) || g.drill || !g.moves?.length || g.moves.length < 6 || !(Date.parse(date) > Date.now() - 150 * 86400000)) continue;
+      if (g.initialFen && !g.initialFen.startsWith('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq')) continue;
+      try { console.log('EXIT ' + JSON.stringify({d: date, l: String(h.Link || id).split('/').pop(), tc: h.TimeControl, a: name === OWNER ? 1 : 2, c: g.playerColor, res: h.Result, elo: +(g.playerColor === 'w' ? h.BlackElo : h.WhiteElo) || null, n: g.moves.length, ...exitOf(g, exitRepertoire ??= loadRepertoire())})); } catch (error) { console.log('EXITSKIP ' + error.message); }
       continue;
     }
     // --links habits: the owner's repeated mistakes (lib/habits.mjs), both accounts, no bullet; one line per game.
@@ -822,7 +832,7 @@ else if (command === 'pick') {
     rows.push({id, date: h.UTCDate || h.Date, tc: h.TimeControl, color: g.playerColor, opp: g.playerColor === 'w' ? h.Black : h.White, res: h.Result, plies: g.moves?.length || 0, link: h.Link || '',
       br: c('Brilliant'), brMine: n.mine.Brilliant || 0, gr: c('Great'), miss: c('Miss'), bl: c('Blunder'), mi: c('Mistake'), inn: c('Inaccuracy'), tricky: c('Tricky')});
   }
-  if (args.links === 'habits') process.exit(0);
+  if (args.links === 'habits' || args.links === 'exits') process.exit(0);
   if (args.links === 'lost') { for (const x of lost.sort((p, q) => q.n - p.n).slice(0, 25)) console.log('LOSTGAME ' + JSON.stringify(x)); process.exit(0); }
   if (args.links === 'latest') {
     const E = sc => !sc ? null : sc.type === 'mate' ? (sc.value > 0 ? 100 : 0) : sc.type === 'cp' ? 100 / (1 + Math.exp(-0.00368208 * Math.max(-1000, Math.min(1000, sc.value)))) : null;
