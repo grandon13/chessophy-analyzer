@@ -798,6 +798,15 @@ else if (command === 'pick') {
       latest.push({at, g, id});
       continue;
     }
+    // --links swings: winning chances after moves 10, 20, 30, the best and worst reached, and how it ended (365 days, no bullet).
+    if (args.links === 'swings') {
+      const h = g.headers || {}, name = String(g.playerColor === 'w' ? h.White : h.Black).toLowerCase(), date = String(h.UTCDate || h.Date || '').replace(/\./g, '-'), secs = String(h.TimeControl || '').split('+').map(Number);
+      if (![OWNER, SECOND].includes(name) || g.drill || !Array.isArray(g.results) || !(secs[0] + 40 * (secs[1] || 0) >= 180) || !(Date.parse(date) > Date.now() - 365 * 86400000)) continue;
+      const sec = c => c ? String(c).split(':').reduce((x, n) => x * 60 + Number(n), 0) : null, v = g.moves.map((m, i) => { const e = expected(g.results[i]?.best?.score); return e === null ? null : Math.round(m.color === g.playerColor ? e : 100 - e); });
+      const own = g.moves.map((m, i) => [m, i]).filter(([m]) => m.color === g.playerColor), opp = g.moves.filter(m => m.color !== g.playerColor), first = f => { const k = v.findIndex(x => x !== null && f(x)); return k < 0 ? null : k; };
+      console.log('SWING ' + JSON.stringify({d: date, l: String(h.Link || id).split('/').pop(), tc: h.TimeControl, a: name === OWNER ? 1 : 2, c: g.playerColor, res: h.Result, n: g.moves.length, me: +(g.playerColor === 'w' ? h.WhiteElo : h.BlackElo) || null, opp: +(g.playerColor === 'w' ? h.BlackElo : h.WhiteElo) || null, at: [20, 40, 60].map(k => v[k] ?? null), win: first(x => x >= 90), lose: first(x => x <= 10), max: Math.max(...v.filter(x => x !== null)), min: Math.min(...v.filter(x => x !== null)), last: v.at(-1), clock: sec(own.at(-1)?.[0].clock), oclock: sec(opp.at(-1)?.clock), time: /on time/i.test(h.Termination || ''), slow: own.filter(([m, i]) => i >= 16).length}));
+      continue;
+    }
     // --links slips: the two repeated mistakes of the last 365 days with their position, the reply and the result.
     if (args.links === 'slips') {
       const h = g.headers || {}, name = String(g.playerColor === 'w' ? h.White : h.Black).toLowerCase(), date = String(h.UTCDate || h.Date || '').replace(/\./g, '-');
@@ -841,7 +850,7 @@ else if (command === 'pick') {
     rows.push({id, date: h.UTCDate || h.Date, tc: h.TimeControl, color: g.playerColor, opp: g.playerColor === 'w' ? h.Black : h.White, res: h.Result, plies: g.moves?.length || 0, link: h.Link || '',
       br: c('Brilliant'), brMine: n.mine.Brilliant || 0, gr: c('Great'), miss: c('Miss'), bl: c('Blunder'), mi: c('Mistake'), inn: c('Inaccuracy'), tricky: c('Tricky')});
   }
-  if (['habits', 'exits', 'slips'].includes(args.links)) process.exit(0);
+  if (['habits', 'exits', 'slips', 'swings'].includes(args.links)) process.exit(0);
   if (args.links === 'lost') { for (const x of lost.sort((p, q) => q.n - p.n).slice(0, 25)) console.log('LOSTGAME ' + JSON.stringify(x)); process.exit(0); }
   if (args.links === 'latest') {
     const E = sc => !sc ? null : sc.type === 'mate' ? (sc.value > 0 ? 100 : 0) : sc.type === 'cp' ? 100 / (1 + Math.exp(-0.00368208 * Math.max(-1000, Math.min(1000, sc.value)))) : null;
