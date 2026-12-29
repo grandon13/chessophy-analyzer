@@ -839,6 +839,20 @@ else if (command === 'pick') {
     }
     // --links lost: games to review on Chess.com for calibration (read only): big drops in decided positions.
     if (args.links === 'lost') { try { const x = decidedDrops(g); if (x) lost.push(x); } catch {} continue; }
+    // --links calib (owner, 29 Dec): where the grading rules fitted on the reviewed games (0.19 Brilliant, 0.20
+    // lost side, 0.21 free-material Miss, 0.22 allowed mate) fire in a game, both sides, to pick held-out reviews.
+    if (args.links === 'calib') {
+      const h = g.headers || {}, name = String(g.playerColor === 'w' ? h.White : h.Black).toLowerCase(), date = String(h.UTCDate || h.Date || '').replace(/\./g, '-'), secs = String(h.TimeControl || '').split('+').map(Number);
+      if (![OWNER, SECOND].includes(name) || g.drill || !Array.isArray(g.results) || !/chess\.com/i.test(g.platform || h.Site || '') || !(secs[0] + 40 * (secs[1] || 0) >= 180)) continue;
+      const k = {br: [], great: [], lost: [], free: [], mateMiss: [], oppMiss: [], mate: []};
+      g.results.forEach((r, i) => { let c; try { c = classifyMove(g, i, r); } catch { return; } const san = (Math.floor(i / 2) + 1) + (i % 2 ? '...' : '.') + g.moves[i].san, why = c.reason || '';
+        if (c.label === 'Brilliant') k.br.push(san); else if (c.label === 'Great') k.great.push(san);
+        if (/Already lost, and this gives/.test(why)) k.lost.push(san); if (/allows a forced mate/.test(why)) k.mate.push(san);
+        if (/free material/.test(why)) k.free.push(san); else if (/^Mate in .* was on the board/.test(why)) k.mateMiss.push(san); else if (c.label === 'Miss') k.oppMiss.push(san); });
+      const score = 3 * (k.br.length + k.lost.length + k.free.length + k.mate.length) + k.great.length + k.oppMiss.length + k.mateMiss.length;
+      rows.push({calib: 1, at: Date.parse(date + 'T' + (h.UTCTime || '00:00:00') + 'Z') || 0, date, tc: h.TimeControl, color: g.playerColor, opp: g.playerColor === 'w' ? h.Black : h.White, res: h.Result, plies: g.moves.length, link: h.Link || '', k, score});
+      continue;
+    }
     const wantLink = args.links && String(args.links).split(',').some(k => (g.headers?.Link || '').includes(k));
     if (args.links && !wantLink) continue;
     if (!/chess\.com/i.test(g.platform || g.headers?.Site || '') || !g.playerColor || !Array.isArray(g.results)) continue;
@@ -851,6 +865,13 @@ else if (command === 'pick') {
       br: c('Brilliant'), brMine: n.mine.Brilliant || 0, gr: c('Great'), miss: c('Miss'), bl: c('Blunder'), mi: c('Mistake'), inn: c('Inaccuracy'), tricky: c('Tricky')});
   }
   if (['habits', 'exits', 'slips', 'swings'].includes(args.links)) process.exit(0);
+  if (args.links === 'calib') {
+    const line = r => 'CALIB ' + JSON.stringify({d: r.date, tc: r.tc, c: r.color, vs: r.opp, res: r.res, n: r.plies, link: r.link, score: r.score, ...Object.fromEntries(Object.entries(r.k).filter(([, v]) => v.length))});
+    const byDate = [...rows].sort((x, y) => y.at - x.at);
+    console.log('CALIB latest'); for (const r of byDate.slice(0, 16)) console.log(line(r));
+    console.log('CALIB best of the last 12 months'); for (const r of byDate.filter(r => r.at > Date.now() - 365 * 86400000).sort((x, y) => y.score - x.score).slice(0, 12)) console.log(line(r));
+    process.exit(0);
+  }
   if (args.links === 'lost') { for (const x of lost.sort((p, q) => q.n - p.n).slice(0, 25)) console.log('LOSTGAME ' + JSON.stringify(x)); process.exit(0); }
   if (args.links === 'latest') {
     const E = sc => !sc ? null : sc.type === 'mate' ? (sc.value > 0 ? 100 : 0) : sc.type === 'cp' ? 100 / (1 + Math.exp(-0.00368208 * Math.max(-1000, Math.min(1000, sc.value)))) : null;
