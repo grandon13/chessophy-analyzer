@@ -11,6 +11,8 @@ chess.com's Retry, not played in the game).
 
 | File | Coverage |
 |---|---|
+| 2026-12-26-Wuanbule | all 116 plies (second account, Blunderdasein, Black), labels and most evals; held out from the 0.19-0.22 rules |
+| 2026-03-02-Tigriske2 | all 121 plies, labels and most evals; two Brilliants (15...Bxg3, 24.Nxg6); held out from the 0.19-0.22 rules |
 | 2026-12-15-BrillatSavarin | all 94 plies, labels and evals |
 | 2026-12-13-yayax8270 | all 63 plies, labels and evals |
 | 2026-12-11-rachadian | all 37 plies, labels and evals |
